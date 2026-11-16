@@ -459,8 +459,8 @@
     .coin{--d:min(66vw,300px)}
     .ciudad,.contacto{position:static;transform:none}
     .ciudad{margin-top:40px} .contacto{margin-top:16px;font-size:11.5px;letter-spacing:.05em}
-    .c-izq{order:1;text-align:left} .c-der{order:2;text-align:right}
-    .k-izq{order:3;text-align:left} .k-der{order:4;text-align:right}
+    .c-izq{order:1;text-align:left;justify-self:start} .c-der{order:2;text-align:right;justify-self:end}
+    .k-izq{order:3;text-align:left;justify-self:start;align-self:start} .k-der{order:4;text-align:right;justify-self:end;align-self:start}
     .hint{display:none}
     .origen .paso{padding-top:44px;padding-bottom:44px}
     .gigante{font-size:19vw}
@@ -615,7 +615,7 @@
       </p>
     </div>
     <div class="h-moneda" id="hMoneda">
-      <div class="ciudad c-izq"><h2>Cali, Colombia</h2><p>Oro y Esmeraldas</p></div>
+      <div class="ciudad c-izq"><h2>Cali, Colombia</h2><p>Miselia Joyas</p></div>
       <div class="contacto k-izq" data-contacto="cali"></div>
       <div class="escena-moneda">
         <div class="coin" id="coin">
@@ -628,7 +628,7 @@
         </div>
       </div>
       <div class="contacto k-der" data-contacto="zurich"></div>
-      <div class="ciudad c-der"><h2>Zürich, Suiza</h2><p>Joyas</p></div>
+      <div class="ciudad c-der"><h2>Zürich, Suiza</h2><p>Miselia Schmuck</p></div>
       <p class="hint" aria-hidden="true">Arrastra para girar</p>
     </div>
     <div class="sistema" id="sistema" aria-label="Joyería con origen">
@@ -800,8 +800,8 @@
 
 <script>
 window.CONTACTO = {
-  cali:   { telefono: '', correo: '', web: 'miseliajoyas.com' },
-  zurich: { telefono: '', correo: '', web: 'miseliajoyas.com' }
+  cali:   { telefono: '', correo: '', web: '' },
+  zurich: { telefono: 'MSA · 0786656743', correo: 'miselia@miseliaschmuck.com', web: '' }
 };
 (function () {
   var d = document.documentElement, ligero = d.classList.contains('ligero'), pdf = d.classList.contains('pdf');
