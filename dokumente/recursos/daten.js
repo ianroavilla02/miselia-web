@@ -1,0 +1,837 @@
+/* daten.js · contrato de datos v2 de los documentos de Miselia (puro, sin DOM): estado del formulario <-> datos guardados,
+   validación estricta de lo que se importa, migración del borrador v1, serie de numeración (OF-AAAA-NNNN · RE-AAAA-NNNN), campos automáticos
+   editables (fechas, pago), memoria de lo habitual, lista de clientes, duplicar, Rechnung aus Offerte y avisos blandos.
+   Estado del formulario S: clave plana -> texto en el formato del idioma activo (m: «1’234.50» en de · «1.234,50» en es, p: «8.1» · «8,1», n: «3», d: ISO, el resto texto).
+   Los datos guardados NO dependen del idioma (montos «1234.50», porcentajes «8.1», fechas ISO); `lang` dice en qué idioma se llenó el documento. Las posiciones de la Rechnung son
+   «pos1.leistung», «pos1.menge», «pos1.preis». Los datos guardados: {version:2, formato, lang, id, erstellt, aktualisiert, daten:{...}}. */
+(function (root) {
+  'use strict';
+  var N = (typeof require !== 'undefined' && typeof module !== 'undefined') ? require('./nucleo.js') : root.Nucleo;
+
+  var MAXTEXT = 5000;                       // por campo
+  var MAXBILD = 6 * 1024 * 1024;            // caracteres de un data URL
+  var MAXDOC = 12 * 1024 * 1024;            // un documento serializado
+  var MAXDATEI = 60 * 1024 * 1024;          // un archivo de importación (todo)
+  var RE_BILD = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+  var RE_ID = /^[A-Za-z0-9][A-Za-z0-9-]{7,63}$/;
+  var RE_ZEIT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/;
+  var RE_MONTO = /^-?\d{1,9}(\.\d{1,2})?$/;
+  var RE_PCT = /^-?\d{1,3}(\.\d{1,2})?$/;
+  var SPRACHEN = ['de', 'es'];              // idiomas de los documentos (los únicos valores válidos de `lang`)
+  var TOKENS = ['@heute', '@heute+30', '@naechste', '@faellig'];
+  var MAXKUNDEN = 200;                       // lista de clientes: los 200 más recientes
+  var MAXSERIE = 999999;                     // consecutivo más alto que se acepta al importar
+  var SERIEN = ['offerte', 'rechnung'];      // formatos con serie propia
+  var VERBOTEN = ['__proto__', 'constructor', 'prototype'];
+  // Decisión pendiente: cómo se factura una Anzahlung/Restzahlung que nace de una Offerte.
+  //   'netto'  (variante neta, por defecto): la línea lleva el monto neto y se copia la tasa de la Offerte; la MWST se calcula una sola vez.
+  //   'brutto' (variante bruta): la línea lleva el monto con MWST incluida, sin línea de impuesto y con un Hinweis.
+  // Cambiar a la B es cambiar esta constante (o ctx.betrag en las pruebas); nada más se toca.
+  var RECHNUNG_BETRAG = 'netto';
+
+  function eig(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function istObjekt(o) { return o !== null && typeof o === 'object' && !Array.isArray(o); }
+
+  /* ---------- registro -> listas ---------- */
+  // claves planas del estado y su tipo
+  function felder(R) {
+    var out = [];
+    R.slots.forEach(function (s) {
+      if (s.typ === 'c') return;
+      if (s.typ === 'pos') {
+        out.push({ key: s.id + '.leistung', typ: 't', slot: s.id, extra: !!s.extra }, { key: s.id + '.menge', typ: 'n', slot: s.id, extra: !!s.extra }, { key: s.id + '.preis', typ: 'm', slot: s.id, extra: !!s.extra });
+      } else out.push({ key: s.id, typ: s.typ, slot: s.id, extra: !!s.extra });
+    });
+    return out;
+  }
+  function ids(R, opts) {                              // ids de campos (typ distinto de c), con pos como una sola id
+    opts = opts || {};                                 // mitIntern: false -> sin las claves internas (no están en la plantilla ni en el contrato)
+    return R.slots.filter(function (s) { return s.typ !== 'c' && (opts.mitExtra !== false || !s.extra) && (opts.mitIntern !== false || !s.intern); }).map(function (s) { return s.id; });
+  }
+  function calcIds(R, opts) {
+    opts = opts || {};
+    return R.slots.filter(function (s) { return s.typ === 'c' && (opts.mitExtra !== false || !s.extra); }).map(function (s) { return s.id; });
+  }
+  function slotPorId(R, id) { for (var i = 0; i < R.slots.length; i++) if (R.slots[i].id === id) return R.slots[i]; return null; }
+
+  /* ---------- estado ---------- */
+  function leer(R) { var S = {}; felder(R).forEach(function (f) { S[f.key] = ''; }); return S; }
+
+  // «30 Tage», «30 días», «30», «30 Tage netto» -> 30 ; si no se puede, null
+  function fristTage(text) {
+    var m = /^\s*(\d{1,3})(?:\s*(?:Tage|Tagen|Tag|T|días|dias|día|dia|d)(?![A-Za-z])(?:.*)|\s*)$/i.exec(String(text || ''));
+    return m ? +m[1] : null;
+  }
+  function nummerTeile(s) { var m = /^(.*?)(\d+)(\D*)$/.exec(String(s || '').trim()); return m ? { pre: m[1], num: m[2], post: m[3] } : null; }
+  // Siguiente número de la serie: el mayor número final de la lista + 1, con el mismo prefijo y relleno de ceros. Sin lista: 0001.
+  function naechsteNummer(liste) {
+    var best = null;
+    (liste || []).forEach(function (s) {
+      var t = nummerTeile(s);
+      if (!t) return;
+      var v = Number(t.num);
+      if (!best || v > best.v || (v === best.v && s > best.s)) best = { v: v, t: t, s: s };
+    });
+    if (!best) return '0001';
+    var n = String(best.v + 1);
+    while (n.length < best.t.num.length) n = '0' + n;
+    return best.t.pre + n + best.t.post;
+  }
+
+  // ctx: {heute: ISO, nummern: [números ya usados en la serie], serien: contador guardado, merken: lo recordado de este formato (validado), leer: plantilla en blanco}
+  function startwerte(R, ctx) {
+    ctx = ctx || {};
+    var S = leer(R), heute = ctx.heute || N.heute(), merken = ctx.leer ? {} : (ctx.merken || {}), spaeter = [];
+    R.slots.forEach(function (s) {
+      if (s.typ === 'c' || s.typ === 'pos') return;
+      var hat = s.default !== undefined, d = s.default, v;
+      if (s.merken && eig(merken, s.id)) { v = anzeigeAusWert(s.typ, merken[s.id]); if (v !== '') { S[s.id] = tauschText(R, s.id, v); return; } }
+      if (!hat) return;
+      if (ctx.leer && (TOKENS.indexOf(d) >= 0 || s.leerOhne)) v = '';        // plantilla en blanco: sin fechas ni números propuestos
+      else if (d === '@heute') v = heute;
+      else if (d === '@heute+30') v = N.addTage(heute, 30);
+      else if (d === '@naechste') { spaeter.push(s); return; }
+      else if (d === '@faellig') v = '';
+      else v = d;
+      S[s.id] = v;
+    });
+    spaeter.forEach(function (s) {                    // el número necesita el año de la fecha de emisión
+      if (ctx.leer) { S[s.id] = ''; return; }
+      S[s.id] = R.serie ? serieNaechste(R, ctx.serien, ctx.nummern, jahrVon(S[R.serie.datumSlot], heute)) : naechsteNummer(ctx.nummern);
+    });
+    abgleichen(R, S, { laden: true });
+    return S;
+  }
+
+  /* ---------- serie de numeración: OF-AAAA-NNNN (Offerte) · RE-AAAA-NNNN (Rechnung) ---------- */
+  // El consecutivo vive en este navegador (localStorage «miselia.serie.v1»): {offerte:{jahr,letzte}, rechnung:{jahr,letzte}}.
+  // Siguiente = max(contador guardado, mayor número de la biblioteca con ese prefijo y año) + 1; el año nuevo reinicia en 0001.
+  // Los números viejos («0042») siguen siendo válidos y no se reescriben: simplemente no cuentan para la serie nueva.
+  function jahrVon(iso, heute) { return N.isoOk(iso) ? +iso.slice(0, 4) : +(heute || N.heute()).slice(0, 4); }
+  function serieZahl(R, text) {                       // «OF-2026-0007» -> {jahr:2026, n:7} | null
+    if (!R || !R.serie) return null;
+    var m = new RegExp('^' + R.serie.prefix + '-(\\d{4})-(\\d{4,6})$').exec(String(text === undefined || text === null ? '' : text).trim());
+    return m ? { jahr: +m[1], n: +m[2] } : null;
+  }
+  function serieFormat(R, jahr, n) { var t = String(n); while (t.length < 4) t = '0' + t; return R.serie.prefix + '-' + jahr + '-' + t; }
+  function serieNaechste(R, serien, nummern, jahr) {
+    var e = serien && istObjekt(serien) && eig(serien, R.serie.art) ? serien[R.serie.art] : null;
+    var max = (e && e.jahr === jahr) ? e.letzte : 0;
+    (nummern || []).forEach(function (t) { var z = serieZahl(R, t); if (z && z.jahr === jahr && z.n > max) max = z.n; });
+    return serieFormat(R, jahr, Math.min(max + 1, MAXSERIE));
+  }
+  function serieKopie(serien) {
+    var out = {};
+    SERIEN.forEach(function (a) { if (serien && istObjekt(serien) && eig(serien, a) && istObjekt(serien[a])) out[a] = { jahr: serien[a].jahr, letzte: serien[a].letzte }; });
+    return out;
+  }
+  // Un número consumido nunca vuelve: el contador solo sube. Un año anterior al guardado no lo pisa.
+  function serieVerbrauchen(R, serien, text) {
+    var out = serieKopie(serien), z = serieZahl(R, text), a = R && R.serie && R.serie.art;
+    if (!z || z.n > MAXSERIE) return out;
+    var e = out[a];
+    if (!e || e.jahr < z.jahr) out[a] = { jahr: z.jahr, letzte: z.n };
+    else if (e.jahr === z.jahr && z.n > e.letzte) e.letzte = z.n;
+    return out;
+  }
+  function serienZusammen(x, y) {                    // el mayor valor de cada formato (importar el estado de otro equipo)
+    var a = serieKopie(x), b = serieKopie(y), out = {};
+    SERIEN.forEach(function (k) {
+      var p = a[k], q = b[k];
+      if (p && q) out[k] = (q.jahr > p.jahr || (q.jahr === p.jahr && q.letzte > p.letzte)) ? q : p;
+      else if (p || q) out[k] = p || q;
+    });
+    return out;
+  }
+  // lenient (lo guardado en este navegador): lo inválido se ignora · streng (un archivo que se importa): lo inválido rechaza todo
+  function serienPruefen(x, streng) {
+    var out = {}, bad = false;
+    if (!istObjekt(x)) return { ok: false, serien: out };
+    Object.keys(x).forEach(function (k) {
+      var e = x[k];
+      if (VERBOTEN.indexOf(k) >= 0 || SERIEN.indexOf(k) < 0 || !istObjekt(e)) { bad = true; return; }
+      var ks = Object.keys(e);
+      if (ks.some(function (q) { return q !== 'jahr' && q !== 'letzte'; }) || !eig(e, 'jahr') || !eig(e, 'letzte')) { bad = true; return; }
+      if (typeof e.jahr !== 'number' || typeof e.letzte !== 'number' || !Number.isInteger(e.jahr) || !Number.isInteger(e.letzte) ||
+          e.jahr < 1900 || e.jahr > 2199 || e.letzte < 0 || e.letzte > MAXSERIE) { bad = true; return; }
+      out[k] = { jahr: e.jahr, letzte: e.letzte };
+    });
+    return { ok: !(streng && bad), serien: out };
+  }
+
+  /* ---------- campos automáticos editables (fechas, pago) ---------- */
+  // R.ableitungen: [{id, art}] · art datumPlus (von + tage) · datumFrist (von + días de «frist») · zahlung (Anzahlung / Restbetrag del Total).
+  // Mientras la persona no los corrija a mano se recalculan; si los corrige, queda anotado en la clave interna «manuell» y gana lo escrito.
+  // Vaciar el campo devuelve el valor automático.
+  function manuellListe(R, S) {
+    if (!R.manuellSlot) return [];
+    var erlaubt = (R.ableitungen || []).map(function (a) { return a.id; }); if (R.serie) erlaubt.push(R.nummerSlot);
+    var out = [];
+    String(S[R.manuellSlot] || '').split(',').forEach(function (t) { t = t.trim(); if (t && erlaubt.indexOf(t) >= 0 && out.indexOf(t) < 0) out.push(t); });
+    return out;
+  }
+  function istManuell(R, S, id) { return manuellListe(R, S).indexOf(id) >= 0; }
+  function setManuell(R, S, id, an) {
+    if (!R.manuellSlot) return;
+    var l = manuellListe(R, S).filter(function (x) { return x !== id; });
+    if (an) l.push(id);
+    S[R.manuellSlot] = l.join(',');
+  }
+  // {anzahlung:'CHF 2’010.66 (50 %)', rest:'CHF 2’010.66', a, t (Rappen)} | null
+  function zahlungsTeile(R, S, calc) {
+    var Z = R.zahlung; if (!Z) return null;
+    calc = calc || R.rechnen(N, S);
+    var t = calc[Z.total] ? N.cents(calc[Z.total]) : null, h = N.hundredths(S[Z.pct]);
+    if (t === null || h === null || h < 0 || h > 10000) return null;
+    var a = N.mulDiv(t, h, 10000);
+    return { anzahlung: 'CHF ' + N.fmt(a) + ' (' + N.pctAnz(N.fmtPct(S[Z.pct])) + ' %)', rest: 'CHF ' + N.fmt(t - a), a: a, t: t };
+  }
+  function abgeleitetWert(R, S, a, calc) {
+    var t;
+    switch (a.art) {
+      case 'datumPlus': return N.isoOk(S[a.von]) ? N.addTage(S[a.von], a.tage) : '';
+      case 'datumFrist': t = fristTage(S[a.frist]); return (t !== null && N.isoOk(S[a.von])) ? N.addTage(S[a.von], t) : '';
+      case 'zahlung': var z = zahlungsTeile(R, S, calc); return z ? z[a.teil] : '';
+    }
+    return '';
+  }
+  // Recalcula lo automático que la persona no corrigió. opts: {ohne: clave que se está escribiendo (no se pisa), laden: true = al abrir un documento}.
+  // Menge = 1 cuando una línea tiene Leistung o precio y la Menge está vacía (solo al editar: abrir un documento viejo no cambia sus totales).
+  // -> claves del estado que cambiaron
+  function abgleichen(R, S, opts) {
+    opts = opts || {};
+    var calc = R.rechnen(N, S), geaendert = [], i;
+    (R.ableitungen || []).forEach(function (a) {
+      if (a.id === opts.ohne || istManuell(R, S, a.id)) return;
+      var v = abgeleitetWert(R, S, a, calc);
+      if (S[a.id] !== v) { S[a.id] = v; geaendert.push(a.id); }
+    });
+    if (R.maxPos && !opts.laden) {
+      for (i = 1; i <= R.maxPos; i++) {
+        var k = 'pos' + i + '.menge';
+        if (k !== opts.ohne && String(S[k] || '').trim() === '' && (String(S['pos' + i + '.leistung'] || '').trim() !== '' || String(S['pos' + i + '.preis'] || '').trim() !== '')) { S[k] = '1'; geaendert.push(k); }
+      }
+    }
+    return geaendert;
+  }
+  // La persona escribió en `key`: ¿es una corrección a mano? (distinto de lo automático y no vacío)
+  function bearbeitet(R, S, key) {
+    var ab = (R.ableitungen || []).filter(function (a) { return a.id === key; })[0], cur = String(S[key] === undefined ? '' : S[key]);
+    if (ab) { setManuell(R, S, key, cur.trim() !== '' && cur !== abgeleitetWert(R, S, ab, null)); return true; }
+    if (R.serie && key === R.nummerSlot) { setManuell(R, S, key, cur.trim() !== ''); return true; }
+    return false;
+  }
+  // Al abrir un documento guardado: lo que no coincide con lo automático ya era a mano (también en copias importadas sin la clave interna).
+  function laden(R, S) {
+    var calc = R.rechnen(N, S);
+    (R.ableitungen || []).forEach(function (a) {
+      var cur = String(S[a.id] || '');
+      if (cur !== '' && cur !== abgeleitetWert(R, S, a, calc) && !istManuell(R, S, a.id)) setManuell(R, S, a.id, true);
+    });
+    return abgleichen(R, S, { laden: true });
+  }
+
+  /* ---------- memoria de lo habitual (miselia.merken.v1) ---------- */
+  // Los slots con `merken` guardan su último valor (no vacío) por formato; es el valor inicial de los documentos nuevos.
+  // Se guarda en el formato de los datos (montos «1850.00», porcentajes «8.1»); las imágenes viven aparte (IndexedDB).
+  function merkenSlots(R) { return R.slots.filter(function (s) { return s.merken && s.typ !== 'c' && s.typ !== 'pos'; }); }
+  function merkenSammeln(R, S) {
+    var out = {};
+    merkenSlots(R).forEach(function (s) {
+      if (s.typ === 'i') return;
+      var v = wertAusAnzeige(s.typ, S[s.id]);
+      if (v !== null && v !== '' && v !== undefined) out[s.id] = v;
+    });
+    return out;
+  }
+  // map crudo -> {id: dato válido}. streng: lo inválido rechaza todo (importación) · lenient: se ignora (lo guardado en este navegador)
+  function merkenPruefen(R, map, streng, mitBild) {
+    var out = {}, bad = false;
+    if (!istObjekt(map)) return { ok: false, map: out };
+    var slots = {}; merkenSlots(R).forEach(function (s) { slots[s.id] = s; });
+    Object.keys(map).forEach(function (k) {
+      if (VERBOTEN.indexOf(k) >= 0 || !eig(slots, k)) { bad = true; return; }
+      var s = slots[k];
+      if (s.typ === 'i' && !mitBild) { bad = true; return; }
+      if (!pruefeWert(s.typ, map[k], R)) { bad = true; return; }
+      if (map[k] === null || map[k] === '') return;
+      out[k] = map[k];
+    });
+    return { ok: !(streng && bad), map: out };
+  }
+  // regs = {formato: R}. raw = lo leído de localStorage (cualquier cosa). -> {formato: {id: dato}}
+  function merkenLesen(regs, raw) {
+    var out = {};
+    Object.keys(regs).forEach(function (f) {
+      out[f] = (istObjekt(raw) && eig(raw, f) && istObjekt(raw[f])) ? merkenPruefen(regs[f], raw[f], false, false).map : {};
+    });
+    return out;
+  }
+  function merkenAnwenden(R, S, map) {
+    if (!map) return;
+    merkenSlots(R).forEach(function (s) { if (eig(map, s.id)) { var v = anzeigeAusWert(s.typ, map[s.id]); if (v !== '') S[s.id] = v; } });
+  }
+
+  /* ---------- lista de clientes (miselia.kunden.v1): los 200 más recientes, el último primero ---------- */
+  var KUNDEN_MAX = { name: 120, adresse: 400, email: 120, ausweis: 80 };
+  var KUNDEN_FELDER = ['name', 'adresse', 'email', 'ausweis'];
+  function kundeSchluessel(name) { return String(name || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function kundeBereinigen(k, streng) {              // -> {name, adresse, email, ausweis} | null
+    if (!istObjekt(k)) return null;
+    var ks = Object.keys(k);
+    if (ks.some(function (q) { return VERBOTEN.indexOf(q) >= 0 || KUNDEN_FELDER.indexOf(q) < 0; })) return null;
+    var out = {};
+    for (var i = 0; i < KUNDEN_FELDER.length; i++) {
+      var f = KUNDEN_FELDER[i], v = eig(k, f) ? k[f] : '';
+      if (typeof v !== 'string') return null;
+      if (v.length > KUNDEN_MAX[f]) { if (streng) return null; v = v.slice(0, KUNDEN_MAX[f]); }
+      out[f] = v;
+    }
+    out.name = out.name.replace(/\s+/g, ' ').trim();
+    return out.name ? out : null;
+  }
+  function kundenPruefen(arr, streng) {
+    var out = [], bad = false, vistos = {};
+    if (!Array.isArray(arr)) return { ok: false, kunden: out };
+    if (arr.length > MAXKUNDEN) { if (streng) return { ok: false, kunden: out }; arr = arr.slice(0, MAXKUNDEN); }
+    arr.forEach(function (k) {
+      var c = kundeBereinigen(k, streng);
+      if (!c) { bad = true; return; }
+      var key = kundeSchluessel(c.name);
+      if (eig(vistos, key)) return;
+      vistos[key] = true; out.push(c);
+    });
+    return { ok: !(streng && bad), kunden: out };
+  }
+  function kundeFinden(liste, name) {
+    var key = kundeSchluessel(name); if (!key) return null;
+    for (var i = 0; i < (liste || []).length; i++) if (kundeSchluessel(liste[i].name) === key) return liste[i];
+    return null;
+  }
+  // `neu` pasa al primer lugar; lo que ya se sabía del mismo cliente se conserva donde el dato nuevo viene vacío
+  function kundenEintragen(liste, neu) {
+    var c = kundeBereinigen(neu, false); if (!c) return (liste || []).slice(0, MAXKUNDEN);
+    var alt = kundeFinden(liste, c.name), out = [];
+    if (alt) KUNDEN_FELDER.forEach(function (f) { if (f !== 'name' && !c[f]) c[f] = alt[f] || ''; });
+    out.push(c);
+    (liste || []).forEach(function (k) { if (kundeSchluessel(k.name) !== kundeSchluessel(c.name)) out.push(k); });
+    return out.slice(0, MAXKUNDEN);
+  }
+  function kundenZusammen(lokal, fremd) {            // lo de este navegador manda en el orden; los datos que faltan se completan con los del otro equipo
+    var out = (lokal || []).map(function (k) { return { name: k.name, adresse: k.adresse, email: k.email, ausweis: k.ausweis }; });
+    (fremd || []).forEach(function (k) {
+      var alt = kundeFinden(out, k.name);
+      if (alt) KUNDEN_FELDER.forEach(function (f) { if (f !== 'name' && !alt[f] && k[f]) alt[f] = k[f]; });
+      else out.push({ name: k.name, adresse: k.adresse, email: k.email, ausweis: k.ausweis });
+    });
+    return out.slice(0, MAXKUNDEN);
+  }
+  // R.kunde = {name:slot, adresse:slot, email:slot, ausweis:slot}: de dónde sale el cliente de un documento
+  function kundeAusDokument(R, S) {
+    if (!R.kunde) return null;
+    var k = {};
+    KUNDEN_FELDER.forEach(function (f) { k[f] = R.kunde[f] ? String(S[R.kunde[f]] || '') : ''; });
+    return kundeBereinigen(k, false);
+  }
+  // elegir un cliente conocido llena sus datos en el documento (solo si el documento los tiene: la Rechnung). -> claves cambiadas
+  // Solo pone lo que la lista sí tiene: un dato que falta en la lista nunca borra lo que ya está escrito a mano.
+  // `vor` = el cliente de la lista que estaba elegido antes: lo que él había puesto y nadie tocó (el valor sigue igual) se vacía si el cliente nuevo
+  // no tiene ese dato, para que la dirección o el Ausweis de una persona no queden en el documento de otra. `k` puede ser null (nombre que no está en la lista).
+  function kundeFuellen(R, S, k, vor) {
+    var ch = [];
+    if (!R.kunde) return ch;
+    KUNDEN_FELDER.forEach(function (f) {
+      var key = R.kunde[f]; if (f === 'name' || !key) return;
+      if (k && k[f]) { if (S[key] !== k[f]) { S[key] = k[f]; ch.push(key); } }
+      else if (vor && vor !== k && vor[f] && S[key] === vor[f]) { S[key] = ''; ch.push(key); }
+    });
+    return ch;
+  }
+
+  /* ---------- pasos del formulario guiado ---------- */
+  // Los pasos con `nurWenn` solo existen mientras falten datos (p. ej. los de cobro de la primera Rechnung). Cuando ya están guardados,
+  // sus campos pasan al bloque plegable indicado (`sonst`), que ya no se abre solo. Devuelve la lista de pasos que se muestran.
+  function schritteFuer(R, S) {
+    var vacio = function (id) { return String(S && S[id] !== undefined ? S[id] : '').trim() === ''; };
+    var aus = [], gestrichen = [];
+    (R.schritte || []).forEach(function (st) {
+      if (!st.nurWenn) aus.push(st);
+      else if (st.nurWenn.fehlt.some(vacio)) aus.push(st);
+      else gestrichen.push(st);
+    });
+    function umbauen(ziel, fn) {
+      aus = aus.map(function (x) {
+        if (x.id !== ziel.schritt) return x;
+        var c = {}; Object.keys(x).forEach(function (k) { c[k] = x[k]; });
+        c.items = x.items.map(function (it) { if (it.falte !== ziel.falte) return it; var d = {}; Object.keys(it).forEach(function (k) { d[k] = it[k]; }); return fn(d); });
+        return c;
+      });
+    }
+    gestrichen.forEach(function (st) { umbauen(st.nurWenn.sonst, function (d) { d.items = st.items.concat(d.items); return d; }); });
+    (R.schritte || []).forEach(function (st) {
+      if (st.nurWenn && gestrichen.indexOf(st) < 0) umbauen(st.nurWenn.sonst, function (d) { delete d.pruefe; return d; });
+    });
+    return aus;
+  }
+
+  /* ---------- idiomas ---------- */
+  // El registro de cada idioma = el registro base (ids, tipos, pasos) con lo que R.sprachen[lang] sobrescribe: defaults, vorschlag, max, vorlage, hell, worte.
+  // Para 'de' (el idioma del registro base) devuelve el mismo objeto. Un idioma desconocido se trata como 'de'.
+  function fuerSprache(R, lang) {
+    if (!R || lang === R.lang || !R.sprachen || !eig(R.sprachen, lang) || SPRACHEN.indexOf(lang) < 0) return R;
+    var o = R.sprachen[lang], out = {};
+    Object.keys(R).forEach(function (k) { if (k !== 'sprachen') out[k] = R[k]; });
+    out.lang = lang;
+    out.sprachen = R.sprachen;
+    out.basis = R;
+    out.slots = R.slots.map(function (s) {
+      var c = s, d = o.defaults && eig(o.defaults, s.id), v = o.vorschlag && eig(o.vorschlag, s.id), m = o.max && eig(o.max, s.id);
+      if (!d && !v && !m) return s;
+      c = {}; Object.keys(s).forEach(function (k) { c[k] = s[k]; });
+      if (d) c.default = o.defaults[s.id];
+      if (m) c.max = o.max[s.id];                       // largo máximo propio del idioma (el texto fijo de la hoja en español es más largo)
+      if (v) { c.regel = {}; Object.keys(s.regel || {}).forEach(function (k) { c.regel[k] = s.regel[k]; }); c.regel.vorschlag = o.vorschlag[s.id].slice(); }
+      return c;
+    });
+    ['vorlage', 'hell', 'worte'].forEach(function (k) { if (eig(o, k)) out[k] = o[k]; });
+    return out;
+  }
+  // el registro de otro idioma del mismo formato (para pasar un documento de un idioma a otro)
+  function ausSprache(R, lang) { var B = R && R.basis ? R.basis : R; return fuerSprache(B, lang); }
+  // texto fijo de un campo (valor inicial o sugerencia) en el idioma `von` -> su equivalente en el idioma de R; lo escrito a mano no se toca
+  function tauschText(R, id, v) {
+    if (typeof v !== 'string' || v === '') return v;
+    var out = v, hier = slotPorId(R, id);
+    SPRACHEN.forEach(function (l) {
+      if (l === R.lang || out !== v) return;
+      var A = ausSprache(R, l), a = slotPorId(A, id);
+      if (!a || !hier) return;
+      if (typeof a.default === 'string' && TOKENS.indexOf(a.default) < 0 && a.default === v && typeof hier.default === 'string' && a.default !== hier.default) { out = hier.default; return; }
+      var va = a.regel && a.regel.vorschlag, vh = hier.regel && hier.regel.vorschlag;
+      if (va && vh) { var i = va.indexOf(v); if (i >= 0 && vh[i] !== undefined && va[i] !== vh[i]) out = vh[i]; }
+    });
+    return out;
+  }
+  // pasa el estado S de un documento del idioma de `RV` al de `RN`: los textos fijos (valores iniciales, sugerencias) se cambian; lo escrito a mano queda igual
+  function sprachWechsel(RV, RN, S) {
+    var out = {}, k;
+    for (k in S) if (eig(S, k)) out[k] = S[k];
+    RN.slots.forEach(function (s) {
+      if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;
+      var v = out[s.id]; if (typeof v !== 'string' || v === '') return;
+      var a = slotPorId(RV, s.id);
+      if (a && typeof a.default === 'string' && TOKENS.indexOf(a.default) < 0 && a.default === v && typeof s.default === 'string') { out[s.id] = s.default; return; }
+      var va = a && a.regel && a.regel.vorschlag, vh = s.regel && s.regel.vorschlag;
+      if (va && vh) { var i = va.indexOf(v); if (i >= 0 && vh[i] !== undefined) out[s.id] = vh[i]; }
+    });
+    // textos que el propio formulario calculó con números («CHF 2’010.66 (50 %)» ↔ «CHF 2.010,66 (50 %)»): si siguen siendo lo calculado, se recalculan en el idioma nuevo;
+    // lo que la persona escribió a mano no se toca
+    var keep = N.SPRACHE;
+    (RN.ableitungen || []).forEach(function (ab) {
+      if (ab.art !== 'zahlung' || !out[ab.id]) return;
+      N.setSprache(RV.lang); var alt = abgeleitetWert(RV, out, ab);
+      N.setSprache(RN.lang); var neu = abgeleitetWert(RN, out, ab);
+      if (out[ab.id] === alt && neu) out[ab.id] = neu;
+    });
+    N.setSprache(keep);
+    return out;
+  }
+
+  /* ---------- estado <-> datos ---------- */
+  function wertAusAnzeige(typ, text) {                  // texto del estado -> dato guardado
+    var t = (text === undefined || text === null) ? '' : String(text);
+    switch (typ) {
+      case 'm': var c = N.cents(t); return c === null ? null : N.fmtPlano(c);
+      case 'p': var p = N.fmtPct(t); return p === '' ? null : p;
+      case 'n': var q = N.analysieren(t, 'n'); return q.status === 'ok' ? q.wert : null;
+      case 'd': return N.isoOk(t) ? t : '';
+      case 'r': return (t === 'ja' || t === 'nein') ? t : '';
+      case 'i': return (RE_BILD.test(t) && t.length <= MAXBILD) ? t : '';
+      default: return t.slice(0, MAXTEXT);
+    }
+  }
+  function anzeigeAusWert(typ, roh) {                   // dato guardado -> texto del estado
+    if (roh === null || roh === undefined) return '';
+    switch (typ) {
+      case 'm': var c = N.cents(roh); return c === null ? '' : N.fmt(c);
+      case 'p': return N.pctAnz(N.fmtPct(roh));
+      case 'n': return (typeof roh === 'number' && isFinite(roh)) ? String(Math.trunc(roh)) : '';
+      case 'd': return (typeof roh === 'string' && N.isoOk(roh)) ? roh : '';
+      case 'r': return (roh === 'ja' || roh === 'nein') ? roh : '';
+      case 'i': return (typeof roh === 'string' && RE_BILD.test(roh)) ? roh : '';
+      default: return typeof roh === 'string' ? roh.slice(0, MAXTEXT) : '';
+    }
+  }
+  function serialisieren(R, S) {
+    var d = {}, pos = [], hasPos = false, maxPos = 0;
+    R.slots.forEach(function (s) {
+      if (s.typ === 'c') return;
+      if (s.typ === 'pos') {
+        hasPos = true;
+        var i = s.nr - 1, leistung = S[s.id + '.leistung'] || '', menge = wertAusAnzeige('n', S[s.id + '.menge']), preis = wertAusAnzeige('m', S[s.id + '.preis']);
+        if (leistung || menge !== null || preis !== null) maxPos = Math.max(maxPos, s.nr);
+        pos[i] = { leistung: leistung.slice(0, MAXTEXT), menge: menge, preis: preis };
+        return;
+      }
+      d[s.id] = wertAusAnzeige(s.typ, S[s.id]);
+    });
+    if (hasPos) {
+      var n = Math.max(R.grundPos || 4, maxPos);
+      d.pos = pos.slice(0, n);
+    }
+    return d;
+  }
+  function anwenden(R, daten, S) {
+    S = S || leer(R);
+    if (!istObjekt(daten)) return S;
+    R.slots.forEach(function (s) {
+      if (s.typ === 'c') return;
+      if (s.typ === 'pos') {
+        var p = Array.isArray(daten.pos) ? daten.pos[s.nr - 1] : undefined;
+        if (istObjekt(p)) {
+          S[s.id + '.leistung'] = anzeigeAusWert('t', p.leistung);
+          S[s.id + '.menge'] = anzeigeAusWert('n', p.menge);
+          S[s.id + '.preis'] = anzeigeAusWert('m', p.preis);
+        }
+        return;
+      }
+      if (eig(daten, s.id)) S[s.id] = anzeigeAusWert(s.typ, daten[s.id]);
+    });
+    return S;
+  }
+  // filas de posición usadas (para saber cuántas líneas mostrar en la Rechnung)
+  function posAnzahl(R, S) {
+    var n = R.grundPos || 4;
+    for (var i = 1; i <= (R.maxPos || 0); i++) if (S[('pos' + i) + '.leistung'] || S['pos' + i + '.menge'] || S['pos' + i + '.preis']) n = Math.max(n, i);
+    return n;
+  }
+
+  /* ---------- id y registro del documento ---------- */
+  function neuId(zufall) {
+    zufall = zufall || function () { return Math.random(); };
+    var s = '', h = '0123456789abcdef';
+    for (var i = 0; i < 32; i++) { s += h.charAt(Math.floor(zufall() * 16)); if (i === 7 || i === 11 || i === 15 || i === 19) s += '-'; }
+    return s;
+  }
+  function dokument(R, id, S, erstellt, aktualisiert) {
+    return { version: 2, formato: R.formato, lang: R.lang, id: id, erstellt: erstellt, aktualisiert: aktualisiert, daten: serialisieren(R, S) };
+  }
+
+  /* ---------- validación estricta (importación) ---------- */
+  function pruefeWert(typ, v, R) {
+    switch (typ) {
+      case 't': case 'a': case 's': return typeof v === 'string' && v.length <= MAXTEXT;
+      case 'd': return v === '' || (typeof v === 'string' && N.isoOk(v));
+      case 'm': return v === null || (typeof v === 'string' && RE_MONTO.test(v));
+      case 'p': return v === null || (typeof v === 'string' && RE_PCT.test(v));
+      case 'n': return v === null || (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 999999999);
+      case 'r': return v === '' || v === 'ja' || v === 'nein';
+      case 'i': return v === '' || (typeof v === 'string' && v.length <= MAXBILD && RE_BILD.test(v));
+    }
+    return false;
+  }
+  // -> {ok:true, doc} | {ok:false, fehler:'code', detail}
+  function validieren(R, obj) {
+    function f(code, detail) { return { ok: false, fehler: code, detail: detail || '' }; }
+    if (!istObjekt(obj)) return f('kein-objekt');
+    if (eig(obj, '__proto__') || eig(obj, 'constructor') || eig(obj, 'prototype')) return f('verboten');
+    if (obj.version !== 2) return f('version');
+    if (obj.formato !== R.formato) return f('formato');
+    if (typeof obj.lang !== 'string' || SPRACHEN.indexOf(obj.lang) < 0) return f('lang');
+    if (typeof obj.id !== 'string' || !RE_ID.test(obj.id)) return f('id');
+    if (typeof obj.erstellt !== 'string' || !RE_ZEIT.test(obj.erstellt) || typeof obj.aktualisiert !== 'string' || !RE_ZEIT.test(obj.aktualisiert)) return f('zeit');
+    var bekannt = Object.keys(obj).filter(function (k) { return ['version', 'formato', 'lang', 'id', 'erstellt', 'aktualisiert', 'daten'].indexOf(k) < 0; });
+    if (bekannt.length) return f('unbekannt', bekannt[0].slice(0, 40));
+    var d = obj.daten;
+    if (!istObjekt(d)) return f('daten');
+    if (eig(d, '__proto__') || eig(d, 'constructor') || eig(d, 'prototype')) return f('verboten');
+    var erlaubt = {}, hatPos = false, nurId = {};
+    R.slots.forEach(function (s) { if (s.typ === 'pos') hatPos = true; else if (s.typ !== 'c') { erlaubt[s.id] = s.typ; if (s.regel && s.regel.id) nurId[s.id] = true; } });
+    var keys = Object.keys(d), clean = {}, i;
+    for (i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === 'pos' && hatPos) continue;
+      if (!eig(erlaubt, k)) return f('unbekannt', k.slice(0, 40));
+      if (!pruefeWert(erlaubt[k], d[k], R)) return f('wert', k);
+      if (eig(nurId, k) && d[k] !== '' && !RE_ID.test(d[k])) return f('wert', k);        // referencia a otro documento: solo un id válido
+      clean[k] = d[k];
+    }
+    if (hatPos && eig(d, 'pos')) {
+      if (!Array.isArray(d.pos) || d.pos.length > (R.maxPos || 6)) return f('wert', 'pos');
+      var pos = [];
+      for (i = 0; i < d.pos.length; i++) {
+        var p = d.pos[i];
+        if (!istObjekt(p) || eig(p, '__proto__')) return f('wert', 'pos');
+        var pk = Object.keys(p);
+        for (var j = 0; j < pk.length; j++) if (['leistung', 'menge', 'preis'].indexOf(pk[j]) < 0) return f('unbekannt', 'pos.' + pk[j].slice(0, 20));
+        if (!pruefeWert('t', p.leistung === undefined ? '' : p.leistung) || !pruefeWert('n', p.menge === undefined ? null : p.menge) || !pruefeWert('m', p.preis === undefined ? null : p.preis)) return f('wert', 'pos.' + i);
+        pos.push({ leistung: p.leistung === undefined ? '' : p.leistung, menge: p.menge === undefined ? null : p.menge, preis: p.preis === undefined ? null : p.preis });
+      }
+      clean.pos = pos;
+    }
+    return { ok: true, doc: { version: 2, formato: obj.formato, lang: obj.lang, id: obj.id, erstellt: obj.erstellt, aktualisiert: obj.aktualisiert, daten: clean } };
+  }
+  // Archivo de importación: un documento, o {version:2, art:'sammlung', dokumente:[...]}. regs = {formato: R}
+  // -> {ok:true, docs:[doc...]} | {ok:false, fehler, detail}
+  function pruefeDatei(text, regs) {
+    if (typeof text !== 'string') return { ok: false, fehler: 'kein-text' };
+    if (text.length > MAXDATEI) return { ok: false, fehler: 'zu-gross' };
+    var o;
+    try { o = JSON.parse(text); } catch (e) { return { ok: false, fehler: 'json' }; }
+    if (!istObjekt(o)) return { ok: false, fehler: 'kein-objekt' };
+    var liste, extra = {};
+    if (o.art === 'sammlung') {
+      if (o.version !== 2 || !Array.isArray(o.dokumente) || o.dokumente.length > 2000) return { ok: false, fehler: 'sammlung' };
+      if (VERBOTEN.some(function (k) { return eig(o, k); })) return { ok: false, fehler: 'verboten' };
+      liste = o.dokumente;
+      // estado de este navegador que viaja con la copia completa: consecutivos, lista de clientes y lo habitual
+      if (eig(o, 'serien')) { var sv = serienPruefen(o.serien, true); if (!sv.ok) return { ok: false, fehler: 'serien' }; extra.serien = sv.serien; }
+      if (eig(o, 'kunden')) { var kv = kundenPruefen(o.kunden, true); if (!kv.ok) return { ok: false, fehler: 'kunden' }; extra.kunden = kv.kunden; }
+      if (eig(o, 'merken')) {
+        if (!istObjekt(o.merken)) return { ok: false, fehler: 'merken' };
+        var mk = {}, mks = Object.keys(o.merken);
+        for (var q = 0; q < mks.length; q++) {
+          var fm = mks[q];
+          if (VERBOTEN.indexOf(fm) >= 0 || !eig(regs, fm) || !istObjekt(o.merken[fm])) return { ok: false, fehler: 'merken' };
+          var mv = merkenPruefen(regs[fm], o.merken[fm], true, false);
+          if (!mv.ok) return { ok: false, fehler: 'merken' };
+          mk[fm] = mv.map;
+        }
+        extra.merken = mk;
+      }
+    } else liste = [o];
+    var docs = [];
+    for (var i = 0; i < liste.length; i++) {
+      var d = liste[i];
+      if (!istObjekt(d)) return { ok: false, fehler: 'kein-objekt', detail: String(i) };
+      if (d.version === 1) {                           // exportación del prototipo
+        var R1 = regs[d.formato === 'vorschlag' ? 'vorschlag' : d.formato];
+        if (!R1) return { ok: false, fehler: 'formato', detail: String(i) };
+        var mg = migrierenV1(R1, d, {});
+        if (!mg.ok) return { ok: false, fehler: mg.fehler, detail: String(i) };
+        d = mg.doc; liste[i] = d;
+      }
+      var R = (typeof d.formato === 'string' && eig(regs, d.formato)) ? regs[d.formato] : null;
+      if (!R) return { ok: false, fehler: 'formato', detail: String(i) };
+      var v = validieren(R, d);
+      if (!v.ok) return { ok: false, fehler: v.fehler, detail: (liste.length > 1 ? i + ': ' : '') + (v.detail || '') };
+      docs.push(v.doc);
+    }
+    return { ok: true, docs: docs, sammlung: o.art === 'sammlung', serien: extra.serien, kunden: extra.kunden, merken: extra.merken };
+  }
+
+  /* ---------- migración del borrador v1 (prototipo) ---------- */
+  // v1: {version:1, formato, actualizado, daten:{ montos y porcentajes como número, pos = arreglo de 4 }}
+  // ctx: {id, jetzt}. -> {ok:true, doc, hinweise:[]} | {ok:false, fehler}
+  function migrierenV1(R, v1, ctx) {
+    ctx = ctx || {};
+    if (!istObjekt(v1) || v1.version !== 1 || v1.formato !== R.formato || !istObjekt(v1.daten)) return { ok: false, fehler: 'v1' };
+    var hinweise = [], S = leer(R), d = v1.daten;
+    R.slots.forEach(function (s) {
+      if (s.typ === 'c') return;
+      if (s.typ === 'pos') {
+        var p = Array.isArray(d.pos) ? d.pos[s.nr - 1] : null;
+        if (!istObjekt(p)) return;
+        S[s.id + '.leistung'] = anzeigeAusWert('t', typeof p.leistung === 'string' ? p.leistung : '');
+        var q = N.thousandths(p.menge);
+        if (p.menge !== null && p.menge !== undefined && p.menge !== '') {
+          if (q !== null && q >= 0 && q % 1000 === 0) S[s.id + '.menge'] = String(q / 1000);
+          else hinweise.push('menge:' + s.id);
+        }
+        S[s.id + '.preis'] = anzeigeAusWert('m', p.preis);
+        return;
+      }
+      if (!eig(d, s.id)) return;
+      var v = d[s.id];
+      if (s.typ === 'i' && typeof v === 'string' && v && !RE_BILD.test(v)) { hinweise.push('bild:' + s.id); return; }
+      S[s.id] = anzeigeAusWert(s.typ, s.typ === 'm' && typeof v === 'number' ? v : v);
+    });
+    var jetzt = ctx.jetzt || new Date().toISOString();
+    var akt = (typeof v1.actualizado === 'string' && RE_ZEIT.test(v1.actualizado)) ? v1.actualizado : jetzt;
+    var doc = dokument(R, ctx.id || neuId(), S, akt, akt);
+    return { ok: true, doc: doc, hinweise: hinweise };
+  }
+
+  /* ---------- Rechnung aus Offerte ---------- */
+  // El monto de una Anzahlung o Restzahlung sale del TOTAL de la Offerte (que ya trae la MWST). Con la variante «netto» la línea lleva
+  // el neto que, sumado a la MWST de la propia Rechnung, da ese monto: así Anzahlung + Restzahlung = Total de la Offerte y la MWST se cobra una vez.
+  function bruttoVon(p, h) { return p + (h === null ? 0 : N.mulDiv(p, h, 10000)); }          // lo que da una línea de precio p en la Rechnung
+  // neto p tal que p + MWST(p) = x. No todo monto es alcanzable al Rappen con una tasa (p. ej. 8.1 %); entonces exakt = false y p es el más cercano.
+  function nettoFuer(x, h) {
+    if (h === null || h === 0) return { p: x, exakt: true };
+    var p0 = N.mulDiv(x, 10000, 10000 + h), best = null, ds = [0, -1, 1, -2, 2, -3, 3];
+    for (var i = 0; i < ds.length; i++) {
+      var p = p0 + ds[i], b = bruttoVon(p, h);
+      if (b === x) return { p: p, exakt: true };
+      if (!best || Math.abs(b - x) < Math.abs(best.b - x)) best = { p: p, b: b };
+    }
+    return { p: best.p, exakt: false };
+  }
+  // Anzahlung a y Rest (t - a) como dos Rechnungen netto: la suma de sus totales es exactamente t. Si el neto de `a` no es alcanzable al Rappen,
+  // la Anzahlung se corre un Rappen (el Rest se ajusta para cerrar el Total).
+  function zahlungsPaar(t, a, h) {
+    if (h === null || h === 0) return { p1: a, p2: t - a, exakt: true };
+    var p0 = nettoFuer(a, h).p, cands = [], d;
+    for (d = -4; d <= 4; d++) cands.push(p0 + d);
+    cands.sort(function (x, y) { return (Math.abs(bruttoVon(x, h) - a) - Math.abs(bruttoVon(y, h) - a)) || (x - y); });
+    for (var i = 0; i < cands.length; i++) {
+      var r = nettoFuer(t - bruttoVon(cands[i], h), h);
+      if (r.exakt) return { p1: cands[i], p2: r.p, exakt: true };
+    }
+    return { p1: nettoFuer(a, h).p, p2: nettoFuer(t - a, h).p, exakt: false };
+  }
+  // «CHF 2’010.66 (50 %)» · «2010.66 CHF» · «2’010.66 bis 10.12.2026» -> Rappen; «50 % bei Bestellung» o «bei Übergabe» -> null (no es un monto)
+  function betragAusText(text) {
+    var m = /^\s*(?:CHF\s*)?(\d[\d’'.,]*\d|\d)(?!\s*%)(?:\s*CHF)?(?=$|[\s(,;])/i.exec(String(text || ''));
+    if (!m) return null;
+    var a = N.analysieren(m[1], 'm');
+    return a.status === 'ok' ? a.wert : null;
+  }
+  // Lo que cada Rechnung de una Offerte debe llevar. betrag: 'netto' | 'brutto'.
+  // -> {t, z, steuer_satz, anzahlung:{preis}|null, rest:{preis}|null, gesamt:{preis}|null, exakt, hinweisBrutto}  (preis en Rappen de la línea 1)
+  function rechnungsPlan(RO, SO, betrag) {
+    betrag = betrag || RECHNUNG_BETRAG;
+    var calc = RO.rechnen(N, SO), t = calc.total ? N.cents(calc.total) : null, z = calc.zwischensumme ? N.cents(calc.zwischensumme) : null;
+    var h = SO.mwst_satz !== undefined && String(SO.mwst_satz).trim() !== '' ? N.hundredths(SO.mwst_satz) : null;
+    var teile = zahlungsTeile(RO, SO, calc);
+    var a = betragAusText(SO.anzahlung);                                  // lo escrito a mano gana…
+    if (a === null && teile) a = teile.a;                                  // …y si no, el porcentaje
+    var rest = (a !== null && t !== null) ? t - a : betragAusText(SO.restbetrag);
+    if (a === null && rest !== null && t !== null) a = t - rest;
+    var out = { t: t, z: z, anzahlung: null, rest: null, gesamt: null, exakt: true, hinweisBrutto: betrag === 'brutto' && h !== null };
+    if (betrag === 'brutto') {
+      out.steuer_satz = '';
+      if (a !== null) out.anzahlung = { preis: a };
+      if (rest !== null) out.rest = { preis: rest };
+      if (t !== null) out.gesamt = { preis: t };
+      return out;
+    }
+    out.steuer_satz = SO.mwst_satz === undefined ? '' : String(SO.mwst_satz);
+    if (t !== null && a !== null && rest !== null) {
+      var par = zahlungsPaar(t, a, h);
+      out.anzahlung = { preis: par.p1 }; out.rest = { preis: par.p2 }; out.exakt = par.exakt;
+    } else if (a !== null) out.anzahlung = { preis: nettoFuer(a, h).p };
+    else if (rest !== null) out.rest = { preis: nettoFuer(rest, h).p };
+    if (z !== null) out.gesamt = { preis: z };                              // la Offerte calcula su Total como neto + MWST: el neto es el neto
+    else if (t !== null) out.gesamt = { preis: nettoFuer(t, h).p };
+    return out;
+  }
+  // Offerte-S -> Rechnung-S. art: 'anzahlung' | 'rest' | 'gesamt'.
+  // ctx: {RO (registro de la Offerte), betrag, heute, nummern, serien, merken, kunden, quelle (id de la Offerte), hinweisBrutto (texto con {satz})}
+  function rechnungAusOfferte(RR, SO, art, ctx) {
+    ctx = ctx || {};
+    var S = startwerte(RR, ctx);
+    S.kunde_name = SO.fuer || '';
+    var k = kundeFinden(ctx.kunden, S.kunde_name);
+    if (k) kundeFuellen(RR, S, k);
+    S.charge = SO.p08_fertigung || '';
+    var W = RR.worte || { anzahlung: 'Anzahlung', rest: 'Restzahlung', gesamt: 'Gesamtzahlung' };
+    S.zahlung = art === 'rest' ? W.rest : (art === 'gesamt' ? W.gesamt : W.anzahlung);
+    S['pos1.leistung'] = SO.p01_name || '';
+    S['pos1.menge'] = '1';
+    S.design_datum = N.isoOk(SO.annahme_datum) ? SO.annahme_datum : '';       // la aceptación de la Offerte incluye el Entwurf
+    if (RR.manuellSlot && eig(S, 'quelle')) S.quelle = ctx.quelle && RE_ID.test(ctx.quelle) ? ctx.quelle : '';
+    if (ctx.RO) {
+      var plan = rechnungsPlan(ctx.RO, SO, ctx.betrag), p = plan[art === 'rest' ? 'rest' : (art === 'gesamt' ? 'gesamt' : 'anzahlung')];
+      S.steuer_satz = plan.steuer_satz;
+      if (p) S['pos1.preis'] = N.fmt(p.preis);
+      if (plan.hinweisBrutto && ctx.hinweisBrutto) {
+        var zusatz = ctx.hinweisBrutto.replace('{satz}', N.pctAnz(N.fmtPct(SO.mwst_satz)));
+        S.hinweis = S.hinweis ? S.hinweis + '\n' + zusatz : zusatz;
+      }
+    } else S.steuer_satz = SO.mwst_satz || '';
+    abgleichen(RR, S, { laden: true });
+    return S;
+  }
+
+  /* ---------- duplicar ---------- */
+  // Copia de un documento: número nuevo de la serie, fechas de hoy (lo automático se recalcula) y la aceptación (annahme_*) vacía.
+  // ctx: {id, jetzt, heute, nummern, serien}. -> documento nuevo (el contador se consume afuera, con el número que trae)
+  function duplizieren(R, doc, ctx) {
+    ctx = ctx || {};
+    var heute = ctx.heute || N.heute(), jetzt = ctx.jetzt || new Date().toISOString();
+    var S = anwenden(R, doc.daten, leer(R)), alt = R.nummerSlot ? String(S[R.nummerSlot] || '') : '';
+    R.slots.forEach(function (s) {
+      if (s.default === '@heute' && s.typ === 'd') S[s.id] = heute;
+      if (s.kopieLeer) S[s.id] = '';
+      if (alt && s.regel && s.regel.gleichWie === R.nummerSlot && S[s.id] === alt) S[s.id] = '';
+    });
+    (R.ableitungen || []).forEach(function (a) { if (a.art === 'datumPlus' || a.art === 'datumFrist') setManuell(R, S, a.id, false); });
+    if (R.serie) {
+      setManuell(R, S, R.nummerSlot, false);
+      S[R.nummerSlot] = serieNaechste(R, ctx.serien, ctx.nummern, jahrVon(S[R.serie.datumSlot], heute));
+    }
+    abgleichen(R, S, { laden: true });
+    return dokument(R, ctx.id || neuId(), S, jetzt, jetzt);
+  }
+
+  /* ---------- avisos blandos ---------- */
+  // -> [{slot, code, art:'pflicht'|'hinweis'}]; ctx: {rechnen: calc, nummern: [números de otros documentos del mismo formato]}
+  function warnungen(R, S, calc, ctx) {
+    ctx = ctx || {}; calc = calc || {};
+    var w = [];
+    (R.pflicht || []).forEach(function (id) {
+      var s = slotPorId(R, id), leer_ = s && s.typ === 'c' ? !(calc[id] || '') : !String(S[id] || '').trim();
+      if (leer_) w.push({ slot: id, code: 'fehlt', art: 'pflicht' });
+    });
+    R.slots.forEach(function (s) {
+      var r = s.regel || {}, v = S[s.id];
+      if (r.nichtVor && N.isoOk(v) && N.isoOk(S[r.nichtVor]) && v < S[r.nichtVor]) w.push({ slot: s.id, code: 'datumVor', art: 'hinweis', bezug: r.nichtVor });
+      if (r.email && String(v || '').trim() && !N.emailForm(v)) w.push({ slot: s.id, code: 'email', art: 'hinweis' });
+      if (r.iban) { var ib = N.ibanPruefen(v); if (ib.iban && !ib.gueltig) w.push({ slot: s.id, code: 'iban', art: 'hinweis' }); }
+      if (r.waehrung && String(v || '').trim() && !/^[A-Za-z]{3}$/.test(String(v).trim())) w.push({ slot: s.id, code: 'waehrung', art: 'hinweis' });
+      if (r.handle && String(v || '').trim() && !/^@?[A-Za-z0-9._]{1,30}$/.test(String(v).trim())) w.push({ slot: s.id, code: 'handle', art: 'hinweis' });
+      if (s.typ === 'p' && v !== '' && v !== undefined) {
+        var h = N.hundredths(v);
+        if (h !== null && (h < (r.min === undefined ? 0 : r.min * 100) || h > (r.max === undefined ? 100 : r.max) * 100)) w.push({ slot: s.id, code: 'bereich', art: 'hinweis' });
+      }
+    });
+    // tarjeta de maestro totalmente vacía (aviso blando, no bloquea)
+    if (R.karte && R.karte.length && R.karte.every(function (id) { return !String(S[id] || '').trim(); })) w.push({ slot: R.karte[0], code: 'meisterLeer', art: 'hinweis' });
+    // H10: montos negativos (se aceptan, pero se avisa)
+    felder(R).forEach(function (f) {
+      if (f.typ === 'm' && /^-/.test(String(S[f.key] || '').trim()) && N.cents(S[f.key])) w.push({ slot: f.slot, code: 'negativ', art: 'hinweis' });
+    });
+    // H8: una cuenta que no cabe con exactitud no se imprime
+    if (calc.gross) w.push({ slot: 'total', code: 'zuGross', art: 'fehler' });
+    if (R.nummerSlot && ctx.nummern && String(S[R.nummerSlot] || '').trim() && ctx.nummern.indexOf(String(S[R.nummerSlot]).trim()) >= 0) w.push({ slot: R.nummerSlot, code: 'nummerDoppelt', art: 'hinweis' });
+    // el año del número de la serie es el de la fecha de emisión
+    if (R.serie) {
+      var zn = serieZahl(R, S[R.nummerSlot]);
+      if (zn && N.isoOk(S[R.serie.datumSlot]) && zn.jahr !== +S[R.serie.datumSlot].slice(0, 4)) w.push({ slot: R.nummerSlot, code: 'nummerJahr', art: 'hinweis' });
+    }
+    // Anzahlung y Restbetrag escritos a mano que no suman el Total
+    if (R.zahlung) {
+      var za = betragAusText(S[R.zahlung.anzahlung]), zr = betragAusText(S[R.zahlung.rest]), zt = calc[R.zahlung.total] ? N.cents(calc[R.zahlung.total]) : null;
+      if (za !== null && zr !== null && zt !== null && za + zr !== zt) w.push({ slot: R.zahlung.anzahlung, code: 'zahlungSumme', art: 'hinweis' });
+    }
+    return w;
+  }
+
+  // «Offerte 0042 – Name»; wort = el nombre del documento (texte)
+  function titel(R, S, wort) {
+    var t = wort;
+    (R.titelSlots || []).forEach(function (id, i) {
+      var v = String(S[id] || '').trim();
+      if (v) t += (i === 0 ? ' ' : ' – ') + v;
+    });
+    return t;
+  }
+  function dateiname(R, S, wort) { return titel(R, S, wort).replace(/[\\\/:*?"<>|]+/g, '-'); }
+
+  var Daten = {
+    MAXTEXT: MAXTEXT, MAXBILD: MAXBILD, MAXDOC: MAXDOC, MAXDATEI: MAXDATEI, RE_BILD: RE_BILD,
+    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, tauschText: tauschText,
+    felder: felder, ids: ids, calcIds: calcIds, slotPorId: slotPorId, leer: leer, startwerte: startwerte, fristTage: fristTage, naechsteNummer: naechsteNummer,
+    serialisieren: serialisieren, anwenden: anwenden, posAnzahl: posAnzahl, wertAusAnzeige: wertAusAnzeige, anzeigeAusWert: anzeigeAusWert,
+    neuId: neuId, dokument: dokument, validieren: validieren, pruefeDatei: pruefeDatei, migrierenV1: migrierenV1,
+    rechnungAusOfferte: rechnungAusOfferte, rechnungsPlan: rechnungsPlan, betragAusText: betragAusText, duplizieren: duplizieren,
+    warnungen: warnungen, titel: titel, dateiname: dateiname,
+    RECHNUNG_BETRAG: RECHNUNG_BETRAG, MAXKUNDEN: MAXKUNDEN, MAXSERIE: MAXSERIE,
+    jahrVon: jahrVon, serieZahl: serieZahl, serieFormat: serieFormat, serieNaechste: serieNaechste, serieVerbrauchen: serieVerbrauchen, serienZusammen: serienZusammen, serienPruefen: serienPruefen,
+    manuellListe: manuellListe, istManuell: istManuell, setManuell: setManuell, abgleichen: abgleichen, bearbeitet: bearbeitet, laden: laden, zahlungsTeile: zahlungsTeile,
+    merkenSlots: merkenSlots, merkenSammeln: merkenSammeln, merkenPruefen: merkenPruefen, merkenLesen: merkenLesen, merkenAnwenden: merkenAnwenden,
+    kundeSchluessel: kundeSchluessel, kundenPruefen: kundenPruefen, kundeFinden: kundeFinden, kundenEintragen: kundenEintragen, kundenZusammen: kundenZusammen, kundeAusDokument: kundeAusDokument, kundeFuellen: kundeFuellen, schritteFuer: schritteFuer
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Daten; else root.Daten = Daten;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,301 @@
+/* offerte.css · Offerte Miselia Schmuck
+   1) Documento: el CSS de cotizacion-de.html (aprobado), sin tocar valores. Solo cambian las rutas de fuentes e imagenes,
+      y se quitan las reglas de pantalla propias del archivo suelto (barra, celular), que aqui resuelve app.css.
+   2) Formulario: noche / oro.
+   3) Tema «hell»: la misma maqueta en blanco para escribir a mano. */
+
+@font-face{font-family:"Fraunces";src:url("fonts/Fraunces.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:"Fraunces";src:url("fonts/Fraunces-Italic.ttf") format("truetype");font-weight:100 900;font-style:italic;font-display:block}
+@font-face{font-family:"Work Sans";src:url("fonts/WorkSans.ttf") format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Josefin Sans";src:url("fonts/JosefinSans-normal.woff2") format("woff2");font-weight:100 700;font-display:block}
+@font-face{font-family:"Josefin Sans";src:url("fonts/JosefinSans-normal-latinext.woff2") format("woff2");font-weight:100 700;font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  --noche:#0B0A08;--indigo:#0D0F2B;--indigo-2:#10133A;
+  --oro:#A77D41;--oro-luz:#DEB271;--oro-txt:#E5C586;--champan:#DCC599;--lino:#D3BC93;--crema:#F4EFC8;--salvia:#7F9C88;
+  --t:"Fraunces",Georgia,serif;--j:"Josefin Sans","Futura","Century Gothic",system-ui,sans-serif;
+  --txt:rgba(244,239,200,.88);--txt-2:#CFC6A2;
+  --ph:#A8977A;
+  --linea:rgba(229,197,134,.30);--linea-2:rgba(229,197,134,.18);--linea-3:rgba(229,197,134,.55);
+  --campo:rgba(229,197,134,.075);
+  --chain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cellipse cx='5' cy='6' rx='3.3' ry='5' fill='none' stroke='%23B8914F' stroke-width='1.1'/%3E%3Crect x='4.35' y='9' width='1.3' height='11' rx='.65' fill='%23B8914F'/%3E%3Crect x='4.35' y='0' width='1.3' height='2' rx='.65' fill='%23B8914F'/%3E%3C/svg%3E");
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--noche);color:var(--crema);font-family:var(--t);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+img{display:block}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;background:var(--noche);break-after:page;page-break-after:always;break-inside:avoid}
+.page:last-of-type{break-after:auto;page-break-after:auto}
+
+/* ---------- piezas comunes ---------- */
+.lab{font:600 6.6pt/1.5 var(--j);letter-spacing:.3em;text-transform:uppercase;color:var(--oro-txt)}
+.lab.eb{display:flex;align-items:center;gap:4mm}
+.lab.eb::before{content:"";width:9mm;height:.5pt;background:var(--oro-txt);opacity:.75}
+.top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:6;height:6.4mm}
+.top img{height:6.2mm;width:auto}
+.foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.5pt solid var(--linea);padding-top:2.4mm;position:relative;z-index:6}
+.foot b{font:italic 400 9pt/1.3 var(--t);color:var(--champan)}
+/* campo: tinte sutil de oro + linea fina; el texto escrito va en crema */
+.f{display:inline-block;min-width:24mm;border-bottom:.6pt solid var(--linea-3);background:var(--campo);border-radius:.6mm .6mm 0 0;
+  font-family:var(--t);font-style:italic;font-weight:400;color:var(--crema);line-height:1.2;padding:.9mm 1.6mm .7mm;outline:none;font-variation-settings:"opsz" 24;overflow-wrap:anywhere}
+.f:empty::before{content:attr(data-ph);color:var(--ph)}
+.f.ml{white-space:pre-wrap}
+.fl{display:block}
+.fl .lab{display:block;margin-bottom:1.6mm;letter-spacing:.17em;font-size:6.2pt;white-space:nowrap}
+.fl .f{display:block;font-size:10pt;min-width:0}
+.chk{display:inline-flex;align-items:center;gap:1.8mm;margin-right:5mm;font:400 10pt/1 var(--t)}
+.chk i{width:3.4mm;height:3.4mm;border:.7pt solid var(--oro-txt);border-radius:50%;display:inline-block;position:relative}
+.chk.on i::after{content:"";position:absolute;inset:.6mm;border-radius:50%;background:var(--oro-txt)}
+
+/* ---------- 01 · portada ---------- */
+.cover{display:flex;flex-direction:column;padding:11mm 14mm 9mm}
+.cover .ph{position:absolute;left:0;top:52mm;width:210mm;height:281mm;object-fit:cover;z-index:0}
+.cover .sh{position:absolute;inset:0;z-index:1;background:
+  linear-gradient(180deg,#0B0A08 0,#0B0A08 62mm,rgba(11,10,8,.86) 76mm,rgba(11,10,8,.55) 90mm,rgba(11,10,8,.22) 106mm,rgba(11,10,8,0) 126mm),
+  linear-gradient(0deg,#0B0A08 0,#0B0A08 60mm,rgba(11,10,8,.9) 74mm,rgba(11,10,8,.62) 90mm,rgba(11,10,8,.3) 112mm,rgba(11,10,8,0) 140mm)}
+.cover .top{z-index:5}
+.cover .logo{position:relative;z-index:5;width:182mm;height:auto;margin:5mm 0 0}
+.cover .k2{position:absolute;z-index:5;left:14mm;top:170mm;display:flex;flex-direction:column;gap:1mm;padding-left:4mm;border-left:.5pt solid var(--linea-3)}
+.cover .verif{position:relative;z-index:5;text-align:center;margin-top:auto;margin-bottom:8mm}
+.cover .meta{position:relative;z-index:5;padding-top:7mm;border-top:.5pt solid var(--linea-3)}
+.cover .meta::before{content:"";position:absolute;left:0;top:-.5pt;width:24mm;height:1.2pt;background:var(--oro-luz)}
+.big{font:300 20pt/1.25 var(--t);letter-spacing:-.01em;display:flex;align-items:baseline;gap:3mm;flex-wrap:nowrap;font-variation-settings:"opsz" 72;color:var(--crema);white-space:nowrap}
+.big .f{font-size:17pt;font-weight:300;min-width:30mm}
+.big .f.w{flex:1;min-width:60mm}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:7mm}
+.cover .foot{margin-top:10mm}
+
+/* ---------- 02 · la pieza ---------- */
+.p2{padding:11mm 14mm 9mm;display:flex;flex-direction:column}
+.band{position:absolute;left:0;top:0;width:210mm;height:62mm;z-index:0;overflow:hidden}
+.band img{position:absolute;left:0;top:-101mm;width:210mm;height:auto}
+.band::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(11,10,8,.78) 0,rgba(11,10,8,.18) 26mm,rgba(11,10,8,.55) 48mm,#0B0A08 62mm),
+  linear-gradient(90deg,rgba(11,10,8,.6) 0,rgba(11,10,8,0) 55%)}
+.p2 .head{position:relative;z-index:2;margin-top:37mm}
+.pieza{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:1fr 74mm;gap:9mm;margin:6mm -14mm 9mm 0;align-items:stretch}
+.ref{order:2;position:relative;border-radius:5mm 0 0 5mm;border:.6pt solid var(--linea);border-right:0;
+  background:linear-gradient(160deg,rgba(229,197,134,.075),rgba(229,197,134,.025));height:auto;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  text-align:center;background-size:cover;background-position:center}
+.ref .c{position:absolute;width:5mm;height:5mm;border:0 solid var(--oro-txt)}
+.ref .c1{left:6mm;top:6mm;border-left-width:.7pt;border-top-width:.7pt}
+.ref .c2{right:14mm;top:6mm;border-right-width:.7pt;border-top-width:.7pt}
+.ref .c3{left:6mm;bottom:6mm;border-left-width:.7pt;border-bottom-width:.7pt}
+.ref .c4{right:14mm;bottom:6mm;border-right-width:.7pt;border-bottom-width:.7pt}
+.ref .txt{padding-right:8mm}
+.ref .txt p{font:italic 400 9.5pt/1.3 var(--t);color:var(--ph);margin-top:1.6mm}
+.ref.has .txt{display:none}
+.lista{list-style:none;border-top:.7pt solid var(--oro-txt);display:flex;flex-direction:column}
+.lista li{flex:1;display:grid;grid-template-columns:7mm 40mm 1fr 4mm;align-items:center;gap:0 2mm;border-bottom:.5pt solid var(--linea-2)}
+.lista li.tall{flex:1.8;align-items:start;padding-top:4.2mm}
+.lista .n{font:600 6.6pt/1 var(--j);letter-spacing:.14em;color:var(--oro)}
+.lista li.tall .n{padding-top:.4mm}
+.lista li.tall .k{margin-top:-1.3mm}
+.lista .k{font:400 11.5pt/1.2 var(--t);letter-spacing:-.005em;color:var(--crema);font-variation-settings:"opsz" 36}
+.lista .f{font-size:9.5pt;min-width:0;padding:1.4mm 2mm 1.1mm;margin-right:1mm}
+.lista .ar{color:var(--oro);font-size:10pt;text-align:right}
+.lista li.tall .f{min-height:16mm}
+.lista li.nombre .k{font-size:12.5pt}
+.lista li.nombre .f{font-size:11pt}
+.cards{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin:0 0 9mm}
+.card{border-radius:3mm;background:rgba(229,197,134,.055);border:.5pt solid var(--linea);padding:5mm 5mm 5.5mm;display:flex;flex-direction:column;gap:3.6mm}
+.card h3{font:400 13.5pt/1.18 var(--j);letter-spacing:-.005em;color:var(--crema);min-height:2.3em;text-wrap:balance}
+.card h3 i{font-style:normal;color:var(--oro-txt)}
+.card ul{list-style:none;font:400 8.4pt/1.4 var(--t);color:var(--txt)}
+.card ul li{display:flex;gap:2mm;padding:1.1mm 0;border-bottom:.5pt solid var(--linea-2)}
+.card ul li{text-wrap:pretty}
+.card ul li:last-child{border-bottom:0}
+.card ul img{width:3.2mm;height:3.2mm;margin-top:.7mm;flex:none}
+.card .f.multi{min-height:2.5em}
+.card .push{margin-top:auto}
+
+/* ---------- 03 · el recorrido (CLARA, paleta del brandbook nuevo 2026-11-11: Noche indigo, Champan, Cafe Tierra, Esmeralda, Crema de Coco) ---------- */
+.p3{--nogal:#0D0F2B;--barro:#957151;--lino:#DCC599;--salvia:#7F9C88;--esmeralda:#0B9147;--f:"Work Sans","Helvetica Neue",Arial,sans-serif;--ph:rgba(149,113,81,.55);--hair:rgba(13,15,43,.42);
+  --chain-lino:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cellipse cx='5' cy='6' rx='3.3' ry='5' fill='none' stroke='%23DCC599' stroke-width='1.1'/%3E%3Crect x='4.35' y='9' width='1.3' height='11' rx='.65' fill='%23DCC599'/%3E%3Crect x='4.35' y='0' width='1.3' height='2' rx='.65' fill='%23DCC599'/%3E%3C/svg%3E");
+  --chain-barro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cellipse cx='5' cy='6' rx='3.3' ry='5' fill='none' stroke='%23957151' stroke-width='1.1'/%3E%3Crect x='4.35' y='9' width='1.3' height='11' rx='.65' fill='%23957151'/%3E%3Crect x='4.35' y='0' width='1.3' height='2' rx='.65' fill='%23957151'/%3E%3C/svg%3E");
+  background:var(--crema);color:var(--nogal);font-family:var(--f)}
+.p3 .h2{font-family:var(--t);font-weight:300;font-size:30pt;line-height:.98;letter-spacing:-.03em;font-variation-settings:"opsz" 144,"SOFT" 60;margin-top:2.5mm;color:var(--nogal)}
+.p3 .h2 i{font-style:italic;color:inherit}
+.p3 .sub{font-family:var(--f);font-size:8.6pt;line-height:1.5;margin-top:3.5mm;max-width:92mm;color:var(--nogal)}
+.p3 .foot b{color:var(--nogal)}
+.p3 .top{height:auto}
+.p3 .f{background:none;border-radius:0;font-style:italic}
+.p3 .fl .f{background:none}
+.p3 .lab{font-family:var(--f);font-size:6.4pt;line-height:1.5;letter-spacing:.15em;text-transform:uppercase;color:var(--barro);font-weight:500}
+.p3 .lab.l{color:var(--lino)}
+.p3 .top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:6}
+.p3 .top img{height:6.2mm;width:auto}
+.p3 .top .r{display:flex;gap:7mm}
+.p3 .foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.5pt solid var(--lino);padding-top:2mm;position:relative;z-index:6}
+.p3 .foot b{font-family:var(--t);font-style:italic;font-weight:400;font-size:9pt}
+/* campo: linea fina */
+.p3 .f{display:inline-block;min-width:24mm;border-bottom:.6pt solid var(--hair);font-family:var(--t);font-style:italic;font-weight:400;color:var(--nogal);
+  line-height:1.15;padding:0 1mm .5mm;outline:none;font-variation-settings:"opsz" 24}
+.p3 .f:empty::before{content:attr(data-ph);color:var(--ph)}
+.p3 .fl{display:block}
+.p3 .fl .lab{display:block;margin-bottom:1.4mm}
+.p3 .fl .f{display:block;font-size:10pt;min-width:0}
+.p3{display:flex;flex-direction:column}
+.panel{position:relative;background:var(--nogal);color:var(--crema);padding:12mm 14mm 8mm;border-radius:0 0 9mm 9mm;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0;background:url("img/musgo-desenfocado.jpg") center top/cover;opacity:.16}
+.panel>*{position:relative}
+.panel .top img{height:5.6mm}
+.panel .h2{color:var(--crema);margin-top:7mm}
+.panel .sub{color:var(--lino);max-width:none}
+.rec{position:relative;margin-top:6mm}
+.rec::before{content:"";position:absolute;left:4.4mm;top:2mm;bottom:9mm;width:3.2mm;background:var(--chain-lino) center top/3.2mm 6.4mm repeat-y;opacity:.85}
+.ln{display:grid;grid-template-columns:12mm 25mm 1fr 44mm;align-items:center;min-height:10.4mm;border-bottom:.5pt solid rgba(220,197,153,.22);position:relative}
+.ln .node{width:6mm;height:6mm;margin-left:3mm;border-radius:50%;background:var(--nogal);border:.7pt solid var(--lino);display:flex;align-items:center;justify-content:center;
+  font-family:var(--t);font-style:italic;font-size:6.4pt;color:var(--lino);position:relative;z-index:2}
+.ln .tr{font-size:6pt;letter-spacing:.15em;text-transform:uppercase;color:var(--lino)}
+.ln .cn{font-family:var(--t);font-weight:300;font-size:11.2pt;line-height:1.15;letter-spacing:-.005em;font-variation-settings:"opsz" 36;padding:1.4mm 3mm 1.4mm 0}
+.ln .cn small{display:block;font-family:var(--f);font-size:6.8pt;letter-spacing:.01em;color:var(--lino);margin-top:.6mm;font-weight:400}
+.amt{display:flex;align-items:baseline;gap:1.6mm;justify-content:flex-end}
+.amt .cur{font-size:6pt;letter-spacing:.15em;color:var(--lino)}
+.amt .f{min-width:30mm;text-align:right;color:var(--crema);border-bottom-color:rgba(244,239,200,.5);font-size:11pt}
+.amt .f:empty::before{color:rgba(220,197,153,.55)}
+.ln.fijo .node{background:var(--lino);color:var(--nogal);border-color:var(--lino)}
+.ln.aporte .node{background:var(--esmeralda);color:var(--crema);border-color:var(--esmeralda)}
+.ln.aporte .cn{font-weight:400}
+.ln.st{border-bottom:.6pt solid var(--lino);margin-top:1mm}
+.ln.st .cn{font-weight:400}
+.ln.st .node,.ln.iva .node{width:3mm;height:3mm;margin-left:4.5mm;background:var(--lino);border:0}
+.ln .pct{display:inline-block;margin-left:2mm;min-width:12mm;font-size:9pt;color:var(--crema);border-bottom-color:rgba(244,239,200,.5)}
+.ln .pct:empty::before{color:rgba(220,197,153,.55)}
+.ln.tot{border-bottom:0;min-height:17mm}
+.ln.tot .node{width:8.5mm;height:8.5mm;margin-left:1.8mm;background:var(--lino);border:0;color:var(--nogal);font-size:7pt}
+.ln.tot .cn{font-size:24pt;font-weight:300;letter-spacing:-.03em;font-variation-settings:"opsz" 144,"SOFT" 60}
+.ln.tot .amt .f{font-size:20pt;font-weight:300;min-width:40mm;border-bottom:.8pt solid var(--lino)}
+.ln.tot .amt .cur{font-size:7pt}
+.coop{display:flex;width:max-content;max-width:100%;align-items:center;gap:4mm;margin-top:3mm;padding:3mm 5mm;border:.6pt solid rgba(220,197,153,.5);border-radius:30mm;font-family:var(--t);font-style:italic;font-size:10pt}
+.coop img{height:5mm;width:auto}
+.pepita{position:absolute;right:10mm;top:181mm;width:36mm;z-index:5;transform:rotate(-8deg);filter:drop-shadow(0 3mm 4mm rgba(13,15,43,.28))}
+.acepta{position:relative;flex:1;padding:8mm 14mm 9mm;display:flex;flex-direction:column}
+.acepta::before{content:"";position:absolute;left:18.4mm;top:-1mm;height:12mm;width:3.2mm;background:var(--chain-barro) center top/3.2mm 6.4mm repeat-y;opacity:.8}
+.acepta .h3{font-family:var(--t);font-weight:300;font-size:21pt;letter-spacing:-.02em;margin-left:16mm;font-variation-settings:"opsz" 96,"SOFT" 60}
+.acepta .h3 i{font-style:italic}
+.acepta .txt{font-size:8.6pt;margin:1.6mm 0 0 16mm}
+.sign{display:grid;grid-template-columns:52mm 1fr;gap:9mm;margin-top:9mm}
+.sign .em{display:flex;flex-direction:column;gap:4mm}
+.firma{position:relative;padding:4mm 5mm 3mm;display:flex;flex-direction:column;justify-content:flex-end;min-height:26mm}
+.firma .c{position:absolute;width:4mm;height:4mm;border:0 solid var(--barro)}
+.firma .c1{left:0;top:0;border-left-width:.7pt;border-top-width:.7pt}
+.firma .c2{right:0;top:0;border-right-width:.7pt;border-top-width:.7pt}
+.firma .c3{left:0;bottom:0;border-left-width:.7pt;border-bottom-width:.7pt}
+.firma .c4{right:0;bottom:0;border-right-width:.7pt;border-bottom-width:.7pt}
+.firma .line{border-bottom:.7pt solid var(--nogal);height:19mm}
+.firma .row2{display:grid;grid-template-columns:1fr 36mm;gap:6mm;margin-top:3mm}
+.p3 .foot{margin:auto 14mm 9mm;color:var(--nogal)}
+
+/* ---- ajustes locales de este idioma ---- */
+/* hoja 3 sin azul, mismo oscuro de la hoja 2 (Noche #0B0A08) */
+.p3{--nogal:#0B0A08}
+
+/* un campo vacio sin texto guia mantiene su linea de texto (como el contenteditable del original) */
+.f[data-ph=""]:empty::before{content:"\a0"}
+
+/* dos versiones de un mismo logo: la del tema original y la del hell */
+.wm-hell,.sy-hell{display:none}
+
+/* =====================================================================
+   FORMULARIO · noche / oro
+   ===================================================================== */
+:root{
+  --a-bg:#0B0A08;--a-fg:#F4EFC8;--a-text:400 15px/1.45 "Fraunces",Georgia,serif;
+  --a-line:rgba(229,197,134,.22);--a-line-stark:rgba(229,197,134,.6);--a-mute:#B9AE8C;
+  --a-akzent:#E5C586;--a-akzent-text:#0B0A08;--a-akzent-text-auf-bg:#E5C586;--a-warn:#F2A58D;--a-fokus:#DEB271;
+  --a-vorschau:#050504;--a-schatten-rand:rgba(229,197,134,.18);--a-schatten:rgba(0,0,0,.6);
+  --a-feld:rgba(229,197,134,.075);--a-feld-rand:rgba(229,197,134,.55);--a-feld-text:#F4EFC8;--a-ph:#A8977A;
+  --a-label:600 11px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;--a-label-farbe:#E5C586;
+  --a-legend:400 22px/1.2 "Fraunces",Georgia,serif;--a-legend-farbe:#F4EFC8;
+  --a-titel:600 12px/1.2 "Josefin Sans","Futura",system-ui,sans-serif;
+  --a-btn:600 13px/1.2 "Josefin Sans","Futura",system-ui,sans-serif;
+  --a-klein:400 12.5px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;
+  --a-eingabe:italic 400 16px/1.3 "Fraunces",Georgia,serif;--a-eingabe-klein:400 15px/1.3 "Fraunces",Georgia,serif;
+  --a-zahl:400 17px/1.2 "Fraunces",Georgia,serif;--a-nummer:600 11px/1 "Josefin Sans","Futura",system-ui,sans-serif;--a-schema:dark;
+}
+.fm-f>label,.fm-lab,fieldset.fm-gruppe>legend,.fm-titel{letter-spacing:.14em;text-transform:uppercase}
+.fm-titel{letter-spacing:.3em}
+.fm-btn{letter-spacing:.02em}
+
+/* =====================================================================
+   TEMA «HELL» · blanco, para imprimir y escribir a mano
+   Misma maqueta (secciones, orden y posiciones); solo cambia el tratamiento.
+   ===================================================================== */
+html.hell,body.hell{background:#fff}
+body.hell{
+  --crema:#0B0A08;--txt:rgba(11,10,8,.9);--champan:#0B0A08;
+  --oro-txt:#A77D41;--oro-luz:#A77D41;
+  --linea:rgba(167,125,65,.6);--linea-2:rgba(167,125,65,.34);--linea-3:#A77D41;
+  --campo:transparent;--ph:rgba(11,10,8,.4);
+  --chain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cellipse cx='5' cy='6' rx='3.3' ry='5' fill='none' stroke='%23A77D41' stroke-width='1.1'/%3E%3Crect x='4.35' y='9' width='1.3' height='11' rx='.65' fill='%23A77D41'/%3E%3Crect x='4.35' y='0' width='1.3' height='2' rx='.65' fill='%23A77D41'/%3E%3C/svg%3E");
+}
+body.hell .p3{--lino:#A77D41;--hair:#A77D41;--ph:rgba(11,10,8,.4);--chain-lino:var(--chain);--chain-barro:var(--chain)}
+body.hell .page,body.hell .p3{background:#fff;color:#0B0A08}
+body.hell .wm-orig,body.hell .sy-orig{display:none}
+body.hell .wm-hell,body.hell .sy-hell{display:block}
+/* tinta minima: fuera foto de portada, banda, pepita y musgo */
+body.hell .cover .ph,body.hell .cover .sh,body.hell .band,body.hell .pepita,body.hell .panel::before{display:none}
+/* rotulos y textos en Noche; el oro queda para filetes, numeracion, chevrons, casillas y nodos */
+body.hell .page .lab,body.hell .p3 .lab.l{color:#0B0A08}
+body.hell .lab.eb::before{background:#A77D41;opacity:1}
+body.hell .foot,body.hell .p3 .foot{border-top:.5pt solid #A77D41}
+body.hell .foot b{color:#0B0A08}
+body.hell .cover .meta::before{background:#A77D41}
+body.hell .ref{border:.5pt solid #A77D41;border-right:0}
+body.hell .ref:not(.has){background:none}   /* con imagen elegida se conserva el recorte (cover, centrado) */
+body.hell .ref .c{border-color:#A77D41}
+body.hell .ref .txt p{color:rgba(11,10,8,.5)}
+body.hell .lista{border-top:.7pt solid #A77D41}
+body.hell .card{background:none;border:.5pt solid #A77D41}
+body.hell .card h3 i{color:#A77D41}
+body.hell .card ul li{border-bottom-color:rgba(167,125,65,.34)}
+
+/* campos: sin relleno, linea inferior de .6pt en oro, alto minimo para escribir, texto guia chico arriba a la izquierda */
+body.hell .page .f{background:none;border-radius:0;border-bottom:.6pt solid #A77D41;color:#0B0A08;min-height:8mm;font-style:italic;position:relative}
+body.hell .page .f:empty::before{content:attr(data-ph);display:block;font:400 6pt/1 var(--j);font-style:normal;letter-spacing:.02em;color:rgba(11,10,8,.4);padding-top:.2mm}
+/* varias lineas: renglones cada 8 mm anclados a la linea de abajo */
+body.hell .page .f.ml,body.hell .page .card .f.multi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='48' viewBox='0 0 100 48' preserveAspectRatio='none'%3E%3Cg stroke='%23A77D41' stroke-opacity='.5' stroke-width='.8' vector-effect='non-scaling-stroke' fill='none'%3E%3Cline x1='0' x2='100' y1='40' y2='40' vector-effect='non-scaling-stroke'/%3E%3Cline x1='0' x2='100' y1='32' y2='32' vector-effect='non-scaling-stroke'/%3E%3Cline x1='0' x2='100' y1='24' y2='24' vector-effect='non-scaling-stroke'/%3E%3Cline x1='0' x2='100' y1='16' y2='16' vector-effect='non-scaling-stroke'/%3E%3Cline x1='0' x2='100' y1='8' y2='8' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");background-size:100% 48mm;background-position:left bottom;background-repeat:no-repeat}
+body.hell .page .card .f.multi{min-height:24mm}
+/* ya escrito a máquina: sin renglones, para que las líneas no atraviesen el texto */
+body.hell .page .f.ml:not(:empty),body.hell .page .card .f.multi:not(:empty){background-image:none}
+/* hoja 2: cada fila es un renglon de escritura */
+body.hell .lista li{border-bottom:0;align-items:stretch}
+body.hell .lista li .n,body.hell .lista li .k,body.hell .lista li .ar{align-self:center}
+body.hell .lista li.tall{padding-top:0}
+body.hell .lista li.tall .n,body.hell .lista li.tall .k,body.hell .lista li.tall .ar{align-self:start;margin-top:3mm}
+body.hell .lista li.tall .k{margin-top:2.3mm}
+body.hell .lista .f{align-self:stretch;margin-right:1mm}
+body.hell .lista li.tall .f{min-height:24mm}
+/* casillas Ja / Nein: circulos de 4 mm, contorno Noche; marcadas = relleno Oro */
+body.hell .chk{margin-right:5mm}
+body.hell .chk i{width:4mm;height:4mm;border:.7pt solid #0B0A08}
+body.hell .chk.on i{background:#A77D41}
+body.hell .chk.on i::after{display:none}
+
+/* hoja 3 */
+body.hell .panel{background:none;color:#0B0A08;border-radius:0;border-bottom:.5pt solid #A77D41}
+body.hell .panel .h2{color:#0B0A08}
+body.hell .panel .sub{color:#0B0A08}
+body.hell .rec::before{opacity:1}
+body.hell .ln{grid-template-columns:12mm 25mm 1fr 54mm;border-bottom:.5pt solid rgba(167,125,65,.38)}
+body.hell .ln .node{background:#fff;border:.7pt solid #A77D41;color:#A77D41}
+body.hell .ln.fijo .node,body.hell .ln.aporte .node,body.hell .ln.st .node,body.hell .ln.iva .node,body.hell .ln.tot .node{background:#fff;border:.7pt solid #A77D41;color:#A77D41}
+body.hell .ln .tr,body.hell .ln .cn small,body.hell .amt .cur{color:rgba(11,10,8,.72)}
+body.hell .ln.st{border-bottom:.6pt solid #A77D41}
+body.hell .page .amt .f{min-width:40mm;min-height:8mm;text-align:right;color:#0B0A08;border-bottom:.6pt solid #A77D41}
+body.hell .page .ln.tot .amt .f{min-width:46mm;min-height:11mm;font-size:22pt;border-bottom:.8pt solid #A77D41}
+body.hell .page .ln .pct{min-width:14mm;vertical-align:middle;text-align:left;color:#0B0A08;border-bottom-color:#A77D41}
+body.hell .coop{border:.6pt solid #A77D41;color:#0B0A08}
+body.hell .acepta::before{opacity:1}
+body.hell .firma .c{border-color:#A77D41}
+body.hell .firma .line{border-bottom:.7pt solid #0B0A08}
+
+/* =====================================================================
+   DOKUMENTE · ajustes de integración (no tocan valores aprobados del documento)
+   ===================================================================== */
+/* antes estilos en línea (la CSP del módulo no permite style=""): mismas medidas */
+.su1{width:5mm!important;height:auto!important}
+/* contenedor inline de las dos casillas Ja / Nein: la caja del slot es la unión de las casillas */
+.chks{display:inline}
+/* PDF «Originaldesign» de un documento lleno: un campo vacío no imprime su texto guía (el guía solo existe en la plantilla en blanco y en la versión hell) */
+@media print{body:not(.leer):not(.hell) .f:empty::before{visibility:hidden}}

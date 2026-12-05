@@ -1,0 +1,47 @@
+/* slots/geschaeftsvorschlag.js · registro de slots del Geschäftsvorschlag (única fuente de verdad). Ver slots/offerte.js para la leyenda de tipos.
+   Cada slot que aparece más de una vez en el documento (telefon, email, web) se escribe una vez y se propaga a todas sus apariciones.
+   Las condiciones del contrato (24 meses de garantía, 30/15/7 días, 25 % de plata, 750, 10 años, «Miselia GmbH») NO son slots:
+   citan cláusulas del contrato MTC en el pie de cada hoja y quedan fijas. */
+(function (root) {
+  'use strict';
+  var slots = [
+    { id: 'telefon', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'MSA · 0786656743' },
+    { id: 'email', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
+    { id: 'web', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'miseliaschmuck.com' },
+    // Tarjeta del maestro: sin valores iniciales (los datos de una persona real los carga quien usa el módulo; quedan solo en su navegador).
+    // max = tope de caracteres: la tarjeta de la hoja 4 tiene lugar para unas 200 letras sin empujar las secciones de abajo.
+    { id: 'meister_name', abschnitt: 'meister', seite: 4, typ: 't', merken: true, max: 40 },
+    { id: 'meister_handle', abschnitt: 'meister', seite: 4, typ: 't', merken: true, max: 60, regel: { handle: true } },
+    { id: 'meister_email', abschnitt: 'meister', seite: 4, typ: 't', merken: true, max: 60, regel: { email: true } },
+    { id: 'meister_text', abschnitt: 'meister', seite: 4, typ: 'a', merken: true, max: 200 },
+    // '' = sin foto (círculo vacío); otro valor = imagen elegida (data:image/jpeg|png|webp)
+    { id: 'meister_foto', abschnitt: 'meister', seite: 4, typ: 'i', merken: true }
+  ];
+  var R = {
+    formato: 'vorschlag', version: 2, lang: 'de',
+    speicherV1: 'miselia.vorschlag.de.v1',
+    seiten: 8, seitenSel: '.hoja',
+    nummerSlot: null,
+    ableitungen: [],
+    titelSlots: [],
+    pflicht: [],
+    karte: ['meister_name', 'meister_handle', 'meister_email', 'meister_text', 'meister_foto'],   // si todos están vacíos, la tarjeta de la hoja 4 sale vacía: aviso blando al imprimir
+    abschnitte: ['kontakt', 'meister'],
+    schritte: [
+      { id: 'meister', seite: 4, items: [{ note: 'meister' }, 'meister_name', 'meister_handle', 'meister_email', 'meister_text', 'meister_foto'] },
+      { id: 'pruefen', seite: 1, pruefen: true, items: [
+        { zusammenfassung: [{ id: 'meister', felder: ['meister_name', 'meister_handle'], ziel: 'meister_name' }] },
+        { falte: 'miselia', pruefe: ['telefon', 'email', 'web'], standard: true, items: [{ note: 'kontakt' }, 'telefon', 'email', 'web'] },
+        { avisen: true }, { aktionen: true }] }
+    ],
+    ziele: {},
+    hell: false,
+    vorlage: null,
+    slots: slots,
+    rechnen: function () { return {}; }
+  };
+  // Español: la hoja 4 lleva la misma tarjeta vacía que el alemán. Nada propio por idioma.
+  R.sprachen = { es: { vorlage: null, hell: false, defaults: {}, vorschlag: {} } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+  else { root.Dokumente = root.Dokumente || { slots: {} }; root.Dokumente.slots.vorschlag = R; }
+})(typeof window !== 'undefined' ? window : globalThis);

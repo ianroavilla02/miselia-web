@@ -1,0 +1,149 @@
+/* formular-stil-b.css · estructura del estilo B «Vitrina de Zúrich» (la importa formular-variablen.css; se apaga junto con él).
+   Solo toca el formulario y la biblioteca: nada de aquí llega al documento ni a la impresión.
+   Todos los selectores llevan el prefijo «html:root» para ganarle a app.css sin importar el orden de carga. */
+
+html:root .app{grid-template-columns:480px minmax(0,1fr)}
+
+/* ---------- barra ---------- */
+html:root .fm-bar{padding:6px 12px;min-height:56px;gap:4px;border-bottom:1px solid var(--b-champan)}
+html:root .fm-bar .fm-alle{display:block;flex:0 1 auto;min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:44px;padding:0 6px 0 0;color:var(--b-tinta);font:600 13.5px/44px var(--b-sans);letter-spacing:.02em}
+html:root .fm-bar .fm-btn.klein{padding:0 10px}
+html:root .fm-btn{border-radius:2px;border-color:var(--b-gris);color:var(--b-tinta);font:var(--a-btn);letter-spacing:.03em}
+html:root .fm-btn:hover{border-color:var(--b-esmeralda)}
+html:root .fm-btn.primaer{background:var(--b-esmeralda-hondo);border-color:var(--b-esmeralda-hondo);color:#FFFFFF;font-weight:700;filter:none}
+html:root .fm-btn.primaer:hover{background:#066A32;border-color:#066A32;filter:none}
+html:root .fm-bar .fm-alle{border-color:transparent}
+html:root .fm-status{color:var(--b-gris);letter-spacing:.04em}
+html:root .fm-kopf{padding:10px 24px 0}
+html:root .fm-mehr-panel{background:var(--b-blanco);border:1px solid var(--b-champan);border-radius:2px;box-shadow:0 18px 40px -20px rgba(13,15,43,.45)}
+html:root .fm-mehr-pt{border-radius:0}
+html:root .fm-mehr-pt:hover{background:var(--b-porcelana)}
+
+/* ---------- indicador de pasos: números grandes 01 02 03 04 ---------- */
+html:root .fm-schritte{padding:6px 24px 0}
+html:root .fm-schritte ol{display:flex;gap:0;border-top:1px solid var(--b-champan)}
+html:root .fm-st{flex:1 1 auto;min-width:44px;position:relative}
+html:root .fm-st.aktiv{flex:1.35 1 auto}
+html:root .fm-st-btn,html:root .fm-st:not(.aktiv) .fm-st-btn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;width:100%;min-height:52px;padding:8px 14px 2px 0;border:0;border-radius:0;background:transparent;color:var(--b-gris);overflow:visible}
+html:root .fm-st-btn::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--b-esmeralda);transition:width .3s}
+html:root .fm-st.aktiv .fm-st-btn::before{width:calc(100% - 14px)}
+html:root .fm-st.besucht .fm-st-btn::before{width:calc(100% - 14px);height:1px;background:var(--b-tinta)}
+html:root .fm-st-n{display:block;width:auto;height:auto;border:0;border-radius:0;background:transparent;font:var(--a-stufe);letter-spacing:-.01em;font-variant-numeric:lining-nums;color:var(--b-gris)}
+html:root .fm-st.aktiv .fm-st-n{background:transparent;border:0;font-weight:400;color:var(--b-tinta)}
+html:root .fm-st.besucht .fm-st-n{color:var(--b-tinta)}
+html:root .fm-st-t{font:600 10.5px/1.3 var(--b-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--b-gris);max-width:100%}
+html:root .fm-st.aktiv .fm-st-t{color:var(--b-tinta)}
+html:root .fm-st.besucht .fm-st-btn::after{content:"";position:absolute;left:52px;top:22px;width:16px;height:16px;border-radius:50%;background:var(--b-esmeralda) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.4l2.3 2.3 4.5-4.9' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat}
+html:root .fm-st-btn:focus-visible{outline:2px solid var(--b-esmeralda);outline-offset:-2px}
+@media (min-width:761px){
+  html:root .fm-st:not(.aktiv) .fm-st-t{position:static;width:auto;height:auto;overflow:hidden;clip:auto;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* ---------- el paso: tarjeta blanca con líneas champán; entra como un cajón desde el costado ---------- */
+html:root .fm-body{padding:8px 24px 20px;overflow-x:clip}
+html:root fieldset.fm-seite{margin:8px 0 0;padding:0 24px 6px;background:var(--b-blanco);box-shadow:0 0 0 1px var(--b-champan),0 18px 40px -26px rgba(13,15,43,.35);animation:fm-schublade .22s ease-out both}
+html:root fieldset.fm-seite>legend{float:left;width:100%;padding:10px 0 4px;margin:0;border-bottom:0;font:var(--a-legend);letter-spacing:-.01em}
+html:root fieldset.fm-seite>legend+.fm-hilfe{clear:both}
+html:root .fm-hilfe{margin:0 0 6px;color:var(--b-gris);font:var(--a-klein)}
+@keyframes fm-schublade{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+
+html:root .fm-zwei>.fm-f{margin-top:0}
+html:root .fm-m{margin:2px 0 0}
+html:root .fm-m label{font:400 14.5px/1.25 var(--b-serif)}
+html:root .fm-m input{font-size:18px}
+html:root .fm-pos-zeile .fm-f{margin-top:4px}
+html:root .fm-pos{margin:8px 0 0;padding:8px 0 0}
+html:root .fm-bar{border-top:0}
+html:root fieldset.fm-seite>legend::before,html:root .fm-titel::before{content:none}
+html:root fieldset.fm-seite>.fm-f,html:root .fm-falte-panel>.fm-f,html:root fieldset.fm-seite>.fm-zwei,html:root .fm-falte-panel>.fm-zwei{padding:9px 0 7px;margin:0;border-top:1px solid var(--b-champan)}
+html:root fieldset.fm-seite>.fm-hilfe+.fm-f,html:root fieldset.fm-seite>.fm-hilfe+.fm-zwei{border-top:1px solid var(--b-champan)}
+html:root .fm-f>label,html:root .fm-lab,html:root fieldset.fm-gruppe>legend{font:var(--a-label);letter-spacing:.2em;text-transform:uppercase;color:var(--b-gris)}
+html:root .fm-h3,html:root .fm-auto-titel{letter-spacing:.2em}
+html:root .fm-f input[type=text],html:root .fm-f input[type=date],html:root .fm-f textarea,html:root .fm-m input,html:root .fm-pos input{
+  min-height:44px;padding:6px 0 5px;border:0;border-bottom:1px solid var(--b-gris);border-radius:0;background:transparent;color:var(--b-tinta);font:var(--a-eingabe);caret-color:var(--b-esmeralda);transition:border-color .2s}
+html:root .fm-f textarea{min-height:72px;font-size:17px;line-height:24px;padding:6px 0 5px}
+html:root .fm-f input:focus,html:root .fm-f textarea:focus,html:root .fm-m input:focus,html:root .fm-pos input:focus{border-bottom:2px solid var(--b-esmeralda);padding-bottom:4px;outline:2px solid var(--b-esmeralda);outline-offset:3px}
+html:root .fm-f input[readonly]{background:transparent;color:var(--b-gris)}
+html:root fieldset.fm-gruppe{border:0;border-top:1px solid var(--b-champan);border-radius:0;padding:0 0 10px}
+html:root fieldset.fm-gruppe>legend{padding:0 8px 0 0}
+html:root .fm-kal{border-radius:0;border:0;border-bottom:1px solid var(--b-gris);background:transparent}
+html:root .fm-radio span{border-radius:2px;border-color:var(--b-gris);background:var(--b-blanco)}
+html:root .fm-radio input:checked+span{border-color:var(--b-esmeralda);box-shadow:inset 0 0 0 1px var(--b-esmeralda)}
+html:root .fm-radio span::before{border-color:var(--b-esmeralda)}
+html:root .fm-radio input:checked+span::before{background:var(--b-esmeralda)}
+html:root .fm-wahl,html:root .fm-banner{border-radius:2px;background:var(--b-porcelana)}
+html:root .fm-thumb{border-radius:0;border-color:var(--b-champan)}
+html:root .fm-calc{border-bottom-color:var(--b-champan)}
+html:root .fm-pos{border-top-color:var(--b-champan)}
+html:root .fm-summe-z,html:root .fm-avisen-liste li{border-bottom-color:var(--b-champan)}
+html:root .fm-link{color:var(--b-esmeralda-hondo)}
+
+/* lo que ya viene lleno: etiquetas blancas con filo champán */
+html:root .fm-auto{margin:14px 0 0;padding:0 0 10px;border:0}
+html:root .fm-chip{padding:5px 10px;border:1px solid var(--b-champan);border-radius:2px;background:var(--b-blanco);color:var(--b-tinta);font:400 13px/1.3 var(--b-sans)}
+html:root .fm-chip.leer{color:var(--b-gris)}
+html:root .fm-auto-btn{border:0;background:transparent;border-radius:0;color:var(--b-tinta);text-decoration:underline;text-underline-offset:3px;font-weight:400}
+html:root .fm-auto .fm-falte-panel{border-top-color:var(--b-champan)}
+
+/* bloques plegables: filas con línea champán y chevron */
+html:root .fm-falte{margin:0}
+html:root .fm-falte-btn{padding:10px 0 8px;border:0;border-top:1px solid var(--b-champan);border-radius:0;color:var(--b-tinta);font:600 10.5px/1.3 var(--b-sans);letter-spacing:.18em;text-transform:uppercase}
+html:root .fm-falte-btn.fehlt{border-top:2px solid var(--b-aviso)}
+html:root .fm-falte-btn:hover{border-color:var(--b-esmeralda)}
+
+html:root .fm-avisen-liste li{padding:0}
+html:root .fm-h3{margin:12px 0 4px}
+html:root .fm-pruef-akt{margin:10px 0 0}
+html:root .fm-kopf>*{margin:0 0 4px}
+
+/* ---------- pie: «Zurück» como enlace y «Weiter» con relleno esmeralda al pasar el cursor ---------- */
+html:root .fm-nav{min-height:66px;padding:8px 24px;border-top:1px solid var(--b-champan);background:var(--b-porcelana)}
+html:root .fm-nav [data-aktion="schritt-zurueck"]{min-width:44px;padding:0 8px;border:0;background:transparent;color:var(--b-gris);font:400 14px/1.2 var(--b-sans);letter-spacing:.04em;text-decoration:underline;text-underline-offset:4px}
+html:root .fm-nav [data-aktion="schritt-zurueck"]:hover{color:var(--b-tinta)}
+html:root .fm-nav .fm-btn.fm-weiter{position:relative;overflow:hidden;isolation:isolate;min-width:132px;min-height:50px;padding:0 30px;border:1.5px solid var(--b-esmeralda);border-radius:0;background:var(--b-blanco);color:var(--b-tinta);font:700 19px/1.2 var(--b-sans);letter-spacing:.05em;transition:color .22s ease-out .05s}
+html:root .fm-nav .fm-btn.fm-weiter::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--b-esmeralda);transform:scaleX(0);transform-origin:left;transition:transform .42s cubic-bezier(.3,.7,.2,1)}
+html:root .fm-nav .fm-btn.fm-weiter::after{content:"\2192";margin-left:12px}
+html:root .fm-nav .fm-btn.fm-weiter:hover{color:#FFFFFF}
+html:root .fm-nav .fm-btn.fm-weiter:hover::before{transform:scaleX(1)}
+html:root .fm-nav .fm-btn.fm-weiter.primaer{background:var(--b-esmeralda-hondo);border-color:var(--b-esmeralda-hondo);color:#FFFFFF}
+html:root .fm-nav .fm-btn.fm-weiter.primaer::before{background:#066A32}
+html:root .fm-nav .fm-btn.fm-weiter.primaer::after{content:none}
+html:root .fm-nav .fm-btn.fm-weiter:focus-visible{outline:2px solid var(--b-esmeralda);outline-offset:3px}
+
+@media (min-width:761px){html:root .fm-nav .fm-weiter{margin-left:auto}}
+
+/* ---------- diálogos y vista previa ---------- */
+html:root .fm-modal{background:rgba(13,15,43,.55)}
+html:root .fm-modal-box{border-radius:0;background:var(--b-blanco);border-color:var(--b-champan)}
+
+/* ---------- celular ---------- */
+@media (max-width:760px){
+  html:root .app{display:block}
+  html:root .fm-bar{padding:4px 8px;gap:4px;min-height:52px}
+  html:root .fm-bar .fm-btn.klein{padding:0 10px}
+  html:root .fm-kopf{padding:8px 16px 0}
+  html:root .fm-schritte{padding:6px 16px 0}
+  html:root .fm-st-n{font-size:30px}
+  html:root .fm-m{grid-template-columns:22px minmax(0,1fr) 98px 30px;gap:0 6px}
+  html:root .fm-m input{font-size:17px}
+  html:root .fm-st-btn,html:root .fm-st:not(.aktiv) .fm-st-btn{min-height:54px}
+  html:root .fm-st.besucht .fm-st-btn::after{left:0;top:auto;bottom:4px;width:12px;height:12px;background-size:12px 12px}
+  html:root .fm-body{padding:6px 16px 10px}
+  html:root fieldset.fm-seite{padding:2px 16px 10px}
+  html:root fieldset.fm-seite>legend{font-size:24px;padding:10px 0 4px}
+  html:root .fm-summe-z{grid-template-columns:minmax(96px,36%) minmax(0,1fr) auto}
+  html:root .fm-avisen-liste li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tag link" "txt link";align-items:center;gap:0 8px;padding:0}
+  html:root .fm-avis-tag{grid-area:tag}
+  html:root .fm-avis-t{grid-area:txt}
+  html:root .fm-avisen-liste .fm-link{grid-area:link}
+  html:root .fm-nav{padding:6px 16px;gap:6px;min-height:60px}
+  html:root .fm-nav .fm-btn.fm-weiter{padding:0 18px;min-width:0;min-height:48px}
+  html:root .fm-nav .fm-btn.fm-weiter::after{margin-left:8px}
+}
+
+/* ---------- quien prefiere menos movimiento ---------- */
+@media (prefers-reduced-motion:reduce){
+  html:root fieldset.fm-seite{animation:none}
+  html:root .fm-falte-pfeil{transition:none}
+  html:root .fm-st-btn::before,html:root .fm-nav .fm-btn.fm-weiter::before,html:root .fm-nav .fm-btn.fm-weiter{transition:none}
+}

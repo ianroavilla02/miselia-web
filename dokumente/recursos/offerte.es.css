@@ -1,0 +1,6 @@
+/* offerte.es.css · lo único de la Cotización en español que el CSS del alemán (offerte.css, que no se toca) no cubre.
+   El PDF aprobado en español (COTIZACION JOYA, 2026-12-04 10:18) conserva la hoja 3 en índigo (#0D0F2B); el alemán pasó ese día a Noche (#0B0A08, ver «hoja 3 sin azul» en offerte.css).
+   El módulo sigue el aprobado en español tal como está. Se carga DESPUÉS de offerte.css. */
+@media screen, print {
+  .p3{--nogal:#0D0F2B}
+}

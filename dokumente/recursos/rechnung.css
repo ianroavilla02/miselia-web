@@ -1,0 +1,125 @@
+/* rechnung.css · Rechnung Miselia Schmuck
+   1) Documento: el CSS de cuenta/html/DE.html (aprobado), sin tocar valores. La fuente es la local (Inter Tight);
+      los selectores de elemento van acotados a .doc para no afectar al formulario.
+   2) Formulario: blanco / negro con el rojo de la marca.
+   3) Tema «hell»: la misma hoja, con campos de escritura a mano. */
+
+@font-face{font-family:"Inter Tight";src:url("fonts/InterTight-var.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}
+:root{--ink:#0A0A0A;--soft:#5A5A5A;--line:#D2D2CF;--tint:#F3F3F1;--red:#D7141A;--fill:#FBE3E4;
+  --f:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--f);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:296mm;padding:13mm 15mm 0;position:relative;overflow:hidden;background:#fff;color:var(--ink);font-family:var(--f);font-size:16px;line-height:normal}
+:where(.doc) :is(p,h1,h2,h3,dl,dd,dt,table){margin:0}
+.lab{font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.plus{color:var(--red);font-weight:800}
+.top{position:absolute;right:15mm;top:14mm;display:none}
+body.leer .top{display:block}
+.top img{height:9mm;display:block}
+.top .tag{font-size:7.5pt;color:var(--soft);text-align:right;line-height:1.3}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6mm;border-top:1px solid var(--ink);padding-top:2.6mm;position:relative;margin-bottom:6mm}
+.meta::after{content:"";position:absolute;right:0;top:-4px;width:26mm;height:7px;background:var(--ink)}
+.meta .lab{display:block;margin-bottom:1.4mm}
+:where(.doc) h1{font-size:36pt;font-weight:800;letter-spacing:-.05em;line-height:1;margin:0 0 1.5mm}
+.sub{font-size:9pt;color:var(--soft);margin-bottom:6mm}
+.f{display:inline-block;min-width:30mm;min-height:4.6mm;background:var(--fill);border-bottom:1px dashed var(--red);color:var(--red);font-size:8pt;font-weight:500;padding:.6mm 1.6mm;line-height:1.25;vertical-align:baseline;overflow-wrap:anywhere}
+.f:empty::before{content:attr(data-ph)}
+.f.w{display:block;min-width:0;white-space:pre-wrap}
+.f.ok{background:none;border-bottom:1px solid var(--red);color:inherit;font-size:9pt;font-weight:400}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;margin-bottom:4mm}
+:where(.doc) h3{font-size:8pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-top:1px solid var(--ink);padding-top:1.8mm;margin-bottom:1.6mm}
+:where(.doc) h3 .plus{margin-right:.15em}
+dl.d{display:grid;grid-template-columns:30mm 1fr;gap:1.3mm 3mm;align-items:start}
+dl.d dt{font-size:7.8pt;color:var(--soft);padding-top:1mm}
+dl.d dd{font-size:8.5pt}
+:where(.doc) table.c{width:100%;border-collapse:collapse;margin-bottom:1mm}
+.c th{font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:1.6mm 2mm 1.6mm 0;border-bottom:1px solid var(--ink)}
+.c td{padding:1.4mm 2mm 1.4mm 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.c th.n,.c td.n{text-align:right;padding-right:0;padding-left:2mm}
+.c .f{display:block;min-width:0;width:100%}
+.tot{display:grid;grid-template-columns:1fr 66mm;gap:8mm;margin-bottom:4mm;align-items:start}
+.tot .letras .lab{display:block;margin-bottom:1.4mm;margin-top:1.6mm}
+.tot table{width:100%;border-collapse:collapse}
+.tot td{padding:1.2mm 0;font-size:8.5pt;border-bottom:1px solid var(--line)}
+.tot td:last-child{width:30mm;text-align:right}
+.tot tr.t td{border-bottom:0;font-weight:800;font-size:10pt;padding-top:2mm}
+.firma{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;margin-top:3mm}
+.firma .line{height:13mm;border-bottom:1px solid var(--ink)}
+.firma p{font-size:8pt;margin-top:1.4mm;line-height:1.5}
+.nota{font-size:7.8pt;color:var(--soft);margin:2mm 0 0}
+.foot{position:absolute;left:15mm;right:15mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7pt;color:var(--soft);border-top:1px solid var(--line);padding-top:1.8mm}
+.foot b{color:var(--ink);font-weight:600}
+
+/* =====================================================================
+   FORMULARIO · blanco / negro / rojo de la marca
+   ===================================================================== */
+:root{
+  --a-bg:#fff;--a-fg:#0A0A0A;--a-text:400 15px/1.45 "Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --a-line:#D2D2CF;--a-line-stark:#5A5A5A;--a-mute:#5A5A5A;
+  --a-akzent:#0A0A0A;--a-akzent-text:#fff;--a-akzent-text-auf-bg:#D7141A;--a-warn:#B3120F;--a-fokus:#D7141A;
+  --a-vorschau:#F3F3F1;--a-schatten-rand:rgba(10,10,10,.08);--a-schatten:rgba(10,10,10,.16);
+  --a-feld:#fff;--a-feld-rand:#8A8A85;--a-feld-text:#0A0A0A;--a-ph:#6B6B6B;
+  --a-label:700 11px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;--a-label-farbe:#5A5A5A;
+  --a-legend:800 22px/1.15 "Inter Tight","Helvetica Neue",Arial,sans-serif;--a-legend-farbe:#0A0A0A;
+  --a-titel:800 14px/1.2 "Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --a-btn:600 13px/1.2 "Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --a-klein:400 12.5px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --a-eingabe:400 16px/1.3 "Inter Tight","Helvetica Neue",Arial,sans-serif;--a-eingabe-klein:400 15px/1.3 "Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --a-zahl:600 16px/1.2 "Inter Tight","Helvetica Neue",Arial,sans-serif;--a-nummer:700 11px/1 "Inter Tight","Helvetica Neue",Arial,sans-serif;--a-schema:light;
+}
+.fm-f>label,.fm-lab,fieldset.fm-gruppe>legend{letter-spacing:.06em;text-transform:uppercase}
+.fm-titel::before{content:"+";color:#D7141A;margin-right:.15em}
+fieldset.fm-seite>legend::before{content:"+";color:#D7141A;margin-right:.15em}
+.fm-bar{border-top:3px solid #D7141A}
+
+/* =====================================================================
+   TEMA «HELL» · para imprimir y escribir a mano
+   Misma hoja: se conserva la marca (Inter Tight, #0A0A0A, rojo #D7141A solo en los «+» y el filete superior).
+   ===================================================================== */
+body.hell .f,body.hell .f.ok{background:none;border-bottom:.5pt solid #5A5A5A;color:var(--ink);font-size:9pt;font-weight:400;min-height:7mm;padding:.4mm 1.6mm;display:block}
+body.hell .f:empty::before{content:attr(data-ph);display:block;font-size:6pt;line-height:1;font-weight:500;color:rgba(90,90,90,.7);padding-top:.5mm}
+body.hell .f.w{display:block}
+body.hell .doc .f.inl{display:inline-block;min-width:9mm;vertical-align:middle}
+body.hell .c td{height:9mm;padding-top:.3mm;padding-bottom:.3mm}
+body.hell .c .f{min-height:7mm}
+body.hell .c td.n .f{text-align:right}
+body.hell .tot td .f{min-height:7mm}
+body.hell .tot td{padding-top:.3mm;padding-bottom:.3mm}
+body.hell .tot tr.t td{padding-top:.8mm}
+body.hell .cols{margin-bottom:3mm}
+body.hell .meta .f{min-width:0}
+body.hell dl.d{gap:.5mm 3mm}
+body.hell .firma .f.inl{min-width:34mm!important}
+
+/* =====================================================================
+   DOKUMENTE · ajustes de integración (no tocan valores aprobados del documento)
+   ===================================================================== */
+/* antes estilos en línea (la CSP del módulo no permite style=""): mismas medidas */
+.su1{margin-bottom:3.5mm!important}
+.su2{width:20mm!important}
+.su3{width:32mm!important}
+.su4{min-width:26mm!important}
+.su5{min-width:9mm!important}
+.su6{border-bottom:0!important}
+.su7{min-width:22mm!important}
+/* PDF «Originaldesign» de un documento lleno: un campo vacío no imprime ni el rosa ni su texto guía (solo existen en la plantilla en blanco y en la versión hell) */
+@media print{
+  body:not(.leer):not(.hell) .f:empty{background:none;border-bottom-color:transparent}
+  body:not(.leer):not(.hell) .f:empty::before{visibility:hidden}
+}
+
+/* Más de 4 líneas de detalle (botón «Zeile hinzufügen»): la hoja se compacta para que sigan cabiendo la firma y el pie.
+   Con 4 líneas o menos no se aplica y el diseño aprobado queda idéntico. */
+.doc.dicht .c td{padding-top:.4mm;padding-bottom:.4mm}
+.doc.dicht .c th{padding-top:1mm;padding-bottom:1mm}
+.doc.dicht .c .f{min-height:0;padding-top:.2mm;padding-bottom:.2mm}
+.doc.dicht dl.d{gap:.4mm 3mm}
+.doc.dicht dl.d dt{padding-top:.4mm}
+.doc.dicht .cols{margin-bottom:2mm}
+.doc.dicht .tot{margin-bottom:2mm}
+.doc.dicht .firma{margin-top:1mm}
+.doc.dicht .firma .line{height:8mm}
+.doc.dicht .su1{margin-bottom:1.5mm!important}
+body.hell .doc.dicht .c td{height:6.5mm}
+body.hell .doc.dicht .c .f{min-height:5mm}

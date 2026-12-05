@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Miselia Joyas · Cotización</title>
+<link rel="stylesheet" href="../../recursos/app.css">
+<link rel="stylesheet" href="../../recursos/offerte.css">
+<link rel="stylesheet" href="../../recursos/offerte.es.css">
+</head>
+<body data-formato="offerte" data-lang="es">
+<!--
+  Documento en vivo: la plantilla del idioma «es» (hecha desde el PDF aprobado en español). Cada hueco variable lleva data-slot="<id>" (campo) o data-calc="<id>" (calculado);
+  los ids son los del registro recursos/slots/offerte.js. El texto fijo es el aprobado y auditado: no se edita aquí.
+  El formulario (derecha: documento; izquierda: formulario) lo genera recursos/formular.js desde el registro.
+-->
+<div class="app">
+<aside class="formular" id="formular"></aside>
+<main class="vorschau" id="vorschau">
+<div class="doc" id="doc" role="document">
+<!-- ================= 01 · PORTADA ================= -->
+<section class="page cover">
+  <img class="ph" src="../../recursos/img/feed4.jpg" alt=""><div class="sh"></div>
+  <div class="top"><span class="lab">[ Cotización ]</span><span class="lab">Miselia Joyas · pro Miselia Humanitaria</span></div>
+  <img class="logo wm-orig" src="../../recursos/img/wordmark-oro.svg" alt="Miselia"><img class="logo wm-hell" src="../../recursos/img/wordmark-hell.svg" alt="Miselia">
+  <span class="lab k2"><span>[ Hecha por pedido ]</span><span>[ Lote del mes ]</span></span>
+  <span class="lab verif">[ Verificable ]</span>
+  <div class="meta">
+    <div class="big">Cotización N.º <span class="f" data-slot="nr"></span> · para <span class="f w" data-slot="fuer"></span></div>
+    <div class="row3">
+      <div class="fl"><span class="lab">[ Emitida ]</span><span class="f" data-slot="ausgestellt"></span></div>
+      <div class="fl"><span class="lab">[ Válida hasta ]</span><span class="f" data-slot="gueltig"></span></div>
+      <div class="fl"><span class="lab">[ Contacto ]</span><span class="f" data-slot="kontakt"></span></div>
+    </div>
+  </div>
+  <div class="foot"><b>MISELIA JOYAS &amp; METALES By Miselia Humanitaria</b><span class="lab">01 / 03</span></div>
+</section>
+
+<!-- ================= 02 · LA PIEZA ================= -->
+<section class="page p2">
+  <div class="band"><img src="../../recursos/img/feed6.jpg" alt=""></div>
+  <div class="top"><img class="wm-orig" src="../../recursos/img/wordmark-oro.svg" alt="Miselia"><img class="wm-hell" src="../../recursos/img/wordmark-hell.svg" alt="Miselia"></div>
+  <div class="head">
+    <span class="lab eb">[ La pieza ]</span>
+  </div>
+
+  <div class="pieza">
+    <div class="ref" id="ref" data-slot="bild" data-art="bild">
+      <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span>
+      <span class="txt"><span class="lab">[ Imagen de referencia ]</span><p>boceto, render o fotografía</p></span>
+    </div>
+    <ul class="lista">
+      <li class="nombre"><span class="n">01</span><span class="k">Nombre de la pieza</span><span class="f" data-slot="p01_name"></span><span class="ar">›</span></li>
+      <li><span class="n">02</span><span class="k">Línea</span><span class="f" data-slot="p02_linie"></span><span class="ar">›</span></li>
+      <li class="tall"><span class="n">03</span><span class="k">Descripción</span><span class="f ml" data-slot="p03_beschreibung"></span><span class="ar">›</span></li>
+      <li><span class="n">04</span><span class="k">Oro de 18 quilates</span><span class="f" data-slot="p04_gold"></span><span class="ar">›</span></li>
+      <li><span class="n">05</span><span class="k">Plata de ley 925</span><span class="f" data-slot="p05_silber"></span><span class="ar">›</span></li>
+      <li><span class="n">06</span><span class="k">Esmeralda</span><span class="f" data-slot="p06_smaragd"></span><span class="ar">›</span></li>
+      <li><span class="n">07</span><span class="k">Medidas o talla</span><span class="f" data-slot="p07_masse"></span><span class="ar">›</span></li>
+      <li><span class="n">08</span><span class="k">Producción</span><span class="f" data-slot="p08_fertigung"></span><span class="ar">›</span></li>
+      <li><span class="n">09</span><span class="k">Entrega</span><span class="f" data-slot="p09_uebergabe"></span><span class="ar">›</span></li>
+    </ul>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="lab">[ El diseño ]</span>
+      <h3>Antes de la pieza, <i>su diseño.</i></h3>
+      <div class="fl push"><span class="lab">[ Valor del diseño ]</span><span class="f" data-slot="entwurf_wert"></span></div>
+      <div class="fl"><span class="lab">[ Se descuenta del precio ]</span>
+        <span class="chks" data-slot="entwurf_abzug" data-art="radio"><span class="chk" data-chk="ja"><i></i>Sí</span><span class="chk" data-chk="nein"><i></i>No</span></span></div>
+    </div>
+    <div class="card">
+      <span class="lab">[ El pago ]</span>
+      <h3>En dos <i>momentos.</i></h3>
+      <div class="fl push"><span class="lab">[ Anticipo ]</span><span class="f" data-slot="anzahlung"></span></div>
+      <div class="fl"><span class="lab">[ Saldo ]</span><span class="f" data-slot="restbetrag"></span></div>
+      <div class="fl"><span class="lab">[ Forma de pago ]</span><span class="f" data-slot="zahlungsart"></span></div>
+    </div>
+    <div class="card">
+      <span class="lab">[ Incluye ]</span>
+      <ul>
+        <li><img class="sy-orig" src="../../recursos/img/simbolo-oro.svg" alt=""><img class="sy-hell" src="../../recursos/img/simbolo-hell.svg" alt="">Certificado gemológico de la esmeralda y de quilataje del oro.</li>
+        <li><img class="sy-orig" src="../../recursos/img/simbolo-oro.svg" alt=""><img class="sy-hell" src="../../recursos/img/simbolo-hell.svg" alt="">Estuche.</li>
+        <li><img class="sy-orig" src="../../recursos/img/simbolo-oro.svg" alt=""><img class="sy-hell" src="../../recursos/img/simbolo-hell.svg" alt="">Acceso a la trazabilidad de su lote.</li>
+      </ul>
+      <div class="fl push"><span class="lab">[ Garantía ]</span><span class="f multi ml" data-slot="garantie"></span></div>
+    </div>
+  </div>
+  <div class="foot"><b>MISELIA JOYAS &amp; METALES By Miselia Humanitaria</b><span class="lab">02 / 03</span></div>
+</section>
+
+<!-- ================= 03 · EL RECORRIDO + ACEPTACIÓN ================= -->
+<section class="page p3">
+  <div class="panel">
+    <div class="top"><img class="wm-orig" src="../../recursos/img/wordmark-crema.svg" alt="Miselia"><img class="wm-hell" src="../../recursos/img/wordmark-hell.svg" alt="Miselia"><div class="r"><span class="lab l">[ 03 · Su cuenta ]</span></div></div>
+    <div class="h2">De cada venta, <i>un recorrido.</i></div>
+    <p class="sub">Cada franco de esta cotización, eslabón por eslabón. Se vende como joya; se rinde cuentas como donación.</p>
+
+    <div class="rec">
+      <div class="ln"><span class="node">01</span><span class="tr">[ La materia ]</span>
+        <span class="cn">Oro<small>Costo directo del producto · oro de 24 quilates del Banco de la República de Colombia, aleado a ley 750 (18 quilates)</small></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b01"></span></span></div>
+      <div class="ln"><span class="node">02</span><span class="tr"></span>
+        <span class="cn">Esmeralda y otros materiales<small>Costo directo del producto</small></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b02"></span></span></div>
+      <div class="ln"><span class="node">03</span><span class="tr">[ Las manos ]</span>
+        <span class="cn">Mano de obra del maestro joyero</span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b03"></span></span></div>
+      <div class="ln"><span class="node">04</span><span class="tr">[ El viaje ]</span>
+        <span class="cn">Producción, exportación e importación</span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b04"></span></span></div>
+      <div class="ln"><span class="node">05</span><span class="tr">[ La venta ]</span>
+        <span class="cn">Comercialización<small>Atribuible a esta venta</small></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b05"></span></span></div>
+      <div class="ln"><span class="node">06</span><span class="tr"></span>
+        <span class="cn">Operación<small>Atribuible a esta venta</small></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b06"></span></span></div>
+      <div class="ln fijo"><span class="node">07</span><span class="tr"></span>
+        <span class="cn">Margen<small>Fijo</small></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b07"></span></span></div>
+      <div class="ln fijo aporte"><span class="node">08</span><span class="tr">[ La parte ]</span>
+        <span class="cn">Aporte a Miselia Humanitaria<small>Proporcional a la inversión en oro y piedras</small></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-slot="b08"></span></span></div>
+      <div class="ln st"><span class="node"></span><span class="tr"></span>
+        <span class="cn">Subtotal</span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-calc="zwischensumme"></span></span></div>
+      <div class="ln iva"><span class="node"></span><span class="tr"></span>
+        <span class="cn">IVA o impuestos indirectos <span class="f pct" data-slot="mwst_satz"></span></span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-calc="mwst"></span></span></div>
+      <div class="ln tot"><span class="node"><img class="sy-orig su1" src="../../recursos/img/simbolo-noche.svg" alt=""><img class="sy-hell su1" src="../../recursos/img/simbolo-hell.svg" alt=""></span><span class="tr"></span>
+        <span class="cn">Total</span>
+        <span class="amt"><span class="cur">CHF</span><span class="f" data-calc="total"></span></span></div>
+    </div>
+    <div class="coop"><img class="sy-orig" src="../../recursos/img/simbolo-champan.svg" alt=""><img class="sy-hell" src="../../recursos/img/simbolo-hell.svg" alt="">Este desglose es parte de su contrato de cliente cooperativista.</div>
+  </div>
+
+  <img class="pepita" src="../../recursos/img/pepita-oro-musgo.webp" alt="">
+
+  <div class="acepta">
+    <div class="h3">Aceptación, <i>el último eslabón.</i></div>
+    <p class="txt">Al aceptar esta cotización y el diseño, se firma el contrato de compra.</p>
+    <div class="sign">
+      <div class="em">
+        <span class="lab">[ Emite ]</span>
+        <div class="fl"><span class="lab">[ Nombre o razón social ]</span><span class="f" data-slot="aussteller_name"></span></div>
+        <div class="fl"><span class="lab">[ Identificación fiscal ]</span><span class="f" data-slot="aussteller_steuernr"></span></div>
+      </div>
+      <div class="firma">
+        <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span>
+        <span class="lab">[ Firma de aceptación ]</span>
+        <div class="line"></div>
+        <div class="row2">
+          <div class="fl"><span class="lab">[ Nombre ]</span><span class="f" data-slot="annahme_name"></span></div>
+          <div class="fl"><span class="lab">[ Fecha ]</span><span class="f" data-slot="annahme_datum"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><b>MISELIA JOYAS &amp; METALES By Miselia Humanitaria</b><span class="lab">03 / 03</span></div>
+</section>
+</div>
+</main>
+</div>
+<script src="../../recursos/nucleo.js"></script>
+<script src="../../recursos/daten.js"></script>
+<script src="../../recursos/texte.es.js"></script>
+<script src="../../recursos/slots/offerte.js"></script>
+<script src="../../recursos/slots/rechnung.js"></script>
+<script src="../../recursos/speicher.js"></script>
+<script src="../../recursos/formular.js"></script>
+</body>
+</html>

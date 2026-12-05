@@ -1,0 +1,150 @@
+/* slots/rechnung.js · registro de slots de la Rechnung (única fuente de verdad). Ver slots/offerte.js para la leyenda de tipos.
+   pos1..pos6: posición = {leistung t, menge n, preis m}; en los datos guardados viven en el arreglo `pos` (como en el contrato v1).
+   pos5 y pos6 (extra: true) existen solo si se usa «Zeile hinzufügen»: con 4 líneas o menos el diseño aprobado no cambia.
+   Banderas (leyenda completa en slots/offerte.js): merken · miselia · intern · gleichWie · ableitungen · sprachen (valores por idioma).
+   worte: las palabras de «Welche Zahlung?» al crear una Rechnung desde una Offerte (por idioma). */
+(function (root) {
+  'use strict';
+  // Unterschrift: texto de «firma» y «steuer_id» al pie. 'kurz' = los textos cortos de los PDF aprobados (se pueden cambiar);
+  // 'lang' = copia el texto largo del bloque Aussteller (ocupa dos líneas cada uno y cambia la caja de la firma).
+  var FIRMA_STIL = 'kurz';
+  var slots = [
+    // ---- Rechnung ----
+    { id: 'nummer', abschnitt: 'kopf', seite: 1, typ: 't', default: '@naechste', regel: { pflicht: true } },
+    { id: 'datum', abschnitt: 'kopf', seite: 1, typ: 'd', default: '@heute', zwei: true },
+    { id: 'faellig', abschnitt: 'kopf', seite: 1, typ: 'd', zwei: true, regel: { nichtVor: 'datum' } },
+    // ---- Aussteller ----
+    { id: 'aussteller_firma', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Alfonso Ospina Montes, Inhaber des Handelsbetriebs Miselia Joyas' },
+    { id: 'aussteller_steuernr', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Handelsregistereintrag (Matrícula mercantil) Nr. 1272951-2, Handelskammer Cali' },
+    { id: 'aussteller_adresse', abschnitt: 'aussteller', seite: 1, typ: 'a', miselia: true, merken: true },
+    { id: 'aussteller_email', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, leerOhne: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
+    // ---- Genossenschaftskunde ----
+    { id: 'kunde_name', abschnitt: 'kunde', seite: 1, typ: 't', regel: { pflicht: true } },
+    { id: 'kunde_ausweis', abschnitt: 'kunde', seite: 1, typ: 't' },
+    { id: 'kunde_adresse', abschnitt: 'kunde', seite: 1, typ: 'a' },
+    { id: 'kunde_email', abschnitt: 'kunde', seite: 1, typ: 't', regel: { email: true } },
+    // ---- Kaufvertrag ----
+    { id: 'vertrag', abschnitt: 'vertrag', seite: 1, typ: 't' },
+    { id: 'zahlung', abschnitt: 'vertrag', seite: 1, typ: 's', regel: { vorschlag: ['Anzahlung', 'Restzahlung', 'Gesamtzahlung'] } },
+    { id: 'design_datum', abschnitt: 'vertrag', seite: 1, typ: 'd', zwei: true },
+    { id: 'charge', abschnitt: 'vertrag', seite: 1, typ: 't', zwei: true },
+    // ---- Details ----
+    { id: 'pos1', abschnitt: 'details', seite: 1, typ: 'pos', nr: 1, teile: ['leistung', 'menge', 'preis'] },
+    { id: 'zeile1', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos1' },
+    { id: 'pos2', abschnitt: 'details', seite: 1, typ: 'pos', nr: 2, teile: ['leistung', 'menge', 'preis'] },
+    { id: 'zeile2', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos2' },
+    { id: 'pos3', abschnitt: 'details', seite: 1, typ: 'pos', nr: 3, teile: ['leistung', 'menge', 'preis'] },
+    { id: 'zeile3', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos3' },
+    { id: 'pos4', abschnitt: 'details', seite: 1, typ: 'pos', nr: 4, teile: ['leistung', 'menge', 'preis'] },
+    { id: 'zeile4', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos4' },
+    { id: 'pos5', abschnitt: 'details', seite: 1, typ: 'pos', nr: 5, extra: true, teile: ['leistung', 'menge', 'preis'] },
+    { id: 'zeile5', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos5', extra: true },
+    { id: 'pos6', abschnitt: 'details', seite: 1, typ: 'pos', nr: 6, extra: true, teile: ['leistung', 'menge', 'preis'] },
+    { id: 'zeile6', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos6', extra: true },
+    { id: 'zwischensumme', abschnitt: 'details', seite: 1, typ: 'c' },
+    { id: 'steuer_satz', abschnitt: 'details', seite: 1, typ: 'p', zwei: true, merken: true, regel: { min: 0, max: 100 } },
+    { id: 'waehrung', abschnitt: 'details', seite: 1, typ: 't', default: 'CHF', leerOhne: true, zwei: true, regel: { waehrung: true } },
+    { id: 'steuer', abschnitt: 'details', seite: 1, typ: 'c' },
+    { id: 'total', abschnitt: 'details', seite: 1, typ: 'c', gross: true, regel: { pflicht: true } },
+    { id: 'total_worten', abschnitt: 'details', seite: 1, typ: 't', regel: { inWorten: true } },
+    // ---- Zahlungsart ----
+    { id: 'konto_inhaber', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true },
+    { id: 'bank', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true },
+    { id: 'iban', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true, regel: { iban: true } },
+    { id: 'bic', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true },
+    { id: 'referenz', abschnitt: 'zahlungsart', seite: 1, typ: 't', regel: { gleichWie: 'nummer' } },
+    // ---- Zahlungsbedingungen ----
+    // Plazo: «30 Tage» por defecto (editable, se recuerda el último). El Fälligkeitsdatum sale de datum + los días de este campo.
+    { id: 'frist', abschnitt: 'bedingungen', seite: 1, typ: 's', default: '30 Tage', leerOhne: true, merken: true, regel: { vorschlag: ['10 Tage', '20 Tage', '30 Tage'] } },
+    { id: 'hinweis', abschnitt: 'bedingungen', seite: 1, typ: 'a', miselia: true, merken: true },
+    // ---- Unterschrift ----
+    { id: 'unterz_name', abschnitt: 'unterschrift', seite: 1, typ: 't', miselia: true, merken: true },
+    FIRMA_STIL === 'lang'
+      ? { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_firma' } }
+      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'Miselia Joyas' },
+    FIRMA_STIL === 'lang'
+      ? { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_steuernr' } }
+      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'Nr. 1272951-2' },
+    // ---- Claves internas (no se imprimen) ----
+    { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
+    { id: 'manuell', typ: 't', intern: true }                          // ids de los campos automáticos que la persona corrigió a mano
+  ];
+
+  var MAXPOS = 6;
+  var R = {
+    formato: 'rechnung', version: 2, lang: 'de',
+    speicherV1: 'miselia.rechnung.de.v1',
+    seiten: 1, seitenSel: '.page',
+    nummerSlot: 'nummer',
+    serie: { art: 'rechnung', prefix: 'RE', datumSlot: 'datum' },        // RE-AAAA-NNNN
+    titelSlots: ['nummer', 'kunde_name'],
+    pflicht: ['nummer', 'kunde_name', 'iban', 'total'],
+    abschnitte: ['kopf', 'aussteller', 'kunde', 'vertrag', 'details', 'zahlungsart', 'bedingungen', 'unterschrift'],
+    schritte: [
+      { id: 'kunde', seite: 1, items: ['kunde_name', 'kunde_adresse', 'kunde_email', 'kunde_ausweis',
+        { chips: ['nummer', 'datum', 'faellig', 'frist'], items: ['nummer', { zwei: ['datum', 'faellig'] }, 'frist'] }] },
+      { id: 'leistung', seite: 1, items: [{ zwei: ['zahlung', 'charge'] }, { falte: 'weitere', items: ['design_datum', 'vertrag'] },
+        'pos1', 'pos2', 'pos3', 'pos4', 'pos5', 'pos6',
+        'zwischensumme', { zwei: ['steuer_satz', 'waehrung'] }, 'steuer', 'total', 'total_worten'] },
+      // Zahlungsangaben: si banco, IBAN o firmante no están guardados, tienen su propio paso (nurWenn); si ya están, viajan plegados
+      // dentro de «Angaben von Miselia» de la revisión (daten.js: schritteFuer).
+      { id: 'zahlung', seite: 1, nurWenn: { fehlt: ['konto_inhaber', 'bank', 'iban', 'bic', 'aussteller_adresse', 'unterz_name'], sonst: { schritt: 'pruefen', falte: 'miselia' } },
+        items: [{ zwei: ['konto_inhaber', 'bank'] }, 'iban', 'bic', 'aussteller_adresse', 'unterz_name'] },
+      { id: 'pruefen', seite: 1, pruefen: true, items: [
+        { zusammenfassung: [
+          { id: 'kunde', felder: ['kunde_name'], ziel: 'kunde_name' },
+          { id: 'beleg', felder: ['nummer', 'datum', 'faellig'], ziel: 'nummer' },
+          { id: 'leistung', felder: ['pos1.leistung', 'zahlung'], ziel: 'pos1.leistung' },
+          { id: 'preis', felder: ['total'], ziel: 'pos1.preis' },
+          { id: 'konto', felder: ['iban', 'bank'], ziel: 'iban' }] },
+        { falte: 'miselia', pruefe: ['konto_inhaber', 'bank', 'iban', 'bic', 'aussteller_adresse', 'unterz_name'], standard: true,
+          items: ['hinweis', 'aussteller_firma', 'aussteller_steuernr', 'aussteller_email', 'referenz', 'firma', 'steuer_id'] },
+        { avisen: true }, { aktionen: true }] }
+    ],
+    ziele: { total: 'pos1.preis' },
+    hell: true,
+    vorlage: 'MISELIA - RECHNUNG (FORMATO A MANO) - DE.pdf',
+    worte: { anzahlung: 'Anzahlung', rest: 'Restzahlung', gesamt: 'Gesamtzahlung' },
+    maxPos: MAXPOS, grundPos: 4,
+    slots: slots,
+    manuellSlot: 'manuell',
+    kunde: { name: 'kunde_name', adresse: 'kunde_adresse', email: 'kunde_email', ausweis: 'kunde_ausweis' },   // lista de clientes: elegir uno llena estos campos
+    ableitungen: [{ id: 'faellig', art: 'datumFrist', von: 'datum', frist: 'frist' }],      // vencimiento: datum + días de «frist»
+    // Total de fila = Menge × Einzelpreis · Zwischensumme = suma de filas · Steuern = Zwischensumme × Satz / 100 · Total = Zwischensumme + Steuern
+    // Tope (H8): ninguna línea ni la suma pasan de 999 999 999.99 (99 999 999 999 Rappen); más allá no hay cuenta exacta y se avisa (out.gross).
+    rechnen: function (N, S) {
+      var out = {}, summe = 0, irgend = false, i, TOPE = 99999999999;
+      for (i = 1; i <= MAXPOS; i++) {
+        var m = N.entero(S['pos' + i + '.menge'], 3), p = N.cents(S['pos' + i + '.preis']);
+        if (m !== null && p !== null) {
+          var t = N.mulDiv(m, p, 1000);
+          if (Math.abs(t) > TOPE) { out.gross = true; out['zeile' + i] = ''; continue; }
+          out['zeile' + i] = N.fmt(t); summe += t; irgend = true;
+        } else out['zeile' + i] = '';
+      }
+      if (Math.abs(summe) > TOPE) out.gross = true;
+      if (out.gross || !irgend) { out.zwischensumme = ''; out.steuer = ''; out.total = ''; return out; }
+      var h = N.hundredths(S.steuer_satz), st = (h === null) ? null : N.mulDiv(summe, h, 10000);
+      out.zwischensumme = N.fmt(summe);
+      out.steuer = st === null ? '' : N.fmt(st);
+      out.total = N.fmt(summe + (st || 0));
+      return out;
+    }
+  };
+  // Español: textos de la CUENTA DE COBRO aprobada en español (la versión de 2026-11-14). Sin «a mano» ni versión clara (no existen en español).
+  R.sprachen = {
+    es: {
+      vorlage: null, hell: false,
+      worte: { anzahlung: 'Anticipo', rest: 'Saldo', gesamt: 'Pago total' },
+      defaults: {
+        aussteller_firma: 'Alfonso Ospina Montes, titular del establecimiento de comercio Miselia Joyas',
+        aussteller_steuernr: 'Matrícula mercantil 1272951-2, Cámara de Comercio de Cali',
+        frist: '30 días',
+        steuer_id: 'N.º 1272951-2'
+      },
+      vorschlag: { zahlung: ['Anticipo', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] }
+    }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+  else { root.Dokumente = root.Dokumente || { slots: {} }; root.Dokumente.slots.rechnung = R; }
+})(typeof window !== 'undefined' ? window : globalThis);

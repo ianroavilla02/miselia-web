@@ -1,0 +1,138 @@
+/* slots/offerte.js · registro de slots de la Offerte (única fuente de verdad: formulario, plantilla, cuentas y pruebas salen de aquí).
+   Los ids no cambian con el idioma; los rótulos viven en texte.<lang>.js. Los ids son el contrato de datos v2: no se renombran.
+   Tipos: t texto · a texto largo · d fecha · m monto CHF · p porcentaje · n cantidad · r Ja/Nein · i imagen · s lista (texto con sugerencias) · c calculado.
+   default: valor inicial; '@heute' = hoy · '@heute+30' = hoy + 30 días · '@naechste' = siguiente número de la serie.
+   leerOhne: el valor inicial no aparece en la plantilla en blanco (el aprobado muestra el texto guía).
+   regel:   pflicht (aviso al imprimir si falta) · nichtVor (fecha no anterior a otro slot) · min/max (porcentaje) · email · vorschlag (sugerencias)
+            · gleichWie (vacío = copia de otro slot).
+   merken:  el último valor escrito se recuerda en este navegador y es el valor inicial de los documentos nuevos.
+   miselia: pertenece al bloque «Angaben von Miselia» (datos fijos o habituales de la casa; «Auf Standard zurücksetzen»).
+   kopieLeer: queda vacío al duplicar el documento (la aceptación se firma de nuevo).
+   intern:  clave que no se imprime (no existe en la plantilla): guarda un hecho del documento. No es parte del inventario del contrato.
+   schritte: pasos del formulario guiado (el formulario se genera de aquí; cada campo del formulario aparece en exactamente un paso).
+            item = id de slot · {zwei:[ids]} (dos columnas) · {gruppe, items} (recuadro con título) · {falte, items, pruefe?, oeffnetBei?, keinAuto?, standard?} (bloque plegable)
+            · {chips:[ids], items} (fila de «Automatisch ausgefüllt» con «ändern» que abre los campos) · {zusammenfassung:[{id, felder, ziel}]} · {avisen:true} · {aktionen:true} · {note}.
+            seite: hoja de la vista previa a la que salta el paso. pruefen: último paso (revisión).
+   ableitungen: campos automáticos editables (art: datumPlus · zahlung). Si la persona los corrige a mano, el hecho queda en la clave interna «manuell».
+   idiomas: R.sprachen = {es: {...}} sobrescribe por idioma lo que NO es un id: valores iniciales (defaults), sugerencias (vorschlag), el PDF «a mano» (vorlage, hell), el largo máximo de un campo (max) y
+            las palabras de los pagos (worte). Los ids, los tipos y los pasos son los mismos en todos los idiomas. Daten.fuerSprache(R, lang) devuelve el registro del idioma. */
+(function (root) {
+  'use strict';
+  var slots = [
+    // ---- Seite 1 ----
+    { id: 'nr', abschnitt: 1, seite: 1, typ: 't', default: '@naechste', regel: { pflicht: true } },
+    // max 28 (weich = solo guía del contador, no corta lo que se escribe o se pega): medido con OF-2026-9999 y nombres reales de letras anchas
+    // (p. ej. «Dr. med. Wilhelm Wymann-Mumenthaler» cabe hasta 29 caracteres); en MAYÚSCULAS caben menos (unos 23). Quien manda es el aviso en vivo
+    // que mide la caja de la portada («zu lang») y el bloqueo del PDF cuando no cabe.
+    { id: 'fuer', abschnitt: 1, seite: 1, typ: 't', max: 28, weich: true, regel: { pflicht: true } },
+    { id: 'ausgestellt', abschnitt: 1, seite: 1, typ: 'd', default: '@heute', zwei: true },
+    { id: 'gueltig', abschnitt: 1, seite: 1, typ: 'd', default: '@heute+30', zwei: true, regel: { nichtVor: 'ausgestellt' } },
+    { id: 'kontakt', abschnitt: 1, seite: 1, typ: 'a', miselia: true, default: 'miselia@miseliaschmuck.com · 0786656743' },
+    // ---- Seite 2 ----
+    { id: 'bild', abschnitt: 2, seite: 2, typ: 'i' },
+    { id: 'p01_name', abschnitt: 2, seite: 2, typ: 't' },
+    { id: 'p02_linie', abschnitt: 2, seite: 2, typ: 's', regel: { vorschlag: ['Kollektion', 'nach Mass', 'individualisierbar', 'Unikat'] } },
+    { id: 'p03_beschreibung', abschnitt: 2, seite: 2, typ: 'a' },
+    { id: 'p04_gold', abschnitt: 2, seite: 2, typ: 't' },
+    { id: 'p05_silber', abschnitt: 2, seite: 2, typ: 't' },
+    { id: 'p06_smaragd', abschnitt: 2, seite: 2, typ: 't' },
+    { id: 'p07_masse', abschnitt: 2, seite: 2, typ: 't' },
+    { id: 'p08_fertigung', abschnitt: 2, seite: 2, typ: 't' },
+    { id: 'p09_uebergabe', abschnitt: 2, seite: 2, typ: 't', merken: true },
+    { id: 'entwurf_wert', abschnitt: 2, gruppe: 'entwurf', seite: 2, typ: 't', merken: true },
+    { id: 'entwurf_abzug', abschnitt: 2, gruppe: 'entwurf', seite: 2, typ: 'r', merken: true },
+    // El porcentaje de la Anzahlung es política de Miselia y no está escrita: sin valor inicial; se escribe una vez y se recuerda.
+    { id: 'anzahlung_pct', abschnitt: 2, gruppe: 'zahlung', seite: 2, typ: 'p', intern: true, merken: true, regel: { min: 0, max: 100 } },
+    { id: 'anzahlung', abschnitt: 2, gruppe: 'zahlung', seite: 2, typ: 't' },
+    { id: 'restbetrag', abschnitt: 2, gruppe: 'zahlung', seite: 2, typ: 't' },
+    { id: 'zahlungsart', abschnitt: 2, gruppe: 'zahlung', seite: 2, typ: 't', merken: true },
+    // Texto aprobado del Geschäftsvorschlag (garantía de 24 meses). El camino de reclamo no está escrito: lo agrega la persona.
+    { id: 'garantie', abschnitt: 2, seite: 2, typ: 'a', leerOhne: true, default: 'Garantie von 24 Monaten: Herstellung, Montage, Lötung, Fassung, Verschlüsse und Veredelung.' },
+    // ---- Seite 3 ----
+    { id: 'b01', abschnitt: 3, seite: 3, typ: 'm', zeile: '01' },
+    { id: 'b02', abschnitt: 3, seite: 3, typ: 'm', zeile: '02' },
+    { id: 'b03', abschnitt: 3, seite: 3, typ: 'm', zeile: '03' },
+    { id: 'b04', abschnitt: 3, seite: 3, typ: 'm', zeile: '04' },
+    { id: 'b05', abschnitt: 3, seite: 3, typ: 'm', zeile: '05' },
+    { id: 'b06', abschnitt: 3, seite: 3, typ: 'm', zeile: '06' },
+    { id: 'b07', abschnitt: 3, seite: 3, typ: 'm', zeile: '07', merken: true },
+    { id: 'b08', abschnitt: 3, seite: 3, typ: 'm', zeile: '08', merken: true },
+    { id: 'zwischensumme', abschnitt: 3, seite: 3, typ: 'c' },
+    { id: 'mwst_satz', abschnitt: 3, seite: 3, typ: 'p', merken: true, regel: { min: 0, max: 100 } },
+    { id: 'mwst', abschnitt: 3, seite: 3, typ: 'c' },
+    { id: 'total', abschnitt: 3, seite: 3, typ: 'c', regel: { pflicht: true }, gross: true },
+    // ---- Annahme (Seite 3) ----
+    { id: 'aussteller_name', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'Alfonso Ospina Montes, Inhaber des Handelsbetriebs Miselia Joyas' },
+    { id: 'aussteller_steuernr', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'Handelsregister-Nr. 1272951-2, Handelskammer von Cali' },
+    { id: 'annahme_name', abschnitt: 'annahme', gruppe: 'annahme', seite: 3, typ: 't', zwei: true, kopieLeer: true, regel: { gleichWie: 'fuer' } },
+    { id: 'annahme_datum', abschnitt: 'annahme', gruppe: 'annahme', seite: 3, typ: 'd', zwei: true, kopieLeer: true },
+    // ---- Claves internas (no se imprimen) ----
+    { id: 'manuell', typ: 't', intern: true }          // ids de los campos automáticos que la persona corrigió a mano, separados por coma
+  ];
+
+  var R = {
+    formato: 'offerte', version: 2, lang: 'de',
+    speicherV1: 'miselia.offerte.de.v1',          // borrador del prototipo (localStorage), se migra una vez
+    seiten: 3, seitenSel: '.page',
+    nummerSlot: 'nr',                             // la serie de numeración
+    serie: { art: 'offerte', prefix: 'OF', datumSlot: 'ausgestellt' },       // OF-AAAA-NNNN; el año es el de la fecha de emisión
+    titelSlots: ['nr', 'fuer'],                   // «Offerte 0042 – Nombre»
+    pflicht: ['nr', 'fuer', 'p01_name', 'total'], // faltan al imprimir -> lista y «Trotzdem drucken»
+    abschnitte: [1, 2, 3, 'annahme'],
+    schritte: [
+      { id: 'kunde', seite: 1, items: ['fuer', { chips: ['nr', 'ausgestellt', 'gueltig'], items: ['nr', { zwei: ['ausgestellt', 'gueltig'] }] }] },
+      { id: 'stueck', seite: 2, items: ['bild', 'p01_name', 'p02_linie', 'p03_beschreibung',
+        { falte: 'material', oeffnetBei: ['p04_gold', 'p05_silber', 'p06_smaragd', 'p07_masse', 'p08_fertigung'],
+          items: ['p04_gold', 'p05_silber', 'p06_smaragd', 'p07_masse', 'p08_fertigung', 'p09_uebergabe', { gruppe: 'entwurf', items: ['entwurf_wert', 'entwurf_abzug'] }] }] },
+      { id: 'preis', seite: 3, items: ['b01', 'b02', 'b03', 'b04', 'b05', 'b06', 'b07', 'b08', 'zwischensumme', { zwei: ['mwst_satz', 'mwst'] }, 'total',
+        { gruppe: 'zahlung', items: [{ zwei: ['anzahlung_pct', 'zahlungsart'] }, { zwei: ['anzahlung', 'restbetrag'] }] },
+        { falte: 'garantie', pruefe: ['garantie'], keinAuto: true, items: ['garantie'] }] },
+      { id: 'pruefen', seite: 3, pruefen: true, items: [
+        { zusammenfassung: [
+          { id: 'kunde', felder: ['fuer'], ziel: 'fuer' },
+          { id: 'beleg', felder: ['nr', 'ausgestellt', 'gueltig'], ziel: 'nr' },
+          { id: 'stueck', felder: ['p01_name', 'p02_linie'], ziel: 'p01_name' },
+          { id: 'preis', felder: ['total'], ziel: 'b01' },
+          { id: 'zahlung', felder: ['anzahlung', 'restbetrag'], ziel: 'anzahlung_pct' },
+          { id: 'gemerkt', felder: ['mwst_satz', 'anzahlung_pct', 'zahlungsart'], ziel: 'mwst_satz' }] },
+        { falte: 'miselia', pruefe: ['kontakt', 'aussteller_name', 'aussteller_steuernr'], standard: true, items: ['kontakt', 'aussteller_name', 'aussteller_steuernr'] },
+        { falte: 'annahme', items: [{ zwei: ['annahme_name', 'annahme_datum'] }, { note: 'annahme' }] },
+        { avisen: true }, { aktionen: true }] }
+    ],
+    ziele: { total: 'b01' },                       // un campo calculado que falta se corrige en este campo
+    hell: true,                                   // existe la versión «hell» (para imprimir y escribir a mano)
+    vorlage: 'MISELIA - OFFERTE SCHMUCK (FORMATO A MANO) - DE.pdf',
+    slots: slots,
+    manuellSlot: 'manuell',
+    kunde: { name: 'fuer' },                      // la lista de clientes se alimenta con el nombre
+    zahlung: { pct: 'anzahlung_pct', anzahlung: 'anzahlung', rest: 'restbetrag', total: 'total' },
+    ableitungen: [
+      { id: 'gueltig', art: 'datumPlus', von: 'ausgestellt', tage: 30 },        // validez: emisión + 30 días
+      { id: 'anzahlung', art: 'zahlung', teil: 'anzahlung' },                   // «CHF 2’010.66 (50 %)»
+      { id: 'restbetrag', art: 'zahlung', teil: 'rest' }                        // «CHF 2’010.66» = Total - Anzahlung
+    ],
+    // Zwischensumme = b01..b08 · MWST = Zwischensumme × Satz / 100 · Total = Zwischensumme + MWST. Redondeo comercial a 2 decimales.
+    rechnen: function (N, S) {
+      var summe = 0, irgend = false, i, c;
+      for (i = 1; i <= 8; i++) { c = N.cents(S['b0' + i]); if (c !== null) { summe += c; irgend = true; } }
+      if (!irgend) return { zwischensumme: '', mwst: '', total: '' };
+      var h = N.hundredths(S.mwst_satz), m = (h === null) ? null : N.mulDiv(summe, h, 10000);
+      return { zwischensumme: N.fmt(summe), mwst: m === null ? '' : N.fmt(m), total: N.fmt(summe + (m || 0)) };
+    }
+  };
+  // Español: textos del PDF aprobado en español (COTIZACION JOYA). Sin «a mano» ni versión clara: ese PDF no existe en español (no se inventa).
+  R.sprachen = {
+    es: {
+      vorlage: null, hell: false,
+      max: { fuer: 24 },       // «Cotización N.º OF-2026-9999 · para» ocupa más que el texto en alemán: con 26 caracteres el nombre ya no cabe (medido)
+      defaults: {
+        garantie: 'Garantía de 24 meses: fabricación, montaje, soldadura, engaste, cierres y acabados.',
+        aussteller_name: 'Alfonso Ospina Montes, titular del establecimiento de comercio Miselia Joyas',
+        aussteller_steuernr: 'Matrícula mercantil 1272951-2, Cámara de Comercio de Cali'
+      },
+      vorschlag: { p02_linie: ['Colección', 'A su medida', 'Customizable', 'Pieza única'] }
+    }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+  else { root.Dokumente = root.Dokumente || { slots: {} }; root.Dokumente.slots.offerte = R; }
+})(typeof window !== 'undefined' ? window : globalThis);
