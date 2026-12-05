@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0A08">
+<link rel="alternate" hreflang="es" href="https://miseliaschmuck.com/historia/">
+<link rel="alternate" hreflang="de-CH" href="https://miseliaschmuck.com/historia/de/">
 <title>Miselia Joyas</title>
 <script>
 (function () {
@@ -610,6 +612,19 @@
     .cab .entrar{display:inline-flex;align-items:center;right:12px;top:26px;min-height:44px;padding:1px 18px 0;font-size:11px;line-height:1;cursor:pointer}
   }
   html.pdf .cab .entrar{display:none}
+  /* Selector de idioma ES/DE: junto al menú, mismas fuentes y color que los enlaces de la cabecera. */
+  .idioma{position:absolute;left:calc(2.6vw + max(1.44vw,22px) + 20px);top:2.91vw;transform:translateY(-50%);display:flex;align-items:center;gap:1.4vw;white-space:nowrap}
+  .idioma>a,.idioma>span{display:inline-flex;align-items:center;gap:7px;font:700 calc(var(--t-texto)*.85)/1 var(--josefin);letter-spacing:.13em;text-transform:uppercase;text-decoration:none;color:#E5C586}
+  .idioma a{opacity:.62;transition:opacity .3s}
+  .idioma a:hover,.idioma a:focus-visible{opacity:1}
+  .idioma .bd{display:block;flex:none;border-radius:2px}
+  .idioma .cd{padding:2px 0;border-bottom:1px solid transparent}
+  .idioma [aria-current] .cd{border-bottom-color:currentColor}
+  html.pdf .idioma{display:none}
+  @media (max-width:980px){
+    .idioma{left:50px;top:26px;gap:0}
+    .idioma>a,.idioma>span{min-height:44px;padding:0 5px;font-size:10px;letter-spacing:.06em;gap:4px}
+  }
   @media (max-width:860px){
     /* H08: áreas táctiles de 44 px y etiquetas a 12 px */
     :root{--t-etiqueta:12px}
@@ -659,6 +674,7 @@
 
 <header class="cab" id="cab">
   <button class="burger" type="button" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <nav class="idioma" aria-label="Idioma"><span aria-current="true" lang="es"><svg class="bd" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></svg><span class="cd">ES</span></span><a href="de/" hreflang="de-CH" lang="de" title="Auf Deutsch ansehen" aria-label="Deutsch"><svg class="bd" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="#DA291C"/><path fill="#fff" d="M4.9 2.25h2.2v2.65h2.65v2.2H7.1v2.65H4.9V7.1H2.25V4.9H4.9z"/></svg><span class="cd">DE</span></a></nav>
   <div class="lado izq"><a href="#transparencia">Transparencia</a></div>
   <a class="marca" id="logoSlot" href="#arriba" aria-label="Miselia Joyas, inicio"><img src="assets/img/moneda-a.webp" width="96" height="96" alt="Miselia" loading="lazy"></a>
   <a class="entrar" href="#formulario">Cotizar</a>
@@ -887,6 +903,7 @@ window.CONTACTO = {
   var source = Object.fromEntries(new URLSearchParams(location.search));
   var emit = window.emitir = function (name, data) { console.log('[miselia]', name, Object.assign({}, data || {}, { source: source })); };
   emit('visit');
+  Array.prototype.forEach.call(document.querySelectorAll('.idioma a'), function (a) { a.href += location.search; });
 
   var f = $('#formulario'), av = $('#avisoCotizar');
   window.FORMULARIO_URL = window.FORMULARIO_URL || '';
