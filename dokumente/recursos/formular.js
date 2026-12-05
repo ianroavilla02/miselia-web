@@ -1,14 +1,21 @@
 /* formular.js · formulario + documento en vivo de cada formato (Offerte, Rechnung, Geschäftsvorschlag) y utilidades que comparte la biblioteca.
    El formulario se GENERA desde el registro de slots (recursos/slots/*.js) y los rótulos de texte.<idioma>.js: un slot sin campo no existe.
-   Idiomas (de | es): cada idioma tiene su página (offerte/ y offerte/es/, etc.) con su plantilla; la página dice su idioma con <body data-lang="es">
-   (sin el atributo = alemán). La biblioteca usa el idioma elegido (miselia.sprache). Cambiar de idioma guarda el documento y abre la página del otro idioma con el mismo ?id=.
+   Idiomas (de | es): cada idioma tiene su página (dokumente/offerte/ y documentos/oferta/, etc.) con su plantilla; la página dice su idioma con <body data-lang="es">
+   (sin el atributo = alemán); la biblioteca también lo declara. El idioma elegido se recuerda en miselia.sprache. Cambiar de idioma guarda el documento y abre la página del otro idioma con el mismo ?id=.
    Todo lo que escribe el usuario entra al documento por textContent o por propiedades del DOM (nunca innerHTML).
    Sin dependencias, sin red. Necesita: nucleo.js, daten.js, texte.<idioma>.js, slots/<formato>.js, speicher.js. */
 (function (root) {
   'use strict';
   var N = root.Nucleo, D = root.Daten;
-  var VERZ = { offerte: 'offerte', rechnung: 'rechnung', vorschlag: 'geschaeftsvorschlag' };
-  // Idioma de esta página: una página de formato lo declara con data-lang (sin atributo = de); la biblioteca usa el elegido (miselia.sprache).
+  // Rutas por idioma: la carpeta de la biblioteca y la de cada formato. El alemán vive en /dokumente/, el español en /documentos/; los recursos son los de /dokumente/recursos/.
+  var RUTAS = {
+    de: { raiz: 'dokumente', verz: { offerte: 'offerte', rechnung: 'rechnung', vorschlag: 'geschaeftsvorschlag' } },
+    es: { raiz: 'documentos', verz: { offerte: 'oferta', rechnung: 'cuenta-de-cobro', vorschlag: 'propuesta' } }
+  };
+  var VERZ = RUTAS.de.verz;
+  // Página de formato (declara data-formato) o biblioteca: las dos están a distinta profundidad de la raíz del sitio.
+  var FORMATSEITE = !!(document.body && document.body.getAttribute('data-formato'));
+  // Idioma de esta página: una página de formato lo declara con data-lang (sin atributo = de); la biblioteca también declara data-lang.
   function spracheStart() {
     var b = document.body, l = b && b.getAttribute('data-lang');
     if (l === 'de' || l === 'es') return l;
@@ -20,9 +27,12 @@
   if (!root.TEXTE[LANG]) LANG = 'de';
   N.setSprache(LANG);
   function setzeSprache(l) { if (!root.TEXTE[l]) return false; LANG = l; T = root.TEXTE[l]; N.setSprache(l); return true; }
-  function up() { return LANG === 'de' ? '../' : '../../'; }                 // de la página de un formato a /dokumente/
-  // página de un formato en un idioma, relativa a la página de formato actual
-  function seite(fmt, lang) { return up() + VERZ[fmt] + '/' + (lang === 'es' ? 'es/' : ''); }
+  function wurzel() { return FORMATSEITE ? '../../' : '../'; }               // de esta página a la raíz del sitio
+  function bib() { return FORMATSEITE ? '../' : ''; }                         // biblioteca del idioma de esta página
+  function rec() { return LANG === 'de' ? bib() : wurzel() + 'dokumente/'; }  // carpeta dokumente/ (recursos, vorlagen)
+  // biblioteca de un idioma y página de un formato en un idioma, relativas a la página actual
+  function bibliothek(lang) { return wurzel() + RUTAS[lang].raiz + '/'; }
+  function seite(fmt, lang) { return bibliothek(lang) + RUTAS[lang].verz[fmt] + '/'; }
   var MAXBILDPX = 1600;
 
   /* =================================================================
@@ -468,7 +478,7 @@
     function baueFormular() {
       // barra mínima: «‹ Alle Dokumente», «PDF erstellen» (pequeño) y «Mehr ▾». El estado va en la primera línea de abajo.
       var bar = h('div', { class: 'fm-bar' });
-      bar.appendChild(h('a', { class: 'fm-btn klein fm-alle', href: up() }, [h('span', { 'aria-hidden': 'true', text: '‹ ' }), T.app.zurBibliothek]));
+      bar.appendChild(h('a', { class: 'fm-btn klein fm-alle', href: bib() }, [h('span', { 'aria-hidden': 'true', text: '‹ ' }), T.app.zurBibliothek]));
       bar.appendChild(sprachSchalter(LANG, function (l) { spracheWechseln(l); }));
       bar.appendChild(h('button', { type: 'button', class: 'fm-btn klein primaer fm-pdf-klein', 'data-aktion': 'druck-original', text: T.akt.pdfErstellen }));
       mehrBtn = h('button', { type: 'button', class: 'fm-btn klein', 'data-aktion': 'mehr', id: 'mehr-btn', 'aria-expanded': 'false', 'aria-controls': 'mehr-panel' }, [T.app.mehr + ' ', h('span', { 'aria-hidden': 'true', text: '▾' })]);
@@ -481,7 +491,7 @@
         pi.push(h('button', { type: 'button', class: 'fm-mehr-pt', 'data-aktion': 'import', text: T.akt.importieren }));
         pi.push(h('input', { type: 'file', id: 'importdatei', accept: '.json,application/json', hidden: true, 'aria-label': T.akt.importieren }));
       }
-      if (R.vorlage) pi.push(h('a', { class: 'fm-mehr-pt', href: up() + 'vorlagen/' + encodeURIComponent(R.vorlage), target: '_blank', rel: 'noopener', text: T.akt.vorlage }));
+      if (R.vorlage) pi.push(h('a', { class: 'fm-mehr-pt', href: rec() + 'vorlagen/' + encodeURIComponent(R.vorlage), target: '_blank', rel: 'noopener', text: T.akt.vorlage }));
       if (persistieren) pi.push(h('button', { type: 'button', class: 'fm-mehr-pt loeschen', 'data-aktion': 'loeschen', text: T.akt.loeschen }));
       mehrPanel = h('div', { class: 'fm-mehr-panel', id: 'mehr-panel', role: 'group', 'aria-label': T.app.mehrMenue, hidden: true }, pi);
       bar.appendChild(h('div', { class: 'fm-mehr' }, [mehrBtn, mehrPanel]));
@@ -726,7 +736,7 @@
     }
     function bildUi() {
       $$('.fm-thumb', form).forEach(function (th) {
-        var key = th.id.slice(3), slot = D.slotPorId(R, key), v = S[key] || (slot && slot.standard ? up() + slot.standard : ''), weg = $('#bw-' + key);
+        var key = th.id.slice(3), slot = D.slotPorId(R, key), v = S[key] || (slot && slot.standard ? rec() + slot.standard : ''), weg = $('#bw-' + key);
         if (v) { th.src = v; th.classList.add('da'); } else { th.removeAttribute('src'); th.classList.remove('da'); }
         if (weg) weg.hidden = !S[key];
       });
@@ -1142,7 +1152,7 @@
     function resetUi() { auto = { worten: true }; posSichtbar = D.posAnzahl(R, S); posZeigen = zeilenInhalt(); autoAktualisieren(); fuellen(); rendern(); warnungenInline(); besucht = {}; gehe(0, { fokus: false }); }
 
     function onClick(e) {
-      var lk = e.target.closest && e.target.closest('a[href="' + up() + '"]');
+      var lk = e.target.closest && e.target.closest('a[href="' + bib() + '"]');
       if (lk && persistieren && (schmutzig || timer) && !e.defaultPrevented) { e.preventDefault(); speichernJetzt().then(function () { location.href = lk.href; }); return; }
       if (mehrPanel && !mehrPanel.hidden && !(e.target.closest && e.target.closest('.fm-mehr'))) mehrZu(false);
       var b = e.target.closest && e.target.closest('[data-aktion]');
@@ -1167,7 +1177,7 @@
           dialog({ titel: T.dialog.loeschen, text: T.bib.loeschenFrage, knoepfe: [{ label: T.akt.loeschen, wert: 'ja', primaer: true }, { label: T.akt.abbrechen, wert: null }] }).then(function (w) {
             if (w !== 'ja') return;
             clearTimeout(timer); schmutzig = false; try { localStorage.removeItem('miselia.rettung.' + fmt); } catch (x) { /* nada */ }
-            (recId ? store.loesche(recId) : Promise.resolve()).then(function () { location.href = up(); });
+            (recId ? store.loesche(recId) : Promise.resolve()).then(function () { location.href = bib(); });
           }); break;
         case 'bild-weg': var kk = b.getAttribute('data-key'); S[kk] = ''; bildUi(); meld(kk, ''); nachAenderung(kk); break;
         case 'kalender':
@@ -1423,7 +1433,7 @@
   }
 
   var Formular = {
-    setzeSprache: setzeSprache, sprache: function () { return LANG; }, sprachSchalter: sprachSchalter, flagge: flagge, seite: seite,
+    setzeSprache: setzeSprache, sprache: function () { return LANG; }, sprachSchalter: sprachSchalter, flagge: flagge, seite: seite, bibliothek: bibliothek, rec: rec, RUTAS: RUTAS,
     h: h, $: $, $$: $$, fmtT: fmtT, dialog: dialog, herunterladen: herunterladen, sicherungsHinweis: sicherungsHinweis, exportDatei: exportDatei,
     lesen: lesen, importGrund: importGrund, importMeldung: importMeldung, rettungEinspielen: rettungEinspielen, dokumentBilder: dokumentBilder, migrationV1: migrationV1, hhmm: hhmm, VERZ: VERZ, bildSkalieren: bildSkalieren
   };

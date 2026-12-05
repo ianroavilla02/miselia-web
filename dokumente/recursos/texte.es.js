@@ -1,7 +1,7 @@
 /* texte.es.js · TODO rótulo de interfaz en español (un solo archivo para la revisión de redacción).
    Reglas: trato de usted, español neutro, sin voseo.
    Los textos FIJOS de cada documento (títulos, rótulos impresos, pie) viven en la plantilla del documento en español
-   (offerte/es/, rechnung/es/, geschaeftsvorschlag/es/), hecha desde el PDF aprobado en español.
+   (documentos/oferta/, documentos/cuenta-de-cobro/, documentos/propuesta/), hecha desde el PDF aprobado en español.
    Aquí solo está lo que ve quien llena el formulario, más el texto guía (platzhalter) de cada campo del documento en blanco.
    Fechas: AAAA-MM-DD (así las imprimen los PDF aprobados en español). Montos: 1.234,50.
    Mismas claves que texte.de.js: la prueba de cobertura compara los dos archivos. */

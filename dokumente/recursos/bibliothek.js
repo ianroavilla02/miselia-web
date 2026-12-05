@@ -1,6 +1,6 @@
 /* bibliothek.js · página de entrada de /dokumente: lista de documentos guardados en este navegador y los tres formatos.
    Acciones: nuevo (los tres formatos), abrir, duplicar, eliminar (con confirmación), exportar uno o todo, importar (validación estricta).
-   Idioma: el elegido (miselia.sprache, selector con banderas arriba). Cada documento se abre en SU página de idioma (offerte/es/ para lang «es»); un documento nuevo nace en el idioma elegido.
+   Idioma: el de la página (dokumente/ en alemán, documentos/ en español; el selector de banderas lleva a la biblioteca del otro idioma). Cada documento se abre en SU página de idioma (documentos/oferta/ para lang «es»); un documento nuevo nace en el idioma de la biblioteca.
    Necesita: nucleo.js, daten.js, texte.de.js, texte.es.js, slots/*.js, speicher.js, formular.js (utilidades). */
 (function (root) {
   'use strict';
@@ -9,7 +9,7 @@
   var REGL = {};                                  // registros por idioma: REGL.es.offerte ...
   ['de', 'es'].forEach(function (l) { REGL[l] = {}; Object.keys(REGS).forEach(function (f) { REGL[l][f] = D.fuerSprache(REGS[f], l); }); });
   function sp(d) { return d && d.lang === 'es' ? 'es' : 'de'; }                // el idioma de un documento
-  function pfad(f, l) { return F.VERZ[f] + '/' + (l === 'es' ? 'es/' : ''); }  // desde la biblioteca
+  function pfad(f, l) { return F.seite(f, l); }  // de esta biblioteca a la página del formato (alemán: /dokumente/…, español: /documentos/…)
   function inSprache(l, fn) { var k = N.SPRACHE; N.setSprache(l); try { return fn(); } finally { N.setSprache(k); } }
   var FORMATE = ['offerte', 'rechnung', 'vorschlag'];
   var haupt = document.getElementById('haupt'), store = null, docs = [], status, banner, liste, hinweisEl;
@@ -83,7 +83,7 @@
   function spracheWechseln(l) {
     if (l === LANG) return;
     root.Speicher.lokal.spracheSchreiben(l);
-    location.reload();                                   // la biblioteca se vuelve a dibujar en el otro idioma; los documentos no se tocan
+    location.href = F.bibliothek(l);                     // la biblioteca del otro idioma (otra carpeta); los documentos no se tocan
   }
 
   function aufbauen() {
@@ -97,7 +97,7 @@
         h('span', { class: 'n', text: '0' + (i + 1) }), h('span', { class: 't' }, [B.wort, h('small', { text: B.beschr })]), h('span', { class: 'ar', 'aria-hidden': 'true', text: '›' })])]);
     }));
     var vorl = h('ul', { class: 'bib-vorlagen' });
-    FORMATE.forEach(function (f) { var R = REGL[LANG][f]; if (R.vorlage) vorl.appendChild(h('li', {}, [h('a', { class: 'fm-btn klein', target: '_blank', rel: 'noopener', href: 'vorlagen/' + encodeURIComponent(R.vorlage), text: T.akt.vorlage + ' · ' + T.bib.formate[f].wort })])); });
+    FORMATE.forEach(function (f) { var R = REGL[LANG][f]; if (R.vorlage) vorl.appendChild(h('li', {}, [h('a', { class: 'fm-btn klein', target: '_blank', rel: 'noopener', href: F.rec() + 'vorlagen/' + encodeURIComponent(R.vorlage), text: T.akt.vorlage + ' · ' + T.bib.formate[f].wort })])); });
     var imp = h('input', { type: 'file', id: 'importdatei', accept: '.json,application/json', hidden: true, 'aria-label': T.akt.importieren });
     [
       h('div', { class: 'bib-sprache' }, [F.sprachSchalter(LANG, spracheWechseln)]),
