@@ -89,35 +89,81 @@
     });
   }
 
-  /* ---------- imágenes: solo jpeg / png / webp, reescaladas a <= 1600 px ---------- */
+  /* ---------- imágenes: solo jpeg / png / webp, reescaladas al tamaño que pide su marco ---------- */
+  var ALFA_MIN = 0.005;                    // fracción de píxeles transparentes desde la cual la imagen conserva su transparencia
   function bildLaden(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error('bild')); }; i.src = src; }); }
-  function bildSkalieren(src, max) {
-    return bildLaden(src).then(function (img) {
-      var w = img.naturalWidth, hh = img.naturalHeight;
-      if (!w || !hh) throw new Error('bild');
-      var s = Math.min(1, (max || MAXBILDPX) / Math.max(w, hh));
-      if (s === 1 && /^data:image\/jpeg/.test(src)) return src;
-      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(hh * s));
-      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-      var cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
-      return cv.toDataURL('image/jpeg', 0.85);
-    });
+  // lado largo máximo que se guarda: el doble del lado largo impreso del marco a 300 dpi (margen para el zoom)
+  function bildMax(slot) { var r = slot && slot.rahmen; return r ? N.bild.maxSeite(r.w, r.h, 2, 600, 3600) : MAXBILDPX; }
+  function leinwand(w, hh) { var c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, hh); return c; }
+  function bildHatAlfa(img, w, hh) {
+    try {
+      var k = Math.min(1, 256 / Math.max(w, hh)), c = leinwand(Math.round(w * k), Math.round(hh * k)), x = c.getContext('2d');
+      x.drawImage(img, 0, 0, c.width, c.height);
+      return N.bild.alfaAnteil(x.getImageData(0, 0, c.width, c.height).data) >= ALFA_MIN;
+    } catch (e) { return false; }
   }
-  function bildAusDatei(file) {
+  // reduce por mitades hasta el tamaño final (mejor nitidez que un solo salto) y sin tocar nunca más pixeles de los necesarios
+  function bildVerkleinern(img, w, hh, k, alfa) {
+    var zw = Math.max(1, Math.round(w * k)), zh = Math.max(1, Math.round(hh * k)), q = img, qw = w, qh = hh;
+    while (qw / 2 >= zw && qh / 2 >= zh) {
+      var nw = Math.ceil(qw / 2), nh = Math.ceil(qh / 2), c = leinwand(nw, nh), cx = c.getContext('2d');
+      cx.imageSmoothingQuality = 'high'; cx.drawImage(q, 0, 0, nw, nh);
+      if (q !== img) { q.width = 0; q.height = 0; }
+      q = c; qw = nw; qh = nh;
+    }
+    var out = leinwand(zw, zh), ox = out.getContext('2d');
+    if (!alfa) { ox.fillStyle = '#ffffff'; ox.fillRect(0, 0, zw, zh); }
+    ox.imageSmoothingQuality = 'high'; ox.drawImage(q, 0, 0, zw, zh);
+    if (q !== img) { q.width = 0; q.height = 0; }
+    return out;
+  }
+  // -> {url, w, h, alfa}. Con transparencia real se guarda WebP/PNG (sin caja blanca ni negra); si no, JPEG. Si pesa de más, baja el tamaño un 20 % y repite.
+  function bildKodieren(img, mime, max) {
+    var w = img.naturalWidth, hh = img.naturalHeight;
+    if (!w || !hh) throw new Error('bild');
+    var alfa = /^image\/(png|webp)$/.test(mime) && bildHatAlfa(img, w, hh), k = N.bild.skala(w, hh, max), url = '', cv = null;
+    for (var i = 0; i < 7; i++) {
+      if (cv) { cv.width = 0; cv.height = 0; }
+      cv = bildVerkleinern(img, w, hh, k, alfa);
+      if (alfa) { url = cv.toDataURL('image/webp', 0.88); if (!/^data:image\/webp/.test(url)) url = cv.toDataURL('image/png'); }
+      else url = cv.toDataURL('image/jpeg', 0.85);
+      if (url.length <= D.MAXBILD * 0.92) break;
+      k *= 0.8;
+    }
+    var res = { url: url, w: cv.width, h: cv.height, alfa: alfa };
+    cv.width = 0; cv.height = 0;
+    return res;
+  }
+  // -> Promise<{url, w, h, alfa}>. Se lee con un enlace temporal (sin cargar el archivo entero como texto) para que una foto de 15 MB no cuelgue la pestaña.
+  function bildAusDatei(file, max) {
     return new Promise(function (res, rej) {
       if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { rej(new Error('typ')); return; }
-      var fr = new FileReader();
-      fr.onerror = function () { rej(new Error('lesen')); };
-      fr.onload = function () { bildSkalieren(String(fr.result), MAXBILDPX).then(res, rej); };
-      fr.readAsDataURL(file);
+      var u = URL.createObjectURL(file);
+      bildLaden(u).then(function (img) {
+        var w = img.naturalWidth, hh = img.naturalHeight;
+        if (file.type === 'image/jpeg' && file.size <= 1.5 * 1048576 && Math.max(w, hh) <= max) {      // JPEG liviano y dentro del límite: se conserva tal cual
+          var fr = new FileReader();
+          fr.onerror = function () { rej(new Error('lesen')); };
+          fr.onload = function () { res({ url: String(fr.result), w: w, h: hh, alfa: false }); };
+          fr.readAsDataURL(file); return;
+        }
+        res(bildKodieren(img, file.type, max));
+      }).catch(function () { rej(new Error('lesen')); }).then(function () { URL.revokeObjectURL(u); });
     });
   }
-  // normaliza las imágenes de un documento importado (tipos ya validados): reescala las que pasan de 1600 px
+  // una imagen ya guardada (documento importado): solo se reduce si pasa del tamaño que pide su marco
+  function bildNormalisieren(src, max) {
+    return bildLaden(src).then(function (img) {
+      if (!img.naturalWidth || !img.naturalHeight) throw new Error('bild');
+      if (Math.max(img.naturalWidth, img.naturalHeight) <= max) return src;
+      return bildKodieren(img, (/^data:(image\/[a-z]+)/.exec(src) || [])[1] || 'image/jpeg', max).url;
+    });
+  }
   function dokumentBilder(R, doc) {
     var tareas = [];
     R.slots.forEach(function (s) {
       if (s.typ !== 'i' || !doc.daten[s.id]) return;
-      tareas.push(bildSkalieren(doc.daten[s.id], MAXBILDPX).then(function (u) { doc.daten[s.id] = u; }));
+      tareas.push(bildNormalisieren(doc.daten[s.id], bildMax(s)).then(function (u) { doc.daten[s.id] = u; }));
     });
     return Promise.all(tareas).then(function () { return doc; });
   }
@@ -232,13 +278,233 @@
       if (!w || /["'<>\\]/.test(w)) return '';
       return 'https://www.' + encodeURI(w);
     }
+    /* ---------- imágenes dentro de su marco: «llenar» o «completa», con enfoque y zoom ----------
+       El documento solo recibe capas con CSS (cover / contain y porcentajes): no depende del zoom de la hoja ni del papel.
+       El fondo suave de «completa» es una versión pequeña y desenfocada de la propia imagen (hecha una vez, sin filtros CSS que el PDF no respeta). */
+    var bildInfos = {}, bildOffen = {}, bzFrame = {}, bzMass = {}, RAND_STD = 10;      // RAND_STD: desviación máxima del borde para llamarlo «de un solo tono»
+    // Fondo suave de «imagen completa»: la imagen entera dentro de un lienzo con la forma del marco, con sus filas/columnas de borde prolongadas
+    // hasta el marco y desenfocado. Así el color de arriba y abajo continúa el borde de la foto (sin corte). -> {url, rand}
+    // rand = true si el borde de la foto es de un solo tono (fondo blanco, negro o de estudio): entonces la foto y su fondo son una sola pieza lisa.
+    function bildFon(img, w, hh, rd) {
+      try {
+        var bw = rd ? rd.w : 1, bh = rd ? rd.h : 1;
+        var cw = bw >= bh ? 128 : Math.max(8, Math.round(128 * bw / bh)), chh = bw >= bh ? Math.max(8, Math.round(128 * bh / bw)) : 128;
+        var k = Math.min(cw / w, chh / hh), iw = Math.max(1, Math.round(w * k)), ih = Math.max(1, Math.round(hh * k));
+        var mini = leinwand(iw, ih), mx = mini.getContext('2d'); mx.drawImage(img, 0, 0, iw, ih);
+        var c = leinwand(cw, chh), x = c.getContext('2d'), ox = Math.round((cw - iw) / 2), oy = Math.round((chh - ih) / 2);
+        x.drawImage(mini, ox, oy);
+        if (oy > 0) { x.drawImage(mini, 0, 0, iw, 1, ox, 0, iw, oy); x.drawImage(mini, 0, ih - 1, iw, 1, ox, oy + ih, iw, chh - oy - ih); }
+        if (ox > 0) { x.drawImage(c, ox, 0, 1, chh, 0, 0, ox, chh); x.drawImage(c, ox + iw - 1, 0, 1, chh, ox + iw, 0, cw - ox - iw, chh); }
+        var md = mx.getImageData(0, 0, iw, ih).data, n = 0, su = [0, 0, 0], sq = [0, 0, 0];
+        function pix(px, py) { var o = (py * iw + px) * 4; for (var q = 0; q < 3; q++) { su[q] += md[o + q]; sq[q] += md[o + q] * md[o + q]; } n++; }
+        for (var i = 0; i < iw; i++) { pix(i, 0); pix(i, ih - 1); }
+        for (var j = 1; j < ih - 1; j++) { pix(0, j); pix(iw - 1, j); }
+        var sd = 0; for (var q = 0; q < 3; q++) sd = Math.max(sd, Math.sqrt(Math.max(0, sq[q] / n - Math.pow(su[q] / n, 2))));
+        if (sd < RAND_STD) {                  // fondo liso: un color PLANO, el promedio del borde de la foto (sin foto desenfocada detrás)
+          var col = 'rgb(' + [0, 1, 2].map(function (q) { return Math.round(su[q] / n); }).join(',') + ')';
+          return { url: '', rand: true, color: col, asp: bw / bh };
+        }
+        var dd = x.getImageData(0, 0, cw, chh);
+        N.bild.weichzeichnen(dd.data, cw, chh, Math.max(4, Math.round(Math.max(cw, chh) / 9)));
+        x.putImageData(dd, 0, 0);
+        return { url: c.toDataURL('image/jpeg', 0.82), rand: false, color: '', asp: bw / bh };
+      } catch (e) { return { url: '', rand: false, color: '', asp: 0 }; }
+    }
+    // medidas y fondo suave de la imagen guardada; al llegar redibuja (una vez) la hoja y el control
+    function bildInfoHolen(key) {
+      var src = S[key];
+      if (!src) return Promise.resolve(null);
+      var alt = bildInfos[key];
+      if (alt && alt.src === src) return Promise.resolve(alt);
+      if (bildOffen[key] && bildOffen[key].src === src) return bildOffen[key].p;
+      var sl = D.slotPorId(R, key), p = bildLaden(src).then(function (img) {
+        var w = img.naturalWidth, hh = img.naturalHeight, alfa = /^data:image\/(png|webp)/.test(src), f = alfa ? { url: '', rand: false, color: '', asp: 0 } : bildFon(img, w, hh, bzEff(key, sl && sl.rahmen));
+        return { src: src, w: w, h: hh, alfa: alfa, fon: f.url, rand: f.rand, color: f.color, fonAsp: f.asp, img: img };
+      }, function () { return { src: src, w: 0, h: 0, alfa: false, fon: '', rand: false, color: '', fonAsp: 0, img: null }; }).then(function (info) {
+        bildInfos[key] = info;
+        if (bildOffen[key] && bildOffen[key].p === p) delete bildOffen[key];
+        if (S[key] === src) { rendern(); bzUi(key); }
+        return info;
+      });
+      bildOffen[key] = { src: src, p: p };
+      return p;
+    }
+    function bildBereit() { return Promise.all(Object.keys(bildOffen).map(function (k) { return bildOffen[k].p; })); }
+    // Medida del marco: el ancho impreso es el del registro; el alto sale de la caja real de la hoja (el marco de la Offerte se estira con el texto
+    // de la lista y es más bajo en la versión «hell»). Con la vista previa cerrada (celular) la hoja se muestra fuera de pantalla solo para medirla; si aun así no hay caja, se usa la del registro.
+    function bzEff(key, rd) {
+      var m = bzMass[key];
+      return rd ? { w: rd.w, h: m ? m.h : rd.h, form: rd.form, modus: rd.modus, fx: rd.fx, fy: rd.fy, zoom: rd.zoom } : null;
+    }
+    // Se mide con la hoja a tamaño real (--zoom 1, como al imprimir): a la escala de la vista previa del celular (~0,47) el texto se acomoda distinto
+    // y el alto del marco cambia hasta un 5 %. Con la vista previa cerrada (celular) la hoja se muestra fuera de pantalla solo durante la medida.
+    function bzMessen(key, rd, inn) {
+      var zoom = doc.style.getPropertyValue('--zoom'), cerrada = false, b;
+      doc.style.setProperty('--zoom', '1');
+      b = inn.getBoundingClientRect();
+      if (!(b.width > 0 && b.height > 0)) { cerrada = true; document.body.classList.add('bz-mess'); b = inn.getBoundingClientRect(); }
+      if (b.width > 0 && b.height > 0) bzMass[key] = { h: rd.w * b.height / b.width };
+      if (cerrada) document.body.classList.remove('bz-mess');
+      if (zoom) doc.style.setProperty('--zoom', zoom); else doc.style.removeProperty('--zoom');
+    }
+    function bzWerte(eff, info) {
+      return N.bild.rahmen(info.w, info.h, eff.w, eff.h, { modus: S[eff.modus], fx: S[eff.fx], fy: S[eff.fy], zoom: S[eff.zoom], alfa: info.alfa, form: eff.form });
+    }
+    function bzKind(host) { for (var i = 0; i < host.children.length; i++) if (host.children[i].classList.contains('bz-in')) return host.children[i]; return null; }
+    function bzSicher(host) {
+      var inn = bzKind(host);
+      if (!inn) {
+        inn = h('div', { class: 'bz-in' }, [h('span', { class: 'bz-fon' }), h('span', { class: 'bz-velo' }), h('span', { class: 'bz-img' })]);
+        host.insertBefore(inn, host.firstChild);
+      }
+      return inn;
+    }
+    function bzEbenen(host, key, rd, info, alt, medir) {
+      var inn = bzSicher(host);
+      if (medir) bzMessen(key, rd, inn);
+      var eff = bzEff(key, rd);
+      if (!info.alfa && info.img && Math.abs((info.fonAsp || 0) - eff.w / eff.h) > 0.015) {          // el marco cambió de proporción: se rehace el fondo
+        var f = bildFon(info.img, info.w, info.h, eff);
+        info.fon = f.url; info.rand = f.rand; info.color = f.color; info.fonAsp = f.asp;
+      }
+      var r = bzWerte(eff, info), fon = inn.children[0], bi = inn.children[2], st = bi.style, comp = r.modus === 'completa';
+      if (inn.getAttribute('data-modus') !== r.modus) inn.setAttribute('data-modus', r.modus);
+      if (inn._src !== info.src) { st.backgroundImage = 'url("' + info.src + '")'; inn._src = info.src; }
+      var fonUrl = comp && info.fon ? info.fon : '';
+      if (inn._fon !== fonUrl) { fon.style.backgroundImage = fonUrl ? 'url("' + fonUrl + '")' : ''; inn._fon = fonUrl; if (fonUrl) inn.setAttribute('data-fon', '1'); else inn.removeAttribute('data-fon'); }
+      var plano = comp && info.rand ? info.color : '';                      // fondo liso: la foto y su fondo son un solo color plano
+      if (inn._plano !== plano) { inn.style.backgroundColor = plano; inn._plano = plano; }
+      var ma = '', vb = '';
+      if (r.modus === 'llenar') {            // la capa mide z % del marco y se corre para que el punto elegido quede donde está en el marco
+        st.width = r.zoom + '%'; st.height = r.zoom + '%';
+        st.left = ((100 - r.zoom) * r.fx / 100) + '%'; st.top = ((100 - r.zoom) * r.fy / 100) + '%';
+        st.backgroundSize = 'cover'; st.backgroundPosition = r.fx + '% ' + r.fy + '%';
+      } else {                               // completa: la capa mide lo que mide la imagen entera; su borde se funde con el fondo (sin corte duro)
+        var cw = Math.min(100, r.breite), ch = Math.min(100, r.hoehe), eje = ch < 99.5 ? 'to bottom' : (cw < 99.5 ? 'to right' : '');
+        if (!info.alfa && info.fon && eje) {      // el velo del fondo crece desde el borde de la foto hacia el borde del marco: sin escalón de color
+          var q1 = eje === 'to bottom' ? (100 - ch) / 2 : (100 - cw) / 2;
+          vb = 'linear-gradient(' + eje + ',var(--bz-velo) 0,transparent ' + q1 + '%,transparent ' + (100 - q1) + '%,var(--bz-velo) 100%)';
+        }
+        if (!info.alfa && (info.fon || info.rand) && eje) ma = 'linear-gradient(' + eje + ',transparent 0,#000 7%,#000 93%,transparent 100%)';
+        st.width = cw + '%'; st.height = ch + '%'; st.left = ((100 - cw) / 2) + '%'; st.top = ((100 - ch) / 2) + '%';
+        st.backgroundSize = 'contain'; st.backgroundPosition = 'center';
+      }
+      var vl = inn.children[1];
+      if (vl._bg !== vb) { vl.style.background = vb; vl._bg = vb; }
+      if (bi._ma !== ma) { st.setProperty('-webkit-mask-image', ma || 'none'); st.setProperty('mask-image', ma || 'none'); bi._ma = ma; }
+      if (alt !== undefined) { inn.setAttribute('role', 'img'); inn.setAttribute('aria-label', alt); }
+      return r;
+    }
+    function bildZeichnen(host, key, slot, alt, medir) {
+      var rd = slot.rahmen, inn = bzKind(host);
+      if (!S[key]) { host.classList.remove('has'); if (inn) inn.remove(); return; }
+      host.classList.add('has');
+      inn = bzSicher(host);
+      if (medir || !bzMass[key]) bzMessen(key, rd, inn);          // en cada tecla no se mide: lo hace bzNach al terminar
+      var info = bildInfos[key];
+      if (!info || info.src !== S[key]) { bildInfoHolen(key); return; }
+      bzEbenen(host, key, rd, info, alt, false);
+    }
+    // vuelve a dibujar todas las imágenes con la caja real del momento (cambio de tema «hell», vista previa que se abre)
+    function bzAlle() {
+      slotKnoten.forEach(function (el) {
+        var art = el.getAttribute('data-art'); if (art !== 'bild' && art !== 'foto') return;
+        var id = el.getAttribute('data-slot'), sl = D.slotPorId(R, id); if (!sl || !sl.rahmen || !S[id]) return;
+        bildZeichnen(art === 'bild' ? el : el.parentNode, id, sl, art === 'foto' ? el.getAttribute('alt') : undefined, true);
+        bzUi(id);
+      });
+    }
+    // al final de cada redibujo: si el texto de la hoja estiró o encogió el marco, la imagen se vuelve a encuadrar con la caja de ahora
+    function bzNach() {
+      slotKnoten.forEach(function (el) {
+        var art = el.getAttribute('data-art'); if (art !== 'bild' && art !== 'foto') return;
+        var id = el.getAttribute('data-slot'), sl = D.slotPorId(R, id); if (!sl || !sl.rahmen || !S[id]) return;
+        var host = art === 'bild' ? el : el.parentNode, inn = bzKind(host); if (!inn) return;
+        var m = bzMass[id], vor = m ? m.h : 0;
+        bzMessen(id, sl.rahmen, inn);
+        if (m && bzMass[id] && Math.abs(bzMass[id].h - vor) < 0.3) return;
+        if (!bzMass[id]) return;
+        bildZeichnen(host, id, sl, art === 'foto' ? el.getAttribute('alt') : undefined, false);
+        bzUi(id);
+      });
+    }
+    var bzNachT = 0;                       // mientras se escribe, una sola medida al terminar (medir obliga a recomponer la hoja)
+    function bzNachPlan() { if (bzNachT) clearTimeout(bzNachT); bzNachT = setTimeout(function () { bzNachT = 0; bzNach(); }, 150); }
+    function bzSetzen(key, w) {            // w: {modus, fx, fy, zoom} -> estado (texto)
+      var slot = D.slotPorId(R, key), rd = slot && slot.rahmen; if (!rd) return;
+      ['modus', 'fx', 'fy', 'zoom'].forEach(function (n) { if (w[n] !== undefined) S[rd[n]] = String(w[n]); });
+    }
+    function bzRuecksetzen(key) { bzSetzen(key, { modus: '', fx: 50, fy: 50, zoom: 100 }); }
+    function bzAnwenden(key) { nachAenderung(key); bzUi(key); }
+    function bzPlan(key) {                 // mientras se arrastra, un redibujo por cuadro
+      if (bzFrame[key]) return;
+      bzFrame[key] = requestAnimationFrame(function () { bzFrame[key] = 0; bzAnwenden(key); });
+    }
+    function bzBlock(key, slot) {
+      var rd = slot.rahmen, bid = 'bz-' + key;
+      var modos = ['auto', 'llenar', 'completa'].map(function (m) {
+        return h('button', { type: 'button', class: 'fm-btn klein bz-modo', 'data-aktion': 'bz-modus', 'data-key': key, 'data-m': m, 'aria-pressed': 'false', text: T.bz[m] });
+      });
+      var pick = h('div', { class: 'bz-pick bz-' + rd.form, id: bid + '-pick', tabindex: '0', role: 'group', 'data-key': key, 'aria-label': T.bz.vista, 'aria-describedby': bid + '-mover ' + bid + '-pt' }, [h('span', { class: 'bz-punkt', 'aria-hidden': 'true' })]);
+      pick.style.aspectRatio = rd.w + ' / ' + rd.h;                        // se corrige con la caja real en cuanto hay imagen (bzUi)
+      var zoom = h('input', { type: 'range', min: String(N.bild.ZMIN), max: String(N.bild.ZMAX), step: '5', value: String(N.bild.ZMIN), id: bid + '-zoom', 'data-bz-zoom': key });
+      return h('div', { class: 'bz', id: bid, hidden: true }, [
+        h('p', { class: 'bz-hint', id: bid + '-hint', role: 'status', 'aria-live': 'polite' }),
+        h('p', { class: 'bz-warn', id: bid + '-warn', role: 'status', 'aria-live': 'polite', hidden: true }),
+        h('details', { class: 'bz-det' }, [
+          h('summary', { text: T.bz.titel }),
+          h('div', { class: 'bz-cuerpo' }, [
+            h('div', { class: 'bz-modos', role: 'group', 'aria-label': T.bz.modo }, modos),
+            pick,
+            h('p', { class: 'bz-mover', id: bid + '-mover', text: T.bz.mover }),
+            h('span', { class: 'bz-vh', id: bid + '-pt', 'aria-live': 'polite' }),
+            h('label', { class: 'bz-zoom', for: bid + '-zoom' }, [h('span', { text: T.bz.zoom }), zoom, h('output', { id: bid + '-zv', 'aria-hidden': 'true' })])
+          ])
+        ])
+      ]);
+    }
+    // estado del control: botones, enfoque, zoom, texto de ayuda y aviso de resolución
+    function bzUi(key) {
+      var blk = $('#bz-' + key, form); if (!blk) return;
+      var slot = D.slotPorId(R, key), rd = slot && slot.rahmen, src = S[key];
+      blk.hidden = !src || !rd; if (blk.hidden) return;
+      var info = bildInfos[key];
+      if (!info || info.src !== src) { bildInfoHolen(key); return; }
+      var pick = $('.bz-pick', blk), eff = bzEff(key, rd), r = bzEbenen(pick, key, rd, info), llena = r.modus === 'llenar';
+      var asp = eff.w + ' / ' + eff.h; if (pick._asp !== asp) { pick.style.aspectRatio = asp; pick._asp = asp; }
+      $$('.bz-modo', blk).forEach(function (b) {
+        var m = b.getAttribute('data-m'), an = m === 'auto' ? r.auto : (!r.auto && r.modus === m);
+        b.setAttribute('aria-pressed', an ? 'true' : 'false'); b.classList.toggle('an', an);
+      });
+      pick.classList.toggle('aus', !llena); pick.setAttribute('aria-disabled', llena ? 'false' : 'true');
+      var pt = $('.bz-punkt', pick); pt.style.left = r.fx + '%'; pt.style.top = r.fy + '%';
+      var ptTxt = llena ? fmtT(T.bz.punto, { x: Math.round(r.fx), y: Math.round(r.fy) }) : '';
+      var vh = $('#bz-' + key + '-pt', blk); if (vh.textContent !== ptTxt) vh.textContent = ptTxt;
+      var zi = $('[data-bz-zoom]', blk); zi.disabled = !llena; if (zi.value !== String(r.zoom)) zi.value = String(r.zoom);
+      $('#bz-' + key + '-zv', blk).textContent = fmtT(T.bz.zoomValor, { n: Math.round(r.zoom) });
+      var hint;
+      if (r.alfa && !llena) hint = T.bz.hintAlfa;
+      else if (r.auto) hint = llena ? T.bz.hintAutoLlena : fmtT(T.bz.hintAutoCompleta, { foto: T.bz.fotoDe[N.bild.formaBild(info.w, info.h)], marco: T.bz.marcoDe[rd.form] });
+      else hint = llena ? T.bz.hintLlena : T.bz.hintCompleta;
+      var hi = $('#bz-' + key + '-hint', blk); if (hi.textContent !== hint) hi.textContent = hint;
+      var dpi = N.bild.dpi(info.w, info.h, eff.w, eff.h, r.modus, r.zoom), baja = info.w > 0 && dpi > 0 && dpi < N.bild.DPI_MIN;
+      var wa = $('#bz-' + key + '-warn', blk), wt = baja ? fmtT(T.bz.baja, { n: N.bild.breiteNoetig(info.w, info.h, eff.w, eff.h, r.modus, r.zoom) }) : '';
+      wa.hidden = !baja; if (wa.textContent !== wt) wa.textContent = wt;
+    }
+    function bzZiehen(p, e) {
+      var b = p.getBoundingClientRect(); if (!b.width || !b.height) return;
+      var fx = Math.round(N.bild.zahl((e.clientX - b.left) / b.width * 100, 0, 100, 50)), fy = Math.round(N.bild.zahl((e.clientY - b.top) / b.height * 100, 0, 100, 50));
+      bzSetzen(p.getAttribute('data-key'), { fx: fx, fy: fy }); bzPlan(p.getAttribute('data-key'));
+    }
+
     function rendern() {
       var calc = rechnen();
       slotKnoten.forEach(function (el) {
         var id = el.getAttribute('data-slot'), s = D.slotPorId(R, id), art = el.getAttribute('data-art'), link = el.getAttribute('data-link'), key = keyVon(el), typ = typen[key];
         if (art === 'radio') { $$('.chk[data-chk]', el).forEach(function (c) { c.classList.toggle('on', S[id] === c.getAttribute('data-chk')); }); return; }
         if (art === 'bild') {
-          if (S[id]) { el.style.backgroundImage = 'url("' + S[id] + '")'; el.classList.add('has'); }
+          if (s && s.rahmen) bildZeichnen(el, id, s);
+          else if (S[id]) { el.style.backgroundImage = 'url("' + S[id] + '")'; el.classList.add('has'); }
           else { el.style.backgroundImage = ''; el.classList.remove('has'); }
           return;
         }
@@ -246,6 +512,7 @@
           var neu = S[id] || origSrc.get(el);
           if (el.getAttribute('src') !== neu) el.setAttribute('src', neu);
           var nm = S.meister_name || ''; el.setAttribute('alt', (nm ? nm : '') + (el.getAttribute('data-alt-nach') || ''));
+          if (s && s.rahmen) bildZeichnen(el.parentNode, id, s, el.getAttribute('alt'));
           return;
         }
         var t = anzeige(key, typ, s);
@@ -266,6 +533,7 @@
       el5.forEach(function (tr) { var n = +(/pos(\d)/.exec(tr.querySelector('[data-slot]').getAttribute('data-slot')) || [0, 0])[1]; tr.hidden = n > posSichtbar; });
       if (fmt === 'rechnung') doc.classList.toggle('dicht', posSichtbar > (R.grundPos || 0));
       faltenAktualisieren(); chipsAktualisieren(); summeAktualisieren(); avisenAktualisieren();
+      bzNachPlan();
       pruefenSpaeter();
       return calc;
     }
@@ -346,6 +614,7 @@
           h('img', { class: 'fm-thumb', id: 'th-' + key, alt: '' })
         ]);
         wrap.appendChild(d);
+        if (slot.rahmen) wrap.appendChild(bzBlock(key, slot));
         if (TF.notizen && TF.notizen[key]) wrap.appendChild(h('p', { class: 'fm-note', text: TF.notizen[key] }));
         wrap.appendChild(h('p', { class: 'fm-meld', id: 'm-' + key, role: 'alert', hidden: true }));
         return wrap;
@@ -740,6 +1009,7 @@
         if (v) { th.src = v; th.classList.add('da'); } else { th.removeAttribute('src'); th.classList.remove('da'); }
         if (weg) weg.hidden = !S[key];
       });
+      $$('.bz', form).forEach(function (b) { bzUi(b.id.slice(3)); });
     }
     // Líneas visibles en el formulario: arranca con una; «Zeile hinzufügen» suma de a una (las líneas con contenido siempre se ven).
     // El documento imprimido sigue teniendo sus 4 líneas del diseño aprobado (posSichtbar solo cuenta las extra).
@@ -942,7 +1212,7 @@
     }
 
     /* ---------- impresión ---------- */
-    function setThema(t) { var hell = t === 'hell'; document.body.classList.toggle('hell', hell); document.documentElement.classList.toggle('hell', hell); }
+    function setThema(t) { var hell = t === 'hell'; document.body.classList.toggle('hell', hell); document.documentElement.classList.toggle('hell', hell); if (S) bzAlle(); }
     var druckLaeuft = false;
     function doPrint(thema) {
       druckLaeuft = true; setThema(thema);
@@ -970,7 +1240,7 @@
     // Lo que se imprime existe: queda guardado y su número sale de la serie (también si no cambió nada desde que se abrió).
     function druckenJetzt(thema) {
       var vorher = !persistieren || recId ? Promise.resolve(true) : (function () { schmutzig = true; aenderung++; nummerVerbrauchen(); rettungSchreiben(); return speichernJetzt(); })();
-      return vorher.then(function () { doPrint(thema); return 'gedruckt'; });
+      return vorher.then(bildBereit).then(function () { doPrint(thema); return 'gedruckt'; });
     }
     window.addEventListener('afterprint', function () {
       if (!druckLaeuft) return;
@@ -1179,7 +1449,11 @@
             clearTimeout(timer); schmutzig = false; try { localStorage.removeItem('miselia.rettung.' + fmt); } catch (x) { /* nada */ }
             (recId ? store.loesche(recId) : Promise.resolve()).then(function () { location.href = bib(); });
           }); break;
-        case 'bild-weg': var kk = b.getAttribute('data-key'); S[kk] = ''; bildUi(); meld(kk, ''); nachAenderung(kk); break;
+        case 'bild-weg': var kk = b.getAttribute('data-key'); S[kk] = ''; bzRuecksetzen(kk); bildUi(); meld(kk, ''); nachAenderung(kk); break;
+        case 'bz-modus':
+          var bzk = b.getAttribute('data-key'), bzm = b.getAttribute('data-m');
+          if (bzm === 'auto') bzRuecksetzen(bzk); else bzSetzen(bzk, { modus: bzm });
+          bzAnwenden(bzk); break;
         case 'kalender':
           var kk2 = b.getAttribute('data-key'), kal = $('[data-kal="' + kk2 + '"]', form);
           kal.value = S[kk2] || '';
@@ -1208,7 +1482,7 @@
         case 'mehr': mehrUmschalten(); break;
         case 'zeige': zeigeUndFokus(b.getAttribute('data-key')); break;
         case 'worten-neu': auto.worten = true; autoAktualisieren(); rendern(); planSpeichern(); break;
-        case 'vorschau': document.body.classList.add('vorschau-offen'); skalieren(); vorschau.scrollTop = 0; vorschauSeite(schrittIx); break;
+        case 'vorschau': document.body.classList.add('vorschau-offen'); skalieren(); vorschau.scrollTop = 0; vorschauSeite(schrittIx); bzAlle(); break;
         case 'zurueck': document.body.classList.remove('vorschau-offen'); break;
       }
     }
@@ -1225,6 +1499,28 @@
       baueFormular();
       form.addEventListener('submit', function (e) { e.preventDefault(); });
       form.addEventListener('input', onEvent);
+      form.addEventListener('input', function (e) {                    // zoom del encuadre
+        var zk = e.target && e.target.getAttribute && e.target.getAttribute('data-bz-zoom');
+        if (zk) { bzSetzen(zk, { zoom: N.bild.zahl(e.target.value, N.bild.ZMIN, N.bild.ZMAX, N.bild.ZMIN) }); bzPlan(zk); }
+      });
+      var bzZiehend = null;                                            // enfoque: clic y arrastre sobre la vista del marco
+      form.addEventListener('pointerdown', function (e) {
+        var p = e.target.closest && e.target.closest('.bz-pick'); if (!p || p.classList.contains('aus') || (e.button !== undefined && e.button > 0)) return;
+        e.preventDefault(); p.focus(); try { p.setPointerCapture(e.pointerId); } catch (x) { /* nada */ }
+        bzZiehend = p; bzZiehen(p, e);
+      });
+      form.addEventListener('pointermove', function (e) { if (bzZiehend) bzZiehen(bzZiehend, e); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { form.addEventListener(t, function () { bzZiehend = null; }); });
+      form.addEventListener('keydown', function (e) {                  // enfoque con flechas (5 %; con Mayús, 1 %)
+        var p = e.target && e.target.classList && e.target.classList.contains('bz-pick') ? e.target : null;
+        if (!p || p.classList.contains('aus') || e.ctrlKey || e.altKey || e.metaKey) return;
+        var dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+        if (!dx && !dy) return;
+        e.preventDefault();
+        var key = p.getAttribute('data-key'), rd = D.slotPorId(R, key).rahmen, paso = e.shiftKey ? 1 : 5;
+        var fx = N.bild.zahl(S[rd.fx], 0, 100, 50) + dx * paso, fy = N.bild.zahl(S[rd.fy], 0, 100, 50) + dy * paso;
+        bzSetzen(key, { fx: Math.round(N.bild.zahl(fx, 0, 100, 50)), fy: Math.round(N.bild.zahl(fy, 0, 100, 50)) }); bzAnwenden(key);
+      });
       form.addEventListener('change', function (e) {
         var el = e.target;
         if (el.getAttribute && el.getAttribute('data-kal')) {            // calendario auxiliar
@@ -1235,9 +1531,9 @@
         if (el.getAttribute && el.getAttribute('data-bild')) {            // imagen
           var bk = el.getAttribute('data-bild'), f = el.files && el.files[0]; el.value = '';
           if (!f) return;
-          bildAusDatei(f).then(function (url) {
-            if (url.length > D.MAXBILD) { meld(bk, T.app.bildZuGross, true); return; }
-            S[bk] = url; meld(bk, ''); bildUi(); nachAenderung(bk); speichernJetzt();
+          bildAusDatei(f, bildMax(D.slotPorId(R, bk))).then(function (b) {
+            if (b.url.length > D.MAXBILD) { meld(bk, T.app.bildZuGross, true); return; }
+            S[bk] = b.url; bzRuecksetzen(bk); meld(bk, ''); bildUi(); nachAenderung(bk); speichernJetzt();
           }, function (err) { meld(bk, err && err.message === 'typ' ? T.app.keinBild : T.app.bildLesefehler, true); });
           return;
         }
@@ -1349,7 +1645,7 @@
       laden: function (daten) { offen = {}; S = D.anwenden(R, daten, D.leer(R)); D.laden(R, S); if (R.kunde) kundeZuletzt = D.kundeFinden(kunden, S[R.kunde.name]); auto.worten = S.total_worten === ''; posSichtbar = fmt === 'rechnung' ? D.posAnzahl(R, S) : 0; posZeigen = fmt === 'rechnung' ? zeilenInhalt() : 1; autoAktualisieren(); fuellen(); rendern(); warnungenInline(); planSpeichern(); },
       offen: function () { return JSON.parse(JSON.stringify(offen)); },
       store: function () { return store; }, id: function () { return recId; }, posSichtbar: function () { return posSichtbar; },
-      setThema: setThema, rendern: rendern,
+      setThema: setThema, rendern: rendern, bildBereit: bildBereit,
       zeige: zeige, gehe: gehe, schritt: function () { return schrittIx; }, schrittAnzahl: function () { return schr.length; }
     };
   }
@@ -1435,7 +1731,7 @@
   var Formular = {
     setzeSprache: setzeSprache, sprache: function () { return LANG; }, sprachSchalter: sprachSchalter, flagge: flagge, seite: seite, bibliothek: bibliothek, rec: rec, RUTAS: RUTAS,
     h: h, $: $, $$: $$, fmtT: fmtT, dialog: dialog, herunterladen: herunterladen, sicherungsHinweis: sicherungsHinweis, exportDatei: exportDatei,
-    lesen: lesen, importGrund: importGrund, importMeldung: importMeldung, rettungEinspielen: rettungEinspielen, dokumentBilder: dokumentBilder, migrationV1: migrationV1, hhmm: hhmm, VERZ: VERZ, bildSkalieren: bildSkalieren
+    lesen: lesen, importGrund: importGrund, importMeldung: importMeldung, rettungEinspielen: rettungEinspielen, dokumentBilder: dokumentBilder, migrationV1: migrationV1, hhmm: hhmm, VERZ: VERZ, bildNormalisieren: bildNormalisieren, bildMax: bildMax
   };
   root.Formular = Formular;
   if (typeof document !== 'undefined' && document.body && document.body.getAttribute('data-formato')) startFormat();

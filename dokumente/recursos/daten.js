@@ -781,7 +781,7 @@
       if (r.iban) { var ib = N.ibanPruefen(v); if (ib.iban && !ib.gueltig) w.push({ slot: s.id, code: 'iban', art: 'hinweis' }); }
       if (r.waehrung && String(v || '').trim() && !/^[A-Za-z]{3}$/.test(String(v).trim())) w.push({ slot: s.id, code: 'waehrung', art: 'hinweis' });
       if (r.handle && String(v || '').trim() && !/^@?[A-Za-z0-9._]{1,30}$/.test(String(v).trim())) w.push({ slot: s.id, code: 'handle', art: 'hinweis' });
-      if (s.typ === 'p' && v !== '' && v !== undefined) {
+      if (s.typ === 'p' && !s.intern && v !== '' && v !== undefined) {
         var h = N.hundredths(v);
         if (h !== null && (h < (r.min === undefined ? 0 : r.min * 100) || h > (r.max === undefined ? 100 : r.max) * 100)) w.push({ slot: s.id, code: 'bereich', art: 'hinweis' });
       }

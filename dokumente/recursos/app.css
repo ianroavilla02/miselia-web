@@ -131,6 +131,7 @@ input[type=date]{color-scheme:var(--a-schema)}
   .fm-m{grid-template-columns:24px minmax(0,1fr) 112px 34px}
   .vorschau{display:none;position:fixed;inset:0;z-index:30;padding:8px 8px 96px;-webkit-overflow-scrolling:touch}
   body.vorschau-offen .vorschau{display:block}
+  body.bz-mess .vorschau{display:block;visibility:hidden;position:fixed;left:-300vw;top:0;width:100vw}      /* solo para medir la hoja sin mostrarla (marco de las imágenes) */
   body.vorschau-offen{overflow:hidden}
   .zurueck{display:inline-flex;align-items:center;min-height:44px;margin:0 0 8px;padding:0 16px;border-radius:999px;border:1px solid var(--a-line-stark);background:var(--a-bg);color:var(--a-fg);font:var(--a-btn);cursor:pointer}
   .doc .page{margin-bottom:5mm}
@@ -273,3 +274,42 @@ input[type=date]{color-scheme:var(--a-schema)}
   .fm-bar{gap:4px}
   .fm-bar .fm-btn.klein{padding:0 8px}
 }
+
+/* ---------- imágenes dentro de su marco (el documento y la vista del formulario usan las mismas capas) ----------
+   Solo existen con una imagen elegida. «Llenar»: una capa con cover (y zoom/enfoque). «Completa»: la imagen entera sobre un fondo suave hecho con ella misma. */
+.bz-in{position:absolute;overflow:hidden;isolation:isolate;background:var(--bz-fondo,#17140E)}
+.bz-in>span{position:absolute;display:block}
+.bz-fon{inset:0;background-size:100% 100%;background-repeat:no-repeat}
+.bz-velo{inset:0;background:var(--bz-velo,rgba(11,10,8,.5))}
+.bz-img{background-repeat:no-repeat}
+.bz-in[data-modus=llenar] .bz-fon,.bz-in[data-modus=llenar] .bz-velo,.bz-in:not([data-fon]) .bz-velo,.bz-in:not([data-fon]) .bz-fon,.bz-in[data-rand] .bz-velo{display:none}
+
+/* ---------- control de encuadre en el paso de la imagen ---------- */
+.bz{margin:12px 0 0}
+.bz-hint{margin:0;font:var(--a-klein);color:var(--a-fg)}
+.bz-warn{margin:8px 0 0;font:var(--a-klein);color:var(--a-warn)}
+.bz-warn::before{content:"! ";font-weight:700}
+.bz-det{margin:8px 0 0;border-top:1px solid var(--a-line)}
+.bz-det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font:var(--a-btn);color:var(--a-fg)}
+.bz-det>summary{list-style:none}
+.bz-det>summary::-webkit-details-marker{display:none}
+.bz-det>summary::after{content:"+";margin-left:auto;padding:0 6px;font-weight:700}
+.bz-det[open]>summary::after{content:"−"}
+.bz-det>summary:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
+.bz-cuerpo{display:grid;gap:12px;padding:4px 0 6px;justify-items:start}
+.bz-modos{display:flex;flex-wrap:wrap;gap:8px}
+html:root .fm-btn.bz-modo[aria-pressed=true]{background:var(--a-akzent-fondo,var(--a-akzent));color:var(--a-akzent-text);border-color:var(--a-akzent-fondo,var(--a-akzent));font-weight:700}
+.bz-pick{position:relative;width:min(100%,168px);overflow:hidden;cursor:crosshair;touch-action:none;border:1px solid var(--a-line-stark);background:var(--a-feld)}
+.bz-pick.bz-vertical{border-radius:4%}
+.bz-pick.bz-redondo{border-radius:50%}
+.bz-pick .bz-in{inset:0;border-radius:inherit}
+.bz-pick.aus{cursor:default}
+.bz-pick:focus-visible{outline:2px solid var(--a-fokus);outline-offset:3px}
+.bz-punkt{position:absolute;z-index:3;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #000;pointer-events:none}
+.bz-pick.aus .bz-punkt{display:none}
+.bz-mover{margin:0;font:var(--a-klein);color:var(--a-mute)}
+.bz-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bz-zoom{display:grid;grid-template-columns:auto minmax(120px,1fr) 3.4em;gap:10px;align-items:center;width:100%;min-height:44px;font:var(--a-btn);color:var(--a-fg)}
+.bz-zoom input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--a-akzent);background:transparent}
+.bz-zoom input[type=range]:disabled{opacity:.55}
+.bz-zoom output{text-align:right;font:var(--a-klein);color:var(--a-mute)}

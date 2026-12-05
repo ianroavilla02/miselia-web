@@ -139,6 +139,11 @@
   .mj{display:grid;grid-template-columns:84px 1fr;column-gap:16px;row-gap:9px;align-items:center;align-content:start;min-height:192px}
   .mj .foto{grid-column:1;grid-row:1;width:84px;height:84px;border-radius:50%;overflow:hidden;border:1px solid rgba(122,86,38,.6);padding:0}
   .mj .foto img{width:84px;height:84px;object-fit:cover}
+  /* foto elegida: un círculo dentro del anillo, con margen parejo (3 px) */
+  :root{--bz-fondo:#F4EFC8;--bz-velo:rgba(244,239,230,.55)}
+  .mj .foto.has{position:relative}
+  .mj .foto.has img{display:none}
+  .mj .foto.has .bz-in{inset:3px;border-radius:50%}
   .mr-grid.compacta .fi{display:none}
   .mj .inf{grid-column:2;grid-row:1}
   .mj .nm{font:400 23px/1.15 var(--josefin);color:var(--noche)}

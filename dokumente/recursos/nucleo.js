@@ -335,6 +335,111 @@
   }
   function emailForm(s) { return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(String(s || '').trim()); }
 
+  /* ---------------------------------------------------------------
+     Imágenes subidas: encuadre en el marco (puro, sin DOM)
+     Marco y cajas en milímetros impresos; imagen en píxeles. Los ajustes guardados (modus, fx, fy, zoom) pueden venir de cualquier archivo importado:
+     todo se acota aquí, así que un valor raro nunca rompe el dibujo.
+     --------------------------------------------------------------- */
+  var BILD = (function () {
+    var ZMIN = 100, ZMAX = 250;          // zoom en %
+    var VERLUST_MAX = 0.26;              // llenar el marco solo si se pierde cerca de un cuarto del área o menos (una foto 3:4 en un marco cuadrado pierde justo un cuarto y se llena)
+    var DPI_MIN = 150;                   // por debajo, aviso de que puede verse borrosa
+    var DPI_DRUCK = 300;                 // calidad de impresión que se toma como referencia al reescalar
+    function endlich(x) { return typeof x === 'number' && isFinite(x); }
+    function gueltig(w, h, bw, bh) { return endlich(w) && endlich(h) && endlich(bw) && endlich(bh) && w > 0 && h > 0 && bw > 0 && bh > 0; }
+    function zahl(v, lo, hi, vorgabe) {
+      var x = typeof v === 'number' ? v : parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.'));
+      if (!endlich(x)) return vorgabe;
+      return Math.min(hi, Math.max(lo, x));
+    }
+    // fracción del área de la imagen que se pierde al llenar el marco sin zoom (0 = nada, 1 = todo)
+    function verlust(w, h, bw, bh) {
+      if (!gueltig(w, h, bw, bh)) return 0;
+      var a = w / h, b = bw / bh;
+      return 1 - Math.min(a / b, b / a);
+    }
+    // modo automático: llenar si se pierde menos del 25 %; completa si no, y siempre completa si la imagen tiene fondo transparente
+    // form = forma del marco: en el círculo (una cara, un retrato) el automático siempre llena, salvo con transparencia
+    function autoModus(w, h, bw, bh, alfa, form) {
+      if (alfa) return 'completa';
+      if (form === 'redondo') return 'llenar';
+      return verlust(w, h, bw, bh) < VERLUST_MAX ? 'llenar' : 'completa';
+    }
+    function modus(wahl, w, h, bw, bh, alfa, form) { return (wahl === 'llenar' || wahl === 'completa') ? wahl : autoModus(w, h, bw, bh, alfa, form); }
+    // forma de la imagen: 'panoramica' (3:1 o más alargada) · 'horizontal' · 'vertical' · 'cuadrada'
+    function formaBild(w, h) {
+      if (!gueltig(w, h, 1, 1)) return 'cuadrada';
+      var r = w / h;
+      return r >= 2.2 ? 'panoramica' : r > 1.15 ? 'horizontal' : r < 0.87 ? 'vertical' : 'cuadrada';
+    }
+    // Parámetros de dibujo. e = {modus, fx, fy, zoom, alfa}. Devuelve el tamaño de la imagen como % del marco (para background-size) y su punto de enfoque.
+    function rahmen(w, h, bw, bh, e) {
+      e = e || {};
+      var m = modus(e.modus, w, h, bw, bh, !!e.alfa, e.form);
+      var z = m === 'llenar' ? zahl(e.zoom, ZMIN, ZMAX, 100) : 100;
+      var s = m === 'llenar' ? Math.max(bw / w, bh / h) * z / 100 : Math.min(bw / w, bh / h);          // mm por píxel
+      return {
+        modus: m, auto: !(e.modus === 'llenar' || e.modus === 'completa'), alfa: !!e.alfa,
+        fx: zahl(e.fx, 0, 100, 50), fy: zahl(e.fy, 0, 100, 50), zoom: z,
+        breite: gueltig(w, h, bw, bh) ? w * s / bw * 100 : 100, hoehe: gueltig(w, h, bw, bh) ? h * s / bh * 100 : 100,
+        verlust: verlust(w, h, bw, bh)
+      };
+    }
+    // píxeles por pulgada con que se imprime la imagen en el marco
+    function dpi(w, h, bw, bh, m, zoom) {
+      if (!gueltig(w, h, bw, bh)) return 0;
+      var s = m === 'llenar' ? Math.max(bw / w, bh / h) * zahl(zoom, ZMIN, ZMAX, 100) / 100 : Math.min(bw / w, bh / h);
+      return 25.4 / s;
+    }
+    // ancho (px) que tendría que tener una imagen de esta forma para llegar a 150 dpi en el marco
+    function breiteNoetig(w, h, bw, bh, m, zoom) {
+      var d = dpi(w, h, bw, bh, m, zoom);
+      return d > 0 ? Math.ceil(w * DPI_MIN / d) : 0;
+    }
+    // lado largo máximo al guardar: el doble del lado largo impreso del marco a 300 dpi (margen para el zoom), entre un piso y un tope
+    function maxSeite(bw, bh, faktor, boden, tope) {
+      if (!endlich(bw) || !endlich(bh) || bw <= 0 || bh <= 0) return boden || 1200;
+      var px = Math.round((faktor || 2) * Math.max(bw, bh) / 25.4 * DPI_DRUCK);
+      return Math.min(tope || 3600, Math.max(boden || 1200, px));
+    }
+    // factor de reducción (<= 1) para que el lado largo no pase de max
+    function skala(w, h, max) {
+      if (!gueltig(w, h, 1, 1) || !endlich(max) || max <= 0) return 1;
+      return Math.min(1, max / Math.max(w, h));
+    }
+    // fracción de píxeles con transparencia visible en datos RGBA (0 a 1)
+    function alfaAnteil(rgba) {
+      if (!rgba || !rgba.length) return 0;
+      var n = 0, t = 0;
+      for (var i = 3; i < rgba.length; i += 4) { t++; if (rgba[i] < 250) n++; }
+      return t ? n / t : 0;
+    }
+    // Desenfoque de caja (3 pasadas, horizontal y vertical) sobre datos RGBA de w×h, en el sitio: da el fondo suave de «imagen completa».
+    // El canal alfa no se toca. Con radio < 1 o datos que no alcanzan, devuelve los datos como vinieron.
+    function weichzeichnen(d, w, h, r) {
+      r = Math.floor(Number(r) || 0);
+      if (!d || !(w >= 1) || !(h >= 1) || d.length < w * h * 4 || r < 1) return d;
+      var tmp = new Float32Array(Math.max(w, h));
+      function linie(o, paso, n, c) {
+        var acc = 0, i, ult = n - 1;
+        for (i = -r; i <= r; i++) acc += d[o + Math.min(ult, Math.max(0, i)) * paso + c];
+        for (i = 0; i < n; i++) {
+          tmp[i] = acc / (2 * r + 1);
+          acc += d[o + Math.min(ult, i + r + 1) * paso + c] - d[o + Math.max(0, i - r) * paso + c];
+        }
+        for (i = 0; i < n; i++) d[o + i * paso + c] = tmp[i];
+      }
+      for (var pass = 0; pass < 3; pass++) {
+        var y, x, c;
+        for (y = 0; y < h; y++) for (c = 0; c < 3; c++) linie(y * w * 4, 4, w, c);
+        for (x = 0; x < w; x++) for (c = 0; c < 3; c++) linie(x * 4, w * 4, h, c);
+      }
+      return d;
+    }
+    return { weichzeichnen: weichzeichnen, ZMIN: ZMIN, ZMAX: ZMAX, VERLUST_MAX: VERLUST_MAX, DPI_MIN: DPI_MIN, DPI_DRUCK: DPI_DRUCK, verlust: verlust, autoModus: autoModus, modus: modus, formaBild: formaBild,
+      rahmen: rahmen, dpi: dpi, breiteNoetig: breiteNoetig, maxSeite: maxSeite, skala: skala, alfaAnteil: alfaAnteil, zahl: zahl };
+  })();
+
   var Nucleo;
   Nucleo = {
     APOS: APOS, MAXENT: MAXENT, FORMATO_FECHA: FORMATO_FECHA,
@@ -342,7 +447,8 @@
     SPRACHEN: SPRACHEN, SPRACHE: SPRACHE, setSprache: setSprache, pctAnz: pctAnz, datumPlatzhalter: datumPlatzhalter,
     fmt: fmt, fmtPlano: fmtPlano, fmtPct: fmtPct, mulDiv: mulDiv, analysieren: analysieren,
     MAXMENGE: MAXMENGE, isoOk: isoOk, datumAusDate: datumAusDate, parseDatum: parseDatum, formatDatum: formatDatum, heute: heute, addTage: addTage, tageZwischen: tageZwischen,
-    inWorten: inWorten, ibanNormal: ibanNormal, ibanAnzeige: ibanAnzeige, ibanPruefen: ibanPruefen, emailForm: emailForm
+    inWorten: inWorten, ibanNormal: ibanNormal, ibanAnzeige: ibanAnzeige, ibanPruefen: ibanPruefen, emailForm: emailForm,
+    bild: BILD
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Nucleo; else root.Nucleo = Nucleo;
 })(typeof window !== 'undefined' ? window : globalThis);

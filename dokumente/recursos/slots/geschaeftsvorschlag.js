@@ -15,7 +15,12 @@
     { id: 'meister_email', abschnitt: 'meister', seite: 4, typ: 't', merken: true, max: 60, regel: { email: true } },
     { id: 'meister_text', abschnitt: 'meister', seite: 4, typ: 'a', merken: true, max: 200 },
     // '' = sin foto (círculo vacío); otro valor = imagen elegida (data:image/jpeg|png|webp)
-    { id: 'meister_foto', abschnitt: 'meister', seite: 4, typ: 'i', merken: true }
+    { id: 'meister_foto', abschnitt: 'meister', seite: 4, typ: 'i', merken: true, rahmen: { w: 20.1, h: 20.1, form: 'redondo', modus: 'meister_foto_modus', fx: 'meister_foto_fx', fy: 'meister_foto_fy', zoom: 'meister_foto_zoom' } },
+    // Encuadre de la foto (claves internas, no se imprimen): modo '' = automático · 'llenar' · 'completa'; punto de enfoque fx, fy y zoom en %. El círculo mide 84 px y la foto queda 3 px dentro del anillo (inset:3px en el CSS).
+    { id: 'meister_foto_modus', typ: 't', intern: true, merken: true, default: '' },
+    { id: 'meister_foto_fx', typ: 'p', intern: true, merken: true, default: '50' },
+    { id: 'meister_foto_fy', typ: 'p', intern: true, merken: true, default: '50' },
+    { id: 'meister_foto_zoom', typ: 'p', intern: true, merken: true, default: '100' }
   ];
   var R = {
     formato: 'vorschlag', version: 2, lang: 'de',

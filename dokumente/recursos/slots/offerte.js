@@ -29,7 +29,13 @@
     { id: 'gueltig', abschnitt: 1, seite: 1, typ: 'd', default: '@heute+30', zwei: true, regel: { nichtVor: 'ausgestellt' } },
     { id: 'kontakt', abschnitt: 1, seite: 1, typ: 'a', miselia: true, default: 'miselia@miseliaschmuck.com · 0786656743' },
     // ---- Seite 2 ----
-    { id: 'bild', abschnitt: 2, seite: 2, typ: 'i' },
+    // Referenzbild: el ancho impreso de la imagen es 63,7 mm (5 mm de margen a cada lado dentro del marco de la hoja 2). El alto sale de la caja real de la hoja, que cambia con el texto y con «hell» (98 a 117 mm); `h: 99` es solo el valor de respaldo mientras no se mide. Con imagen cargada se encuadra con los ajustes de abajo.
+    { id: 'bild', abschnitt: 2, seite: 2, typ: 'i', rahmen: { w: 63.7, h: 99, form: 'vertical', modus: 'bild_modus', fx: 'bild_fx', fy: 'bild_fy', zoom: 'bild_zoom' } },
+    // Encuadre de la imagen (claves internas, no se imprimen): modo '' = automático · 'llenar' · 'completa'; punto de enfoque fx, fy y zoom en %.
+    { id: 'bild_modus', typ: 't', intern: true, default: '' },
+    { id: 'bild_fx', typ: 'p', intern: true, default: '50' },
+    { id: 'bild_fy', typ: 'p', intern: true, default: '50' },
+    { id: 'bild_zoom', typ: 'p', intern: true, default: '100' },
     { id: 'p01_name', abschnitt: 2, seite: 2, typ: 't' },
     { id: 'p02_linie', abschnitt: 2, seite: 2, typ: 's', regel: { vorschlag: ['Kollektion', 'nach Mass', 'individualisierbar', 'Unikat'] } },
     { id: 'p03_beschreibung', abschnitt: 2, seite: 2, typ: 'a' },

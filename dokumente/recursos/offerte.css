@@ -299,3 +299,9 @@ body.hell .firma .line{border-bottom:.7pt solid #0B0A08}
 .chks{display:inline}
 /* PDF «Originaldesign» de un documento lleno: un campo vacío no imprime su texto guía (el guía solo existe en la plantilla en blanco y en la versión hell) */
 @media print{body:not(.leer):not(.hell) .f:empty::before{visibility:hidden}}
+
+/* imagen elegida en «Referenzbild»: va dentro del marco con margen parejo (5 mm) y esquinas redondeadas; el marco vacío queda como estaba */
+:root{--bz-fondo:#17140E;--bz-velo:rgba(11,10,8,.45)}
+body.hell{--bz-fondo:#F4F0E6;--bz-velo:rgba(244,240,230,.5)}
+.ref.has .c{display:none}
+.ref.has .bz-in{inset:5mm;border-radius:2.5mm}

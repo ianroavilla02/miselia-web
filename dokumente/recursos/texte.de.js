@@ -97,6 +97,23 @@
       garantie: { zu: 'Garantie ✓ · ändern', zuFehlt: 'Garantie · bitte ergänzen', auf: 'Garantie · schliessen' },
       annahme: { zu: 'Annahme (Unterschrift)', auf: 'Annahme (Unterschrift) · schliessen' }
     },
+    bz: {
+      titel: 'Ausschnitt anpassen',
+      modo: 'So erscheint das Bild im Rahmen',
+      auto: 'Automatisch', llenar: 'Rahmen füllen', completa: 'Ganzes Bild',
+      vista: 'So erscheint es im Dokument',
+      mover: 'Klicken oder ziehen Sie, um den sichtbaren Teil zu wählen. Sie können auch die Pfeiltasten verwenden.',
+      punto: 'Sichtbarer Teil: {x} % von links, {y} % von oben',
+      zoom: 'Vergrössern', zoomValor: '{n} %',
+      fotoDe: { horizontal: 'im Querformat', vertical: 'im Hochformat', panoramica: 'sehr breit', cuadrada: 'quadratisch' },
+      marcoDe: { vertical: 'hochformatig', redondo: 'rund', cuadrado: 'quadratisch' },
+      hintAutoLlena: 'Das Foto passt zum Rahmen und füllt ihn. Sie können wählen, welcher Teil sichtbar ist.',
+      hintAutoCompleta: 'Das Foto ist {foto}, der Rahmen ist {marco}: Es wird vollständig gezeigt. Sie können den Rahmen auch füllen und den sichtbaren Teil wählen.',
+      hintAlfa: 'Das Bild hat einen transparenten Hintergrund: Es wird vollständig auf dem Hintergrund des Dokuments gezeigt.',
+      hintLlena: 'Das Foto füllt den Rahmen. Wählen Sie den sichtbaren Teil und die Vergrösserung.',
+      hintCompleta: 'Das Foto wird vollständig gezeigt, ohne Beschnitt.',
+      baja: 'Dieses Bild ist zum Drucken zu klein und kann unscharf wirken. Verwenden Sie eines mit mindestens {n} Pixeln Breite.'
+    },
     bib: {
       titel: 'Dokumente',
       lead: 'Ausfüllen, prüfen und als PDF speichern.',

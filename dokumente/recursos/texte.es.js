@@ -98,6 +98,23 @@
       garantie: { zu: 'Garantía ✓ · cambiar', zuFehlt: 'Garantía · falta completar', auf: 'Garantía · cerrar' },
       annahme: { zu: 'Aceptación (firma)', auf: 'Aceptación (firma) · cerrar' }
     },
+    bz: {
+      titel: 'Ajustar el encuadre',
+      modo: 'Cómo se ve en el marco',
+      auto: 'Automático', llenar: 'Llenar el marco', completa: 'Imagen completa',
+      vista: 'Así se verá en el documento',
+      mover: 'Haga clic o arrastre para elegir qué parte se ve. También puede usar las flechas del teclado.',
+      punto: 'Parte visible: {x} % desde la izquierda, {y} % desde arriba',
+      zoom: 'Ampliar', zoomValor: '{n} %',
+      fotoDe: { horizontal: 'horizontal', vertical: 'vertical', panoramica: 'muy alargada', cuadrada: 'cuadrada' },
+      marcoDe: { vertical: 'vertical', redondo: 'redondo', cuadrado: 'cuadrado' },
+      hintAutoLlena: 'La foto se ajusta al marco y lo llena. Puede elegir qué parte se ve.',
+      hintAutoCompleta: 'La foto es {foto} y el marco es {marco}: se muestra completa. Puede llenar el marco y elegir qué parte se ve.',
+      hintAlfa: 'La imagen tiene fondo transparente: se muestra completa sobre el fondo del documento.',
+      hintLlena: 'La foto llena el marco. Elija qué parte se ve y cuánto se amplía.',
+      hintCompleta: 'La foto se muestra completa, sin recortes.',
+      baja: 'Esta imagen es pequeña para imprimir y puede verse borrosa. Use una de al menos {n} píxeles de ancho.'
+    },
     bib: {
       titel: 'Documentos',
       lead: 'Llene, revise y guarde como PDF.',
