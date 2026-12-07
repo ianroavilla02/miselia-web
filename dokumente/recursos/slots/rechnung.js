@@ -173,10 +173,11 @@
       vorlage: null, hell: false,
       worte: { anzahlung: 'Deposit', rest: 'Balance', gesamt: 'Full payment' },
       defaults: {
-        aussteller_firma: 'Alfonso Ospina Montes, owner of the business establishment Miselia Joyas',
-        aussteller_steuernr: 'Commercial registration (matrícula mercantil) no. 1272951-2, Cali Chamber of Commerce',
+        aussteller_firma: 'MISELIA GmbH',
+        aussteller_steuernr: 'Company number CHE-483.014.160, limited liability company',
         frist: '30\u00A0days',
-        steuer_id: 'No. 1272951-2'
+        firma: 'MISELIA GmbH',
+        steuer_id: 'CHE-483.014.160'
       },
       vorschlag: { zahlung: ['Deposit', 'Balance', 'Full payment'], frist: ['10\u00A0days', '20\u00A0days', '30\u00A0days'] }
     }
