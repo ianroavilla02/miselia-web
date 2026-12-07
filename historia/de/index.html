@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#0B0A08">
 <link rel="alternate" hreflang="es" href="https://miseliaschmuck.com/historia/">
 <link rel="alternate" hreflang="de-CH" href="https://miseliaschmuck.com/historia/de/">
+<link rel="alternate" hreflang="fr-CH" href="https://miseliaschmuck.com/historia/fr/">
+<link rel="alternate" hreflang="it-CH" href="https://miseliaschmuck.com/historia/it/">
+<link rel="alternate" hreflang="en-GB" href="https://miseliaschmuck.com/historia/en/">
+<link rel="alternate" hreflang="sh" href="https://miseliaschmuck.com/historia/bcms/">
 <title>Miselia Schmuck</title>
 <script>
 (function () {
@@ -615,18 +619,29 @@
     .cab .entrar{display:inline-flex;align-items:center;right:12px;top:26px;min-height:44px;padding:1px 18px 0;font-size:11px;line-height:1;cursor:pointer}
   }
   html.pdf .cab .entrar{display:none}
-  /* Selector de idioma ES/DE: junto al menú, mismas fuentes y color que los enlaces de la cabecera. */
-  .idioma{position:absolute;left:calc(2.6vw + max(1.44vw,22px) + 20px);top:2.91vw;transform:translateY(-50%);display:flex;align-items:center;gap:1.4vw;white-space:nowrap}
-  .idioma>a,.idioma>span{display:inline-flex;align-items:center;gap:7px;font:700 calc(var(--t-texto)*.85)/1 var(--josefin);letter-spacing:.13em;text-transform:uppercase;text-decoration:none;color:#E5C586}
-  .idioma a{opacity:.62;transition:opacity .3s}
-  .idioma a:hover,.idioma a:focus-visible{opacity:1}
+  /* Selector de idioma compacto (seis idiomas): un botón con el idioma actual y una lista desplegable. Junto al menú, mismas fuentes y color que los enlaces de la cabecera. */
+  .idioma{position:absolute;left:calc(2.6vw + max(1.44vw,22px) + 20px);top:2.91vw;transform:translateY(-50%)}
+  .idioma>summary{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer;list-style:none;font:700 calc(var(--t-texto)*.85)/1 var(--josefin);letter-spacing:.13em;text-transform:uppercase;color:#E5C586}
+  .idioma>summary::-webkit-details-marker{display:none}
+  .idioma>summary::marker{content:""}
+  .idioma .cd{padding:2px 0}
+  .idioma .fl{font-size:1em;line-height:1;transition:transform .3s}
+  .idioma[open] .fl{transform:rotate(180deg)}
   .idioma .bd{display:block;flex:none;border-radius:2px}
-  .idioma .cd{padding:2px 0;border-bottom:1px solid transparent}
-  .idioma [aria-current] .cd{border-bottom-color:currentColor}
+  .idioma .id-k{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:3px 4px 2px;border:1px solid currentColor;border-radius:2px;font-size:.78em;letter-spacing:.06em;opacity:.8}
+  .idioma .id-l{position:absolute;left:-10px;top:calc(100% + 12px);z-index:5;list-style:none;display:flex;flex-direction:column;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:6px;background:#0B0A08;border:1px solid rgba(229,197,134,.35);border-radius:4px}
+  .idioma .id-i{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;font:700 calc(var(--t-texto)*.85)/1.25 var(--josefin);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:#E5C586;opacity:.7;transition:opacity .3s}
+  .idioma a.id-i:hover,.idioma a.id-i:focus-visible{opacity:1}
+  .idioma [aria-current]{opacity:1}
+  .idioma [aria-current]::after{content:"✓";margin-left:auto;padding-left:10px}
+  .idioma .id-i>:first-child{width:40px;flex:none;display:inline-flex;justify-content:center}
+  .idioma .id-n{min-width:0;white-space:normal;overflow-wrap:anywhere}
   html.pdf .idioma{display:none}
   @media (max-width:980px){
-    .idioma{left:50px;top:26px;gap:0}
-    .idioma>a,.idioma>span{min-height:44px;padding:0 5px;font-size:10px;letter-spacing:.06em;gap:4px}
+    .idioma{left:50px;top:26px}
+    .idioma>summary{min-height:44px;padding:0 5px;font-size:10px;letter-spacing:.06em;gap:4px}
+    .idioma .id-l{left:-4px;top:calc(100% + 6px)}
+    .idioma .id-i{min-height:44px;font-size:12px}
   }
   @media (max-width:860px){
     /* H08: áreas táctiles de 44 px y etiquetas a 12 px */
@@ -679,7 +694,7 @@
 
 <header class="cab" id="cab">
   <button class="burger" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-  <nav class="idioma" aria-label="Sprache"><a href="../" hreflang="es" lang="es" title="Ver en español" aria-label="Español"><svg class="bd" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></svg><span class="cd">ES</span></a><span aria-current="true" lang="de"><svg class="bd" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="#DA291C"/><path fill="#fff" d="M4.9 2.25h2.2v2.65h2.65v2.2H7.1v2.65H4.9V7.1H2.25V4.9H4.9z"/></svg><span class="cd">DE</span></span></nav>
+  <details class="idioma" id="idioma"><summary aria-label="Sprache: Deutsch" title="Sprache: Deutsch"><svg class="bd" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="#DA291C"/><path fill="#fff" d="M4.9 2.25h2.2v2.65h2.65v2.2H7.1v2.65H4.9V7.1H2.25V4.9H4.9z"/></svg><span class="cd">DE</span><span class="fl" aria-hidden="true">▾</span></summary><ul class="id-l" aria-label="Sprache"><li><a class="id-i" href="../" hreflang="es" lang="es" title="Sprache wechseln zu Español"><svg class="bd" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></svg><span class="id-n">Español</span></a></li><li><span class="id-i" aria-current="true" lang="de" title="Deutsch (aktuelle Sprache)"><svg class="bd" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="#DA291C"/><path fill="#fff" d="M4.9 2.25h2.2v2.65h2.65v2.2H7.1v2.65H4.9V7.1H2.25V4.9H4.9z"/></svg><span class="id-n">Deutsch</span></span></li><li><a class="id-i" href="../fr/" hreflang="fr-CH" lang="fr" title="Sprache wechseln zu Français"><span class="id-k" aria-hidden="true">FR</span><span class="id-n">Français</span></a></li><li><a class="id-i" href="../it/" hreflang="it-CH" lang="it" title="Sprache wechseln zu Italiano"><span class="id-k" aria-hidden="true">IT</span><span class="id-n">Italiano</span></a></li><li><a class="id-i" href="../en/" hreflang="en-GB" lang="en" title="Sprache wechseln zu English"><span class="id-k" aria-hidden="true">EN</span><span class="id-n">English</span></a></li><li><a class="id-i" href="../bcms/" hreflang="sh" lang="sh" title="Sprache wechseln zu bosanski · crnogorski · hrvatski · srpski"><span class="id-k" aria-hidden="true">BCMS</span><span class="id-n">bosanski · crnogorski · hrvatski · srpski</span></a></li></ul></details>
   <div class="lado izq"><a href="#transparencia">Transparenz</a></div>
   <a class="marca" id="logoSlot" href="#arriba" aria-label="Miselia Joyas, Startseite"><img src="../assets/img/moneda-a.webp" width="96" height="96" alt="Miselia" loading="lazy"></a>
   <a class="entrar" href="#formulario">Offerte</a>
@@ -909,6 +924,11 @@ window.CONTACTO = {
   var emit = window.emitir = function (name, data) { console.log('[miselia]', name, Object.assign({}, data || {}, { source: source })); };
   emit('visit');
   Array.prototype.forEach.call(document.querySelectorAll('.idioma a'), function (a) { a.href += location.search; });
+  (function () {
+    var dt = document.getElementById('idioma'); if (!dt) return;
+    document.addEventListener('click', function (e) { if (dt.open && !dt.contains(e.target)) dt.open = false; });
+    dt.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dt.open) { e.stopPropagation(); dt.open = false; dt.querySelector('summary').focus(); } });
+  })();
 
   var f = $('#formulario'), av = $('#avisoCotizar');
   window.FORMULARIO_URL = window.FORMULARIO_URL || '';
