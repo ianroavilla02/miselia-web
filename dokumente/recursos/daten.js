@@ -79,7 +79,10 @@
   }
 
   // `veraltet` (opcional en el slot): lo recordado que empieza así ya no es el dato vigente (p. ej. el emisor anterior) y no se reutiliza: el valor inicial manda.
-  function veraltet(s, v) { return !!(s.veraltet && typeof v === 'string' && s.veraltet.some(function (a) { return v.indexOf(a) === 0; })); }
+  // Se compara sin importar la escritura: mayúsculas, espacios (también duros y finos), puntos, «°» y «º» no cuentan, y «Nr», «No» y «N» antes de un número son lo mismo
+  // («Nr. 127…», «Nr 127…», «N° 127…», «N.º 127…», «N. 127…» y «n127…» se reconocen igual).
+  function veraltetNorm(x) { return String(x).toLowerCase().replace(/[\s\u00A0\u202F.\u00B0\u00BA]+/g, '').replace(/^(nr|no|n)(?=\d)/, 'n'); }
+  function veraltet(s, v) { if (!s.veraltet || typeof v !== 'string') return false; var n = veraltetNorm(v); return s.veraltet.some(function (a) { var m = veraltetNorm(a); return m !== '' && n.indexOf(m) === 0; }); }
 
   // ctx: {heute: ISO, nummern: [números ya usados en la serie], serien: contador guardado, merken: lo recordado de este formato (validado), leer: plantilla en blanco}
   function startwerte(R, ctx) {
@@ -869,7 +872,7 @@
     RECHNUNG_BETRAG: RECHNUNG_BETRAG, MAXKUNDEN: MAXKUNDEN, MAXSERIE: MAXSERIE,
     jahrVon: jahrVon, serieZahl: serieZahl, serieFormat: serieFormat, serieNaechste: serieNaechste, serieVerbrauchen: serieVerbrauchen, serienZusammen: serienZusammen, serienPruefen: serienPruefen,
     manuellListe: manuellListe, istManuell: istManuell, setManuell: setManuell, abgleichen: abgleichen, bearbeitet: bearbeitet, laden: laden, zahlungsTeile: zahlungsTeile,
-    merkenSlots: merkenSlots, emisorVon: emisorVon, emisorClase: emisorClase, merkenKey: merkenKey, merkenLoeschenIn: merkenLoeschenIn, merkenSammeln: merkenSammeln, merkenPruefen: merkenPruefen, merkenLesen: merkenLesen, merkenAnwenden: merkenAnwenden,
+    merkenSlots: merkenSlots, veraltet: veraltet, emisorVon: emisorVon, emisorClase: emisorClase, merkenKey: merkenKey, merkenLoeschenIn: merkenLoeschenIn, merkenSammeln: merkenSammeln, merkenPruefen: merkenPruefen, merkenLesen: merkenLesen, merkenAnwenden: merkenAnwenden,
     kundeSchluessel: kundeSchluessel, kundenPruefen: kundenPruefen, kundeFinden: kundeFinden, kundenEintragen: kundenEintragen, kundenZusammen: kundenZusammen, kundeAusDokument: kundeAusDokument, kundeFuellen: kundeFuellen, schritteFuer: schritteFuer
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Daten; else root.Daten = Daten;
