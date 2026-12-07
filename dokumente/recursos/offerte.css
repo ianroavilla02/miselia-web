@@ -170,6 +170,8 @@ img{display:block}
 .ln.tot .node{width:8.5mm;height:8.5mm;margin-left:1.8mm;background:var(--lino);border:0;color:var(--nogal);font-size:7pt}
 .ln.tot .cn{font-size:24pt;font-weight:300;letter-spacing:-.03em;font-variation-settings:"opsz" 144,"SOFT" 60}
 .ln.tot .amt .f{font-size:20pt;font-weight:300;min-width:40mm;border-bottom:.8pt solid var(--lino)}
+/* el total grande no se parte nunca (en pantalla ni en el PDF): con un monto largo la línea crece hacia la izquierda, donde hay sitio de sobra */
+.ln.tot .amt .f:not(:empty){white-space:nowrap;flex:none}
 .ln.tot .amt .cur{font-size:7pt}
 .coop{display:flex;width:max-content;max-width:100%;align-items:center;gap:4mm;margin-top:3mm;padding:3mm 5mm;border:.6pt solid rgba(220,197,153,.5);border-radius:30mm;font-family:var(--t);font-style:italic;font-size:10pt}
 .coop img{height:5mm;width:auto}

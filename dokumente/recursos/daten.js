@@ -28,6 +28,9 @@
   //   'brutto' (variante bruta): la línea lleva el monto con MWST incluida, sin línea de impuesto y con un Hinweis.
   // Cambiar a la B es cambiar esta constante (o ctx.betrag en las pruebas); nada más se toca.
   var RECHNUNG_BETRAG = 'netto';
+  // Idiomas del módulo colombiano (cuenta de cobro): ahí la Rechnung desde una Offerte sigue como estaba (la suma de las dos facturas cierra al Rappen y el total en letras se llena al editar).
+  // En el módulo suizo la factura cobra exactamente la Anzahlung de la Offerte y nace con su total en letras (COO, 2026-12-07).
+  var MODUL_UNVERAENDERT = ['es'];
 
   function eig(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function istObjekt(o) { return o !== null && typeof o === 'object' && !Array.isArray(o); }
@@ -454,6 +457,11 @@
     });
     return out;
   }
+  // total en letras que propone el formulario para el estado S (en el idioma activo de N); '' si no hay total o el idioma no tiene total en letras (bosnio-croata-montenegrino-serbio)
+  function wortenFuer(R, S) {
+    var calc = R.rechnen(N, S), c = calc && calc.total ? N.cents(calc.total) : null;
+    return c === null ? '' : N.inWorten(c, S.waehrung);
+  }
   // pasa el estado S de un documento del idioma de `RV` al de `RN`: los textos fijos (valores iniciales, sugerencias) se cambian; lo escrito a mano queda igual
   function sprachWechsel(RV, RN, S) {
     var out = {}, k;
@@ -475,6 +483,12 @@
       N.setSprache(RN.lang); var neu = abgeleitetWert(RN, out, ab);
       if (out[ab.id] === alt && neu) out[ab.id] = neu;
     });
+    // total en letras: si sigue siendo el que el formulario calculó en el idioma de origen, se recalcula en el nuevo (en bosnio-croata-montenegrino-serbio no existe: queda vacío);
+    // lo escrito a mano no se toca
+    if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') {
+      N.setSprache(RV.lang); var wAlt = wortenFuer(RV, out);
+      if (out.total_worten === wAlt) { N.setSprache(RN.lang); out.total_worten = wortenFuer(RN, out); }
+    }
     N.setSprache(keep);
     return out;
   }
@@ -709,11 +723,14 @@
     }
     return { p: best.p, exakt: false };
   }
-  // Anzahlung a y Rest (t - a) como dos Rechnungen netto: la suma de sus totales es exactamente t. Si el neto de `a` no es alcanzable al Rappen,
-  // la Anzahlung se corre un Rappen (el Rest se ajusta para cerrar el Total).
-  function zahlungsPaar(t, a, h) {
+  // Anzahlung a y Rest (t - a) como dos Rechnungen netto. La Anzahlung se factura exacta: neto = ROUND(a ÷ (1 + tasa), 2), y si ese neto no da `a` se busca el vecino que sí (nettoFuer). El Rest es lo que falta
+  // para el Total; si su neto no es alcanzable al Rappen la suma de las dos facturas queda a un Rappen del Total (exakt = false). Solo si la Anzahlung misma no es alcanzable
+  // (o en los idiomas de MODUL_UNVERAENDERT) se corre un Rappen la Anzahlung para que la suma cierre exacta.
+  function zahlungsPaar(t, a, h, summeVor) {
     if (h === null || h === 0) return { p1: a, p2: t - a, exakt: true };
-    var p0 = nettoFuer(a, h).p, cands = [], d;
+    var n1 = nettoFuer(a, h);
+    if (!summeVor && n1.exakt) { var n2 = nettoFuer(t - a, h); return { p1: n1.p, p2: n2.p, exakt: n2.exakt }; }
+    var p0 = n1.p, cands = [], d;
     for (d = -4; d <= 4; d++) cands.push(p0 + d);
     cands.sort(function (x, y) { return (Math.abs(bruttoVon(x, h) - a) - Math.abs(bruttoVon(y, h) - a)) || (x - y); });
     for (var i = 0; i < cands.length; i++) {
@@ -750,7 +767,7 @@
     }
     out.steuer_satz = SO.mwst_satz === undefined ? '' : String(SO.mwst_satz);
     if (t !== null && a !== null && rest !== null) {
-      var par = zahlungsPaar(t, a, h);
+      var par = zahlungsPaar(t, a, h, MODUL_UNVERAENDERT.indexOf(RO.lang) >= 0);
       out.anzahlung = { preis: par.p1 }; out.rest = { preis: par.p2 }; out.exakt = par.exakt;
     } else if (a !== null) out.anzahlung = { preis: nettoFuer(a, h).p };
     else if (rest !== null) out.rest = { preis: nettoFuer(rest, h).p };
@@ -783,6 +800,9 @@
       }
     } else S.steuer_satz = SO.mwst_satz || '';
     abgleichen(RR, S, { laden: true });
+    if (MODUL_UNVERAENDERT.indexOf(RR.lang) < 0 && slotPorId(RR, 'total_worten') && typeof RR.rechnen === 'function') {      // nace con el total en letras, en el idioma del documento
+      var vorher = N.SPRACHE; N.setSprache(RR.lang); S.total_worten = wortenFuer(RR, S); N.setSprache(vorher);
+    }
     return S;
   }
 
@@ -863,7 +883,7 @@
 
   var Daten = {
     MAXTEXT: MAXTEXT, MAXBILD: MAXBILD, MAXDOC: MAXDOC, MAXDATEI: MAXDATEI, RE_BILD: RE_BILD,
-    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, tauschText: tauschText,
+    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, wortenFuer: wortenFuer, tauschText: tauschText,
     felder: felder, ids: ids, calcIds: calcIds, slotPorId: slotPorId, leer: leer, startwerte: startwerte, fristTage: fristTage, naechsteNummer: naechsteNummer,
     serialisieren: serialisieren, anwenden: anwenden, posAnzahl: posAnzahl, wertAusAnzeige: wertAusAnzeige, anzeigeAusWert: anzeigeAusWert,
     neuId: neuId, dokument: dokument, validieren: validieren, pruefeDatei: pruefeDatei, migrierenV1: migrierenV1,
