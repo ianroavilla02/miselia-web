@@ -1756,7 +1756,7 @@
       'aria-label': L.label + dp + nameAkt, title: L.label + dp + nameAkt }, [flAkt || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[aktiv] }), h('span', { class: 'fm-sprache-pfeil', 'aria-hidden': 'true', text: '▾' })]);
     var items = N.PUBLICADOS.map(function (l) {
       var name = L[l] || N.NOMBRES[l], an = l === aktiv, fl = flagge(l);
-      var b = h('button', { type: 'button', class: 'fm-sprache-item' + (an ? ' an' : ''), role: 'menuitemradio', 'aria-checked': an ? 'true' : 'false', 'data-aktion': 'sprache', 'data-sprache': l, lang: l, tabindex: '-1',
+      var b = h('button', { type: 'button', class: 'fm-sprache-item' + (an ? ' an' : ''), role: 'menuitemradio', 'aria-checked': an ? 'true' : 'false', 'data-aktion': 'sprache', 'data-sprache': l, lang: l === 'bcms' ? N.HTMLLANG.bcms : l, tabindex: '-1',
         'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : (L.wechselnZu && L.wechselnZu[l]) || fmtT(L.wechseln, { name: name }) },
         [h('span', { class: 'fm-sprache-marke', 'aria-hidden': 'true' }, [fl || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[l] })]), h('span', { class: 'fm-sprache-name', text: name })]);
       b.addEventListener('click', function (e) { e.stopPropagation(); zu(false); if (l !== aktiv) onWahl(l); });

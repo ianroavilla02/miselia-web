@@ -169,6 +169,16 @@
         kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
       },
       vorschlag: { p02_linie: ['Collection', 'Bespoke', 'Customisable', 'Unique piece'] }
+    },
+    bcms: {
+      vorlage: null, hell: false,
+      defaults: {
+        garantie: 'Garancija od 24\u00A0mjeseca: izrada, montaža, lemljenje, ugradnja kamenja, kopče i završna obrada.',
+        aussteller_name: 'Alfonso Ospina Montes, vlasnik poslovnog subjekta Miselia Joyas',
+        aussteller_steuernr: 'Registracija 1272951-2, Trgovinska komora u Caliju',
+        kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
+      },
+      vorschlag: { p02_linie: ['Kolekcija', 'Po mjeri', 'Prilagodljivo', 'Unikat'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;

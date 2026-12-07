@@ -28,7 +28,7 @@
   };
   // CONFIGURACIÓN ÚNICA DE IDIOMAS PUBLICADOS: el selector, los valores válidos de `lang` en los datos y la memoria del idioma salen de esta lista (en este orden).
   // SPRACHEN de arriba sabe presentar los seis; un idioma entra al sitio solo cuando se agrega aquí, en su propio commit.
-  var PUBLICADOS = ['es', 'de', 'fr', 'it', 'en'];
+  var PUBLICADOS = ['es', 'de', 'fr', 'it', 'en', 'bcms'];
   // Nombre visible de cada idioma (en su propio idioma) y etiqueta corta para los botones de la barra. Solo es (Colombia) y de (Suiza) llevan bandera de país;
   // ninguna bandera de Francia, Italia, Alemania ni Reino Unido, y BCMS no tiene una sola bandera (H4).
   var NOMBRES = { es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski' };

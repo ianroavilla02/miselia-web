@@ -180,6 +180,17 @@
         steuer_id: 'CHE-483.014.160'
       },
       vorschlag: { zahlung: ['Deposit', 'Balance', 'Full payment'], frist: ['10\u00A0days', '20\u00A0days', '30\u00A0days'] }
+    },
+    bcms: {
+      vorlage: null, hell: false,
+      worte: { anzahlung: 'Početni iznos', rest: 'Preostali iznos', gesamt: 'Ukupno plaćanje' },
+      defaults: {
+        aussteller_firma: 'Alfonso Ospina Montes, vlasnik poslovnog subjekta Miselia Joyas',
+        aussteller_steuernr: 'Trgovinski registar (matrícula mercantil) br. 1272951-2, Trgovinska komora u Caliju',
+        frist: '30\u00A0dana',
+        steuer_id: 'Br. 1272951-2'
+      },
+      vorschlag: { zahlung: ['Početni iznos', 'Preostali iznos', 'Ukupno plaćanje'], frist: ['10\u00A0dana', '20\u00A0dana', '30\u00A0dana'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;

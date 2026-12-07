@@ -42,7 +42,7 @@
     var li = h('li', { class: 'bib-doc', 'data-id': d.id, 'data-formato': d.formato }, [
       h('div', { class: 'bib-doc-kopf' }, [
         h('span', { class: 'bib-badge', text: TD.bib.formate[d.formato].wort }),
-        h('span', { class: 'bib-lang', lang: sp(d), title: TD.sprache[sp(d)], 'aria-label': TD.sprache[sp(d)] }, [F.flagge(sp(d)), h('span', { 'aria-hidden': 'true', text: sp(d).toUpperCase() })]),
+        h('span', { class: 'bib-lang', lang: sp(d) === 'bcms' ? N.HTMLLANG.bcms : sp(d), title: TD.sprache[sp(d)], 'aria-label': TD.sprache[sp(d)] }, [F.flagge(sp(d)), h('span', { 'aria-hidden': 'true', text: sp(d).toUpperCase() })]),
         h('a', { class: 'bib-doc-titel', href: verz + '?id=' + encodeURIComponent(d.id), text: titelVon(d) }),
         h('span', { class: 'bib-doc-zeit', text: fmtT(T.bib.geaendert, { datum: datumZeit(d.aktualisiert) }) }),
         doppelt ? h('span', { class: 'bib-warn', text: T.bib.nummerDoppelt }) : null

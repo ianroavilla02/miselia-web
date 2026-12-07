@@ -110,6 +110,7 @@
   .rail11 li a{text-decoration:none;display:block}
   .rail11 li i{display:block;width:22px;height:22px;margin:2px auto 10px;border-radius:50%;border:1px solid var(--oro);background:var(--crema);box-shadow:0 0 0 6px var(--crema)}
   html[lang^=fr] .rail11 li{font-size:11px;letter-spacing:.04em}
+  body[data-lang=bcms] .rail11 li{font-size:11px;letter-spacing:.04em}
   .rail11 li.on{color:var(--noche)}
   .rail11 li.on i{background:var(--noche);border-color:var(--noche)}
   .rail11 li.on i::after{content:"";display:block;width:8px;height:8px;margin:6px;border-radius:50%;background:var(--oro-luz)}
