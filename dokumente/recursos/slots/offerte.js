@@ -147,6 +147,17 @@
         kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
       },
       vorschlag: { p02_linie: ['Collection', 'Sur mesure', 'Personnalisable', 'Pièce unique'] }
+    },
+    it: {
+      vorlage: null, hell: false,
+      max: { fuer: 26 },
+      defaults: {
+        garantie: 'Garanzia di 24\u00A0mesi: fabbricazione, montaggio, saldatura, incastonatura, chiusure e finiture.',
+        aussteller_name: 'Alfonso Ospina Montes, titolare dell’esercizio commerciale Miselia Joyas',
+        aussteller_steuernr: 'Matricola 1272951-2, Camera di commercio di Cali',
+        kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
+      },
+      vorschlag: { p02_linie: ['Collezione', 'Su misura', 'Personalizzabile', 'Pezzo unico'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;

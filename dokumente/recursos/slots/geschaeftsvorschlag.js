@@ -54,6 +54,13 @@
         telefon: 'MSA · 078\u00A0665\u00A067\u00A043'
       },
       vorschlag: {}
+    },
+    it: {
+      vorlage: null, hell: false,
+      defaults: {
+        telefon: 'MSA · 078\u00A0665\u00A067\u00A043'
+      },
+      vorschlag: { }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;

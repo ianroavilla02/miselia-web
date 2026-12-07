@@ -275,7 +275,7 @@ input[type=date]{color-scheme:var(--a-schema)}
 .fm-flagge-ohne .fm-flagge-name{display:none}
 .fm-flagge-ohne .fm-flagge-kurz{display:inline;letter-spacing:.04em}
 .fm-flagge-ohne[aria-pressed=true] .fm-flagge-kurz{font-weight:700}
-.bib-sprache .fm-sprache{flex-wrap:wrap;justify-content:flex-end}
+.bib-sprache .fm-sprache{flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
 .bib-sprache .fm-flagge-ohne .fm-flagge-name{display:inline;white-space:normal;text-align:center}
 .bib-sprache .fm-flagge-ohne .fm-flagge-kurz{display:none}
 /* con más de dos idiomas (clase puesta por formular.js) el selector baja a su propia línea en el celular: 6 botones de 44 px no caben junto a «PDF» y «Más» */
