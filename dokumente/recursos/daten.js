@@ -187,7 +187,7 @@
     var t = calc[Z.total] ? N.cents(calc[Z.total]) : null, h = N.hundredths(S[Z.pct]);
     if (t === null || h === null || h < 0 || h > 10000) return null;
     var a = N.mulDiv(t, h, 10000);
-    return { anzahlung: 'CHF ' + N.fmt(a) + ' (' + N.pctAnz(N.fmtPct(S[Z.pct])) + ' %)', rest: 'CHF ' + N.fmt(t - a), a: a, t: t };
+    return { anzahlung: 'CHF ' + N.fmt(a) + ' (' + N.pctAnz(N.fmtPct(S[Z.pct])) + N.pctSuf() + ')', rest: 'CHF ' + N.fmt(t - a), a: a, t: t };
   }
   function abgeleitetWert(R, S, a, calc) {
     var t;

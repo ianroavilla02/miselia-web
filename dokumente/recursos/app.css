@@ -256,35 +256,27 @@ input[type=date]{color-scheme:var(--a-schema)}
 @media (max-width:760px){.fm-nav .fm-vorschau-btn{display:inline-flex}html{scroll-padding:64px 0 88px}}
 
 /* =====================================================================
-   SELECTOR DE IDIOMA · dos botones con bandera (la bandera es un SVG propio, el nombre va en aria-label y, si hay sitio, a la vista)
+   SELECTOR DE IDIOMA · un botón con el idioma actual (bandera en es y de, código en los demás) que despliega la lista de los idiomas publicados.
+   La bandera es un SVG propio. No sale en la impresión (la barra y la biblioteca no se imprimen).
    ===================================================================== */
-.fm-sprache{display:inline-flex;flex:none;gap:4px}
-.fm-flagge{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--a-line-stark);border-radius:2px;background:transparent;color:var(--a-fg);font:var(--a-btn);cursor:pointer}
-.fm-flagge:hover{border-color:var(--a-akzent)}
-.fm-flagge:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
-.fm-flagge[aria-pressed=true]{border:2px solid var(--a-akzent);padding:0 7px;background:var(--a-feld)}
+.fm-sprache{position:relative;display:inline-flex;flex:none}
+.fm-sprache-knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--a-line-stark);border-radius:2px;background:transparent;color:var(--a-fg);font:var(--a-btn);cursor:pointer}
+.fm-sprache-knopf:hover,.fm-sprache-knopf[aria-expanded=true]{border-color:var(--a-akzent)}
+.fm-sprache-knopf:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
+.fm-sprache-pfeil{font-size:10px;line-height:1}
+.fm-sprache-kurz{letter-spacing:.04em;font-weight:700}
 .fm-flagge-svg{display:block;flex:none;box-shadow:0 0 0 1px rgba(13,15,43,.28)}
-.fm-flagge-name{display:none;white-space:nowrap}
-.fm-flagge[aria-pressed=true] .fm-flagge-name{font-weight:700}
+.fm-sprache-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;width:max-content;min-width:180px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--a-bg);border:1px solid var(--a-line-stark);border-radius:12px;box-shadow:0 8px 28px var(--a-schatten)}
+.fm-sprache-panel[hidden]{display:none}
+.fm-sprache-item{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--a-fg);font:var(--a-btn);text-align:left;cursor:pointer}
+.fm-sprache-item:hover{background:var(--a-feld)}
+.fm-sprache-item:focus-visible{outline:2px solid var(--a-fokus);outline-offset:-2px}
+.fm-sprache-item.an{font-weight:700}
+.fm-sprache-item.an::after{content:"✓";margin-left:auto;padding-left:8px}
+.fm-sprache-marke{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px}
+.fm-sprache-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .bib-sprache{display:flex;justify-content:flex-end;margin:0 0 8px}
-.bib-sprache .fm-flagge{padding:0 14px}
-.bib-sprache .fm-flagge[aria-pressed=true]{padding:0 13px}
-.bib-sprache .fm-flagge-name{display:inline}
 .bib-lang{display:inline-flex;align-items:center;gap:6px;font:var(--a-nummer);letter-spacing:.1em;color:var(--a-mute)}
-/* idiomas sin bandera (fr, it, en, bcms; H4): en la barra, etiqueta corta (FR); en la biblioteca, el nombre del idioma. Sin cambio para es y de. */
-.fm-flagge-ohne .fm-flagge-name{display:none}
-.fm-flagge-ohne .fm-flagge-kurz{display:inline;letter-spacing:.04em}
-.fm-flagge-ohne[aria-pressed=true] .fm-flagge-kurz{font-weight:700}
-.bib-sprache .fm-sprache{flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
-.bib-sprache .fm-flagge-ohne .fm-flagge-name{display:inline;white-space:normal;text-align:center}
-.bib-sprache .fm-flagge-ohne .fm-flagge-kurz{display:none}
-/* con más de dos idiomas (clase puesta por formular.js) el selector baja a su propia línea en el celular: 6 botones de 44 px no caben junto a «PDF» y «Más» */
-@media all{
-  .fm-bar-viele{flex-wrap:wrap}
-  .fm-bar-viele .fm-sprache{flex:1 0 100%;justify-content:flex-start}
-  html.viele-sprachen,html.viele-sprachen .formular{scroll-padding-top:112px}      /* la barra fija ocupa dos líneas */
-}
-@media (max-width:340px){html.viele-sprachen,html.viele-sprachen .formular{scroll-padding-top:160px}}      /* a 320 px la barra ocupa tres líneas (151 px) */
 @media (max-width:400px){
   .fm-bar{gap:4px}
   .fm-bar .fm-btn.klein{padding:0 8px}

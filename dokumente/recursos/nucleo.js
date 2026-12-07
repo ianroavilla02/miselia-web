@@ -22,7 +22,7 @@
     de: { mil: APOS, dez: '.', datum: 'TT.MM.JJJJ', ph: 'TT.MM.JJJJ' },
     es: { mil: '.', dez: ',', datum: 'ISO', ph: 'AAAA-MM-DD' },
     fr: { mil: ' ', dez: '.', datum: 'TT.MM.JJJJ', ph: 'JJ.MM.AAAA' },
-    it: { mil: APOS, dez: '.', datum: 'TT.MM.JJJJ', ph: 'GG.MM.AAAA' },
+    it: { mil: APOS, dez: '.', datum: 'TT.MM.JJJJ', ph: 'GG.MM.AAAA', pct: ' %' },
     en: { mil: ',', dez: '.', datum: 'TT.MM.JJJJ', ph: 'DD.MM.YYYY' },
     bcms: { mil: '.', dez: ',', datum: 'TT.MM.JJJJ', ph: 'DD.MM.GGGG' }
   };
@@ -128,6 +128,7 @@
     var i = Math.floor(c / 100), d = c % 100;
     return (neg ? '-' : '') + i + '.' + (d < 10 ? '0' : '') + d;
   }
+  function pctSuf() { return SPRACHEN[SPRACHE].pct || ' %'; }   // espacio antes de «%»: duro en italiano (IT-5), normal en los demás
   function pctAnz(plano) {                            // «8.1» (dato) -> lo que se muestra: 8.1 (de) · 8,1 (es)
     return String(plano === null || plano === undefined ? '' : plano).replace('.', SPRACHEN[SPRACHE].dez);
   }
@@ -586,7 +587,7 @@
   Nucleo = {
     APOS: APOS, MAXENT: MAXENT, FORMATO_FECHA: FORMATO_FECHA,
     zerlegen: zerlegen, entero: entero, cents: cents, hundredths: hundredths, thousandths: thousandths,
-    SPRACHEN: SPRACHEN, PUBLICADOS: PUBLICADOS, NOMBRES: NOMBRES, KURZ: KURZ, BANDERAS: BANDERAS, HTMLLANG: HTMLLANG, SPRACHE: SPRACHE, setSprache: setSprache, pctAnz: pctAnz, datumPlatzhalter: datumPlatzhalter,
+    SPRACHEN: SPRACHEN, PUBLICADOS: PUBLICADOS, NOMBRES: NOMBRES, KURZ: KURZ, BANDERAS: BANDERAS, HTMLLANG: HTMLLANG, SPRACHE: SPRACHE, setSprache: setSprache, pctAnz: pctAnz, pctSuf: pctSuf, datumPlatzhalter: datumPlatzhalter,
     fmt: fmt, fmtPlano: fmtPlano, fmtPct: fmtPct, mulDiv: mulDiv, analysieren: analysieren,
     MAXMENGE: MAXMENGE, isoOk: isoOk, datumAusDate: datumAusDate, parseDatum: parseDatum, formatDatum: formatDatum, heute: heute, addTage: addTage, tageZwischen: tageZwischen,
     inWorten: inWorten, ibanNormal: ibanNormal, ibanAnzeige: ibanAnzeige, ibanPruefen: ibanPruefen, emailForm: emailForm,

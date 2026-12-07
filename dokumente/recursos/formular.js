@@ -258,7 +258,7 @@
       if (v === undefined || v === null) v = '';
       switch (typ) {
         case 'd': return N.formatDatum(v);
-        case 'p': return v ? v + ' %' : '';
+        case 'p': return v ? v + N.pctSuf() : '';
         case 'r': case 'i': return '';
         default:
           if (slot && slot.regel && slot.regel.handle && v) return '@' + String(v).replace(/^@/, '');
@@ -766,11 +766,9 @@
 
     function baueFormular() {
       // barra mínima: «‹ Alle Dokumente», «PDF erstellen» (pequeño) y «Mehr ▾». El estado va en la primera línea de abajo.
-      if (N.PUBLICADOS.length > 2) document.documentElement.classList.add('viele-sprachen');
-      var bar = h('div', { class: 'fm-bar' + (N.PUBLICADOS.length > 2 ? ' fm-bar-viele' : '') });
+      var bar = h('div', { class: 'fm-bar' });
       bar.appendChild(h('a', { class: 'fm-btn klein fm-alle', href: bib() }, [h('span', { 'aria-hidden': 'true', text: '‹ ' }), T.app.zurBibliothek]));
-      var viele = N.PUBLICADOS.length > 2, schalter = sprachSchalter(LANG, function (l) { spracheWechseln(l); });
-      if (!viele) bar.appendChild(schalter);      // con dos idiomas, entre «Todos» y «PDF»; con más, al final (su propia línea en el celular) para que el orden del Tab sea el que se ve
+      bar.appendChild(sprachSchalter(LANG, function (l) { spracheWechseln(l); }));
       bar.appendChild(h('button', { type: 'button', class: 'fm-btn klein primaer fm-pdf-klein', 'data-aktion': 'druck-original', text: T.akt.pdfErstellen }));
       mehrBtn = h('button', { type: 'button', class: 'fm-btn klein', 'data-aktion': 'mehr', id: 'mehr-btn', 'aria-expanded': 'false', 'aria-controls': 'mehr-panel' }, [T.app.mehr + ' ', h('span', { 'aria-hidden': 'true', text: '▾' })]);
       var pi = [];
@@ -786,7 +784,6 @@
       if (persistieren) pi.push(h('button', { type: 'button', class: 'fm-mehr-pt loeschen', 'data-aktion': 'loeschen', text: T.akt.loeschen }));
       mehrPanel = h('div', { class: 'fm-mehr-panel', id: 'mehr-panel', role: 'group', 'aria-label': T.app.mehrMenue, hidden: true }, pi);
       bar.appendChild(h('div', { class: 'fm-mehr' }, [mehrBtn, mehrPanel]));
-      if (viele) bar.appendChild(schalter);
 
       // primera línea de contenido: estado de guardado y avisos globales
       var kopf = h('div', { class: 'fm-kopf' });
@@ -1730,7 +1727,7 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
   // Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · Suiza: cuadrado rojo con cruz blanca (brazos 6/32 de ancho y 20/32 de largo)
-  // Solo es y de llevan bandera de país (N.BANDERAS); para los demás idiomas devuelve null y el botón muestra su nombre (ver sprachSchalter).
+  // Solo es y de llevan bandera de país (N.BANDERAS); para los demás idiomas devuelve null y el selector muestra su código (ver sprachSchalter).
   function flagge(lang) {
     var s;
     if (!N.BANDERAS[lang]) return null;
@@ -1747,19 +1744,54 @@
     }
     return s;
   }
-  // aktiv = idioma actual; onWahl(lang) se llama solo al elegir otro. Un botón por idioma publicado (N.PUBLICADOS). Teclado: Tab entre los botones, Enter o espacio para elegir (son botones).
+  // Selector compacto: un solo botón con el idioma actual (bandera en es y de, código en los demás) que despliega la lista de los idiomas publicados (N.PUBLICADOS), cada uno con su nombre.
+  // aktiv = idioma actual; onWahl(lang) se llama solo al elegir otro. Teclado: Enter, espacio o flecha abajo abren; flechas, Inicio y Fin recorren; Esc cierra y devuelve el foco; Tab cierra. También cierra el clic fuera.
+  var spUid = 0;
   function sprachSchalter(aktiv, onWahl) {
-    var TT = root.TEXTE, L = (TT[aktiv] || T).sprache;
-    var box = h('div', { class: 'fm-sprache', role: 'group', 'aria-label': L.label, 'data-sprache-gruppe': '1' });
-    N.PUBLICADOS.forEach(function (l) {
+    var TT = root.TEXTE, L = (TT[aktiv] || T).sprache, uid = 'sprache-liste-' + (++spUid);
+    var nameAkt = L[aktiv] || N.NOMBRES[aktiv], flAkt = flagge(aktiv);
+    var box = h('div', { class: 'fm-sprache', 'data-sprache-gruppe': '1' });
+    var knopf = h('button', { type: 'button', class: 'fm-sprache-knopf', 'data-aktion': 'sprache-menue', 'data-sprache-aktuell': aktiv, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': uid,
+      'aria-label': L.label + ': ' + nameAkt, title: L.label + ': ' + nameAkt }, [flAkt || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[aktiv] }), h('span', { class: 'fm-sprache-pfeil', 'aria-hidden': 'true', text: '▾' })]);
+    var items = N.PUBLICADOS.map(function (l) {
       var name = L[l] || N.NOMBRES[l], an = l === aktiv, fl = flagge(l);
-      // sin bandera: el botón muestra su texto siempre (nombre en la biblioteca, etiqueta corta en la barra) y lleva el nombre completo en aria-label y title
-      var kids = fl ? [fl, h('span', { class: 'fm-flagge-name', text: name })] : [h('span', { class: 'fm-flagge-name fm-flagge-text', text: name }), h('span', { class: 'fm-flagge-kurz', 'aria-hidden': 'true', text: N.KURZ[l] })];
-      var b = h('button', { type: 'button', class: 'fm-flagge' + (fl ? '' : ' fm-flagge-ohne') + (an ? ' an' : ''), 'data-aktion': 'sprache', 'data-sprache': l, lang: l, 'aria-pressed': an ? 'true' : 'false',
-        'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : (L.wechselnZu && L.wechselnZu[l]) || fmtT(L.wechseln, { name: name }) }, kids);
-      if (onWahl) b.addEventListener('click', function (e) { e.stopPropagation(); if (l !== aktiv) onWahl(l); });
-      box.appendChild(b);
+      var b = h('button', { type: 'button', class: 'fm-sprache-item' + (an ? ' an' : ''), role: 'menuitemradio', 'aria-checked': an ? 'true' : 'false', 'data-aktion': 'sprache', 'data-sprache': l, lang: l, tabindex: '-1',
+        'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : (L.wechselnZu && L.wechselnZu[l]) || fmtT(L.wechseln, { name: name }) },
+        [h('span', { class: 'fm-sprache-marke', 'aria-hidden': 'true' }, [fl || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[l] })]), h('span', { class: 'fm-sprache-name', text: name })]);
+      b.addEventListener('click', function (e) { e.stopPropagation(); zu(false); if (l !== aktiv) onWahl(l); });
+      return b;
     });
+    var panel = h('div', { class: 'fm-sprache-panel', id: uid, role: 'menu', 'aria-label': L.label, hidden: true }, items);
+    function offen() { return !panel.hidden; }
+    function zu(fokus) { if (!offen()) return; panel.hidden = true; knopf.setAttribute('aria-expanded', 'false'); if (fokus) knopf.focus(); }
+    function platzieren() {          // dentro de la pantalla, aunque el botón esté pegado al borde
+      var vw = document.documentElement.clientWidth, dx = 0, r;
+      panel.style.left = '0px'; r = panel.getBoundingClientRect();
+      if (r.right > vw - 8) dx = vw - 8 - r.right;
+      if (r.left + dx < 8) dx = 8 - r.left;
+      panel.style.left = dx + 'px';
+    }
+    function auf(ziel) {
+      panel.hidden = false; knopf.setAttribute('aria-expanded', 'true'); platzieren();
+      var f = ziel === 'ende' ? items[items.length - 1] : (items.filter(function (x) { return x.classList.contains('an'); })[0] || items[0]);
+      f.focus();
+    }
+    knopf.addEventListener('click', function () { if (offen()) zu(false); else auf(); });
+    knopf.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); auf(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); auf('ende'); }
+    });
+    panel.addEventListener('keydown', function (e) {
+      var i = items.indexOf(document.activeElement), n = items.length;
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % n].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + n) % n].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); items[n - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zu(true); }
+      else if (e.key === 'Tab') zu(false);
+    });
+    document.addEventListener('click', function (e) { if (offen() && !box.contains(e.target)) zu(false); });
+    box.appendChild(knopf); box.appendChild(panel);
     return box;
   }
 
