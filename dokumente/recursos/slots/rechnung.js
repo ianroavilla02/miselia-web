@@ -64,7 +64,7 @@
       : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'MISELIA GmbH', veraltet: ['Miselia Joyas'] },
     FIRMA_STIL === 'lang'
       ? { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_steuernr' } }
-      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127', 'N.\u00A0127'] },
+      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127', 'N.\u00A0127', 'Br. 127'] },
     // ---- Claves internas (no se imprimen) ----
     { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
     { id: 'manuell', typ: 't', intern: true }                          // ids de los campos automáticos que la persona corrigió a mano
@@ -185,10 +185,11 @@
       vorlage: null, hell: false,
       worte: { anzahlung: 'Početni iznos', rest: 'Preostali iznos', gesamt: 'Ukupno plaćanje' },
       defaults: {
-        aussteller_firma: 'Alfonso Ospina Montes, vlasnik poslovnog subjekta Miselia Joyas',
-        aussteller_steuernr: 'Trgovinski registar (matrícula mercantil) br. 1272951-2, Trgovinska komora u Caliju',
+        aussteller_firma: 'MISELIA GmbH',
+        aussteller_steuernr: 'Broj poslovnog subjekta CHE-483.014.160, društvo s ograničenom odgovornošću',
         frist: '30\u00A0dana',
-        steuer_id: 'Br. 1272951-2'
+        firma: 'MISELIA GmbH',
+        steuer_id: 'CHE-483.014.160'
       },
       vorschlag: { zahlung: ['Početni iznos', 'Preostali iznos', 'Ukupno plaćanje'], frist: ['10\u00A0dana', '20\u00A0dana', '30\u00A0dana'] }
     }
