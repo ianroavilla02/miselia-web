@@ -1,6 +1,6 @@
 /* formular.js · formulario + documento en vivo de cada formato (Offerte, Rechnung, Geschäftsvorschlag) y utilidades que comparte la biblioteca.
    El formulario se GENERA desde el registro de slots (recursos/slots/*.js) y los rótulos de texte.<idioma>.js: un slot sin campo no existe.
-   Idiomas (de | es): cada idioma tiene su página (dokumente/offerte/ y documentos/oferta/, etc.) con su plantilla; la página dice su idioma con <body data-lang="es">
+   Idiomas (los de Nucleo.PUBLICADOS): cada idioma tiene su página (dokumente/offerte/, documentos/oferta/, etc.; la tabla RUTAS de abajo es la única fuente de rutas) con su plantilla; la página dice su idioma con <body data-lang="es">
    (sin el atributo = alemán); la biblioteca también lo declara. El idioma elegido se recuerda en miselia.sprache. Cambiar de idioma guarda el documento y abre la página del otro idioma con el mismo ?id=.
    Todo lo que escribe el usuario entra al documento por textContent o por propiedades del DOM (nunca innerHTML).
    Sin dependencias, sin red. Necesita: nucleo.js, daten.js, texte.<idioma>.js, slots/<formato>.js, speicher.js. */
@@ -8,26 +8,33 @@
   'use strict';
   var N = root.Nucleo, D = root.Daten;
   // Rutas por idioma: la carpeta de la biblioteca y la de cada formato. El alemán vive en /dokumente/, el español en /documentos/; los recursos son los de /dokumente/recursos/.
+  // TABLA ÚNICA DE RUTAS (decisión D-M2 del COO pendiente: cambiar una ruta es renombrar aquí y la carpeta). `raiz` puede tener varios niveles («en/documents»): la profundidad sale de ahí.
   var RUTAS = {
     de: { raiz: 'dokumente', verz: { offerte: 'offerte', rechnung: 'rechnung', vorschlag: 'geschaeftsvorschlag' } },
-    es: { raiz: 'documentos', verz: { offerte: 'oferta', rechnung: 'cuenta-de-cobro', vorschlag: 'propuesta' } }
+    es: { raiz: 'documentos', verz: { offerte: 'oferta', rechnung: 'cuenta-de-cobro', vorschlag: 'propuesta' } },
+    fr: { raiz: 'documents', verz: { offerte: 'devis', rechnung: 'facture', vorschlag: 'proposition' } },
+    it: { raiz: 'documenti', verz: { offerte: 'preventivo', rechnung: 'fattura', vorschlag: 'proposta' } },
+    en: { raiz: 'en/documents', verz: { offerte: 'quotation', rechnung: 'invoice', vorschlag: 'proposal' } },
+    bcms: { raiz: 'dokumenti', verz: { offerte: 'ponuda', rechnung: 'racun', vorschlag: 'poslovna-ponuda' } }
   };
+  function publicado(l) { return typeof l === 'string' && N.PUBLICADOS.indexOf(l) >= 0 && !!root.TEXTE && !!root.TEXTE[l]; }
   var VERZ = RUTAS.de.verz;
   // Página de formato (declara data-formato) o biblioteca: las dos están a distinta profundidad de la raíz del sitio.
   var FORMATSEITE = !!(document.body && document.body.getAttribute('data-formato'));
   // Idioma de esta página: una página de formato lo declara con data-lang (sin atributo = de); la biblioteca también declara data-lang.
   function spracheStart() {
     var b = document.body, l = b && b.getAttribute('data-lang');
-    if (l === 'de' || l === 'es') return l;
+    if (publicado(l)) return l;
     if (b && b.getAttribute('data-formato')) return 'de';
     var g = root.Speicher && root.Speicher.lokal && root.Speicher.lokal.spracheLesen();
-    return g === 'es' ? 'es' : 'de';
+    return publicado(g) ? g : 'de';
   }
   var LANG = spracheStart(), T = root.TEXTE[LANG] || root.TEXTE.de;
   if (!root.TEXTE[LANG]) LANG = 'de';
   N.setSprache(LANG);
   function setzeSprache(l) { if (!root.TEXTE[l]) return false; LANG = l; T = root.TEXTE[l]; N.setSprache(l); return true; }
-  function wurzel() { return FORMATSEITE ? '../../' : '../'; }               // de esta página a la raíz del sitio
+  function tiefe(l) { return RUTAS[l].raiz.split('/').length; }              // niveles de carpeta de la biblioteca de un idioma (dokumente = 1, en/documents = 2)
+  function wurzel() { var n = tiefe(LANG) + (FORMATSEITE ? 1 : 0), s = ''; while (n--) s += '../'; return s; }   // de esta página a la raíz del sitio
   function bib() { return FORMATSEITE ? '../' : ''; }                         // biblioteca del idioma de esta página
   function rec() { return LANG === 'de' ? bib() : wurzel() + 'dokumente/'; }  // carpeta dokumente/ (recursos, vorlagen)
   // biblioteca de un idioma y página de un formato en un idioma, relativas a la página actual
@@ -1398,7 +1405,7 @@
     // Cambiar de idioma: se guarda lo escrito y se abre la página del otro idioma con el mismo ?id= (los datos no cambian, solo se muestran en el otro formato).
     // En la plantilla en blanco (?leer=1) no se guarda nada y se conserva ?leer=1.
     function spracheWechseln(l) {
-      if (l === LANG || (l !== 'de' && l !== 'es')) return;
+      if (l === LANG || N.PUBLICADOS.indexOf(l) < 0) return;
       if (!persistieren) { location.href = seite(fmt, l) + '?leer=1'; return; }
       speichernJetzt().then(function () {
         lokal.spracheSchreiben(l);
@@ -1699,8 +1706,10 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
   // Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · Suiza: cuadrado rojo con cruz blanca (brazos 6/32 de ancho y 20/32 de largo)
+  // Solo es y de llevan bandera de país (N.BANDERAS); para los demás idiomas devuelve null y el botón muestra su nombre (ver sprachSchalter).
   function flagge(lang) {
     var s;
+    if (!N.BANDERAS[lang]) return null;
     if (lang === 'es') {
       s = svgEl('svg', { viewBox: '0 0 24 16', width: '24', height: '16', 'aria-hidden': 'true', focusable: 'false', class: 'fm-flagge-svg' });
       s.appendChild(svgEl('rect', { x: '0', y: '0', width: '24', height: '8', fill: '#FCD116' }));
@@ -1714,14 +1723,16 @@
     }
     return s;
   }
-  // aktiv = idioma actual; onWahl(lang) se llama solo al elegir el otro. Teclado: Tab entre los dos botones, Enter o espacio para elegir (son botones).
+  // aktiv = idioma actual; onWahl(lang) se llama solo al elegir otro. Un botón por idioma publicado (N.PUBLICADOS). Teclado: Tab entre los botones, Enter o espacio para elegir (son botones).
   function sprachSchalter(aktiv, onWahl) {
     var TT = root.TEXTE, L = (TT[aktiv] || T).sprache;
     var box = h('div', { class: 'fm-sprache', role: 'group', 'aria-label': L.label, 'data-sprache-gruppe': '1' });
-    ['es', 'de'].forEach(function (l) {
-      var name = L[l], an = l === aktiv;
-      var b = h('button', { type: 'button', class: 'fm-flagge' + (an ? ' an' : ''), 'data-aktion': 'sprache', 'data-sprache': l, lang: l, 'aria-pressed': an ? 'true' : 'false',
-        'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : fmtT(L.wechseln, { name: name }) }, [flagge(l), h('span', { class: 'fm-flagge-name', text: name })]);
+    N.PUBLICADOS.forEach(function (l) {
+      var name = L[l] || N.NOMBRES[l], an = l === aktiv, fl = flagge(l);
+      // sin bandera: el botón muestra su texto siempre (nombre en la biblioteca, etiqueta corta en la barra) y lleva el nombre completo en aria-label y title
+      var kids = fl ? [fl, h('span', { class: 'fm-flagge-name', text: name })] : [h('span', { class: 'fm-flagge-name fm-flagge-text', text: name }), h('span', { class: 'fm-flagge-kurz', 'aria-hidden': 'true', text: N.KURZ[l] })];
+      var b = h('button', { type: 'button', class: 'fm-flagge' + (fl ? '' : ' fm-flagge-ohne') + (an ? ' an' : ''), 'data-aktion': 'sprache', 'data-sprache': l, lang: l, 'aria-pressed': an ? 'true' : 'false',
+        'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : fmtT(L.wechseln, { name: name }) }, kids);
       if (onWahl) b.addEventListener('click', function (e) { e.stopPropagation(); if (l !== aktiv) onWahl(l); });
       box.appendChild(b);
     });

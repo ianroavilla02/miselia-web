@@ -17,7 +17,7 @@
   var RE_ZEIT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/;
   var RE_MONTO = /^-?\d{1,9}(\.\d{1,2})?$/;
   var RE_PCT = /^-?\d{1,3}(\.\d{1,2})?$/;
-  var SPRACHEN = ['de', 'es'];              // idiomas de los documentos (los únicos valores válidos de `lang`)
+  var SPRACHEN = N.PUBLICADOS.slice();      // idiomas de los documentos (los únicos valores válidos de `lang`): salen de la configuración única Nucleo.PUBLICADOS
   var TOKENS = ['@heute', '@heute+30', '@naechste', '@faellig'];
   var MAXKUNDEN = 200;                       // lista de clientes: los 200 más recientes
   var MAXSERIE = 999999;                     // consecutivo más alto que se acepta al importar

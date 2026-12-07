@@ -14,11 +14,27 @@
   // Formato en que se muestran y se escriben las fechas. 'TT.MM.JJJJ' (de-CH) o 'ISO' (JJJJ-MM-TT).
   // Para cambiar el formato de pantalla basta esta constante; internamente siempre se guarda ISO (AAAA-MM-DD).
   var FORMATO_FECHA = 'TT.MM.JJJJ';
-  // Presentación por idioma. de: 1’234.50 y TT.MM.JJJJ · es: 1.234,50 y AAAA-MM-DD (el texto guía del PDF aprobado en español imprime AAAA-MM-DD)
+  // Presentación por idioma (H6 y H7 del COO, 2026-12-07). mil = separador de miles, dez = decimal, datum = formato de fecha (la persona escribe y lee DD.MM.AAAA; 'ISO' solo en es),
+  // ph = texto guía del campo de fecha.
+  //   de: 1’234.50 · TT.MM.JJJJ      es: 1.234,50 · AAAA-MM-DD (el PDF aprobado en español imprime AAAA-MM-DD)
+  //   fr: 1 234.50 con espacio fino U+202F · JJ.MM.AAAA      it: 1’234.50 · GG.MM.AAAA      en: 1,234.50 · DD.MM.YYYY      bcms: 1.234,50 · DD.MM.GGGG
   var SPRACHEN = {
-    de: { mil: APOS, dez: '.', datum: 'TT.MM.JJJJ' },
-    es: { mil: '.', dez: ',', datum: 'ISO' }
+    de: { mil: APOS, dez: '.', datum: 'TT.MM.JJJJ', ph: 'TT.MM.JJJJ' },
+    es: { mil: '.', dez: ',', datum: 'ISO', ph: 'AAAA-MM-DD' },
+    fr: { mil: ' ', dez: '.', datum: 'TT.MM.JJJJ', ph: 'JJ.MM.AAAA' },
+    it: { mil: APOS, dez: '.', datum: 'TT.MM.JJJJ', ph: 'GG.MM.AAAA' },
+    en: { mil: ',', dez: '.', datum: 'TT.MM.JJJJ', ph: 'DD.MM.YYYY' },
+    bcms: { mil: '.', dez: ',', datum: 'TT.MM.JJJJ', ph: 'DD.MM.GGGG' }
   };
+  // CONFIGURACIÓN ÚNICA DE IDIOMAS PUBLICADOS: el selector, los valores válidos de `lang` en los datos y la memoria del idioma salen de esta lista (en este orden).
+  // SPRACHEN de arriba sabe presentar los seis; un idioma entra al sitio solo cuando se agrega aquí, en su propio commit.
+  var PUBLICADOS = ['es', 'de'];
+  // Nombre visible de cada idioma (en su propio idioma) y etiqueta corta para los botones de la barra. Solo es (Colombia) y de (Suiza) llevan bandera de país;
+  // ninguna bandera de Francia, Italia, Alemania ni Reino Unido, y BCMS no tiene una sola bandera (H4).
+  var NOMBRES = { es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski' };
+  var KURZ = { es: 'ES', de: 'DE', fr: 'FR', it: 'IT', en: 'EN', bcms: 'BCMS' };
+  var BANDERAS = { es: true, de: true };
+  var HTMLLANG = { es: 'es-CO', de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB', bcms: 'sh' };
   var SPRACHE = 'de';
   function setSprache(l) {
     if (!Object.prototype.hasOwnProperty.call(SPRACHEN, l)) return false;
@@ -199,7 +215,7 @@
     if (!isoOk(iso)) return '';
     return (fmtName || FORMATO_FECHA) === 'ISO' ? iso : iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
   }
-  function datumPlatzhalter() { return FORMATO_FECHA === 'ISO' ? (SPRACHE === 'es' ? 'AAAA-MM-DD' : 'JJJJ-MM-TT') : 'TT.MM.JJJJ'; }
+  function datumPlatzhalter() { return FORMATO_FECHA === 'ISO' ? (SPRACHE === 'es' ? 'AAAA-MM-DD' : 'JJJJ-MM-TT') : SPRACHEN[SPRACHE].ph; }
   function datumAusDate(dt) { return dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()); }
   function heute(jetzt) { return datumAusDate(jetzt || new Date()); }                 // fecha local, no UTC
   function addTage(iso, n) {
@@ -245,6 +261,8 @@
   // c = Rappen (entero, puede ser negativo). Devuelve '' si no es un número válido.
   function inWorten(c, waehrung) {
     if (SPRACHE === 'es') return inPalabras(c, waehrung);
+    if (WORTE[SPRACHE]) return WORTE[SPRACHE](c, waehrung);
+    if (SPRACHE !== 'de') return '';                       // bcms: sin total en letras (H3); ningún idioma cae al alemán
     if (typeof c !== 'number' || !isFinite(c) || Math.abs(c) >= 1e11) return '';
     var code = String(waehrung || 'CHF').trim().toUpperCase() || 'CHF';
     var neg = c < 0; c = Math.abs(c);
@@ -309,6 +327,130 @@
     }
     return (neg ? 'Menos ' : '') + (neg ? s : s.charAt(0).toUpperCase() + s.slice(1));
   }
+
+  /* ---------------------------------------------------------------
+     Cantidad en palabras: francés de Suiza, italiano, inglés (H5 del COO: septante, quatre-vingts, nonante). Lógica de idiomas/<lang>/inworten.<lang>.js,
+     con la tabla 3.4 de la vara probada en pruebas/worte-idiomas.test.cjs. Solo CHF lleva nombre de moneda; otra moneda sale con su código y «NN/100».
+     BCMS no tiene total en letras (H3): inWorten devuelve '' y el campo queda para el texto guía; ningún idioma cae al alemán.
+     --------------------------------------------------------------- */
+  var FR_U = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+  var FR_D = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'septante', 'quatre-vingt', 'nonante'];
+  function frUnter100(n, ende) {                      // ende = el numeral termina aquí (para la «s» de quatre-vingts)
+    if (n < 20) return FR_U[n];
+    var d = Math.floor(n / 10), e = n % 10;
+    if (e === 0) return FR_D[d] + (d === 8 && ende ? 's' : '');
+    if (e === 1 && d !== 8) return FR_D[d] + ' et un';
+    return FR_D[d] + '-' + FR_U[e];
+  }
+  function frUnter1000(n, ende) {
+    var h = Math.floor(n / 100), r = n % 100, s = '';
+    if (h) s = (h === 1 ? 'cent' : FR_U[h] + ' cent') + (h > 1 && r === 0 && ende ? 's' : '');
+    if (r) s += (s ? ' ' : '') + frUnter100(r, ende);
+    return s;
+  }
+  function frZahl(n, ende) {                          // 0 <= n < 10^12
+    if (n === 0) return FR_U[0];
+    var out = [], rest = n, q;
+    if (rest >= 1e9) { q = Math.floor(rest / 1e9); rest %= 1e9; out.push(q === 1 ? 'un milliard' : frZahl(q, true) + ' milliards'); }
+    if (rest >= 1e6) { q = Math.floor(rest / 1e6); rest %= 1e6; out.push(q === 1 ? 'un million' : frZahl(q, true) + ' millions'); }
+    if (rest >= 1e3) { q = Math.floor(rest / 1e3); rest %= 1e3; out.push(q === 1 ? 'mille' : frZahl(q, false) + ' mille'); }
+    if (rest) out.push(frUnter1000(rest, ende));
+    return out.join(' ');
+  }
+  function inFrancais(c, waehrung) {
+    if (typeof c !== 'number' || !isFinite(c) || Math.abs(c) >= 1e11) return '';
+    var code = String(waehrung || 'CHF').trim().toUpperCase() || 'CHF', neg = c < 0, fr, rp, s;
+    c = Math.abs(c); fr = Math.floor(c / 100); rp = c % 100;
+    if (code === 'CHF') {
+      s = frZahl(fr, true) + ((fr > 0 && fr % 1e6 === 0) ? ' de ' : ' ') + (fr < 2 ? 'franc suisse' : 'francs suisses');
+      if (rp) s += ' et ' + frZahl(rp, true) + ' ' + (rp < 2 ? 'centime' : 'centimes');
+    } else {
+      s = frZahl(fr, true) + ' ' + code + (rp ? ' et ' + p2(rp) + '/100' : '');
+    }
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    return neg ? 'Moins ' + s.charAt(0).toLowerCase() + s.slice(1) : s;
+  }
+
+  var IT_U = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove'];
+  var IT_D = ['', '', 'venti', 'trenta', 'quaranta', 'cinquanta', 'sessanta', 'settanta', 'ottanta', 'novanta'];
+  function itUnter100(n) {
+    if (n < 20) return IT_U[n];
+    var d = Math.floor(n / 10), e = n % 10, t = IT_D[d];
+    if (e === 0) return t;
+    if (e === 1 || e === 8) t = t.slice(0, -1);       // ventuno, ventotto
+    return t + IT_U[e];
+  }
+  function itUnter1000(n) {
+    var h = Math.floor(n / 100), r = n % 100, hw = h === 0 ? '' : (h === 1 ? 'cento' : IT_U[h] + 'cento'), rw;
+    if (r === 0) return hw;
+    rw = itUnter100(r);
+    if (hw && r >= 80 && r < 90) hw = hw.slice(0, -1);   // centottanta
+    return hw + rw;
+  }
+  function itUnter1e6(n) {                            // 1 <= n < 10^6, una sola palabra
+    var q = Math.floor(n / 1e3), r = n % 1e3, s = '';
+    if (q) s = (q === 1 ? 'mille' : itUnter1000(q) + 'mila');
+    return s + (r ? itUnter1000(r) : '');
+  }
+  function itZahl(n) {                                // 0 <= n < 10^12, sin acento final
+    if (n === 0) return 'zero';
+    var out = [], rest = n, q;
+    if (rest >= 1e9) { q = Math.floor(rest / 1e9); rest %= 1e9; out.push(q === 1 ? 'un miliardo' : itZahl(q) + ' miliardi'); }
+    if (rest >= 1e6) { q = Math.floor(rest / 1e6); rest %= 1e6; out.push(q === 1 ? 'un milione' : itZahl(q) + ' milioni'); }
+    if (rest) out.push(itUnter1e6(rest));
+    return out.join(' ');
+  }
+  function itAkzent(w) { return (w !== 'tre' && /tre$/.test(w)) ? w.slice(0, -3) + 'tré' : w; }
+  function inItaliano(c, waehrung) {
+    if (typeof c !== 'number' || !isFinite(c) || Math.abs(c) >= 1e11) return '';
+    var code = String(waehrung || 'CHF').trim().toUpperCase() || 'CHF', neg = c < 0, fr, rp, s, w;
+    c = Math.abs(c); fr = Math.floor(c / 100); rp = c % 100;
+    if (code === 'CHF') {
+      if (fr > 0 && fr % 1e6 === 0) s = itAkzent(itZahl(fr)) + ' di franchi svizzeri';
+      else { w = itZahl(fr); s = (fr === 1 ? 'un' : itAkzent(w)) + ' ' + (fr === 1 ? 'franco svizzero' : 'franchi svizzeri'); }
+      if (rp) { w = itZahl(rp); s += ' e ' + (rp === 1 ? 'un' : itAkzent(w)) + ' ' + (rp === 1 ? 'centesimo' : 'centesimi'); }
+    } else {
+      s = itAkzent(itZahl(fr)) + ' ' + code + (rp ? ' e ' + p2(rp) + '/100' : '');
+    }
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    return neg ? 'Meno ' + s.charAt(0).toLowerCase() + s.slice(1) : s;
+  }
+
+  var EN_U = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  var EN_D = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  function enUnter100(n) {
+    if (n < 20) return EN_U[n];
+    var e = n % 10;
+    return EN_D[Math.floor(n / 10)] + (e ? '-' + EN_U[e] : '');
+  }
+  function enUnter1000(n) {
+    var h = Math.floor(n / 100), r = n % 100;
+    return (h ? EN_U[h] + ' hundred' : '') + (h && r ? ' and ' : '') + (r ? enUnter100(r) : '');
+  }
+  function enZahl(n) {                                // 0 <= n < 10^11
+    if (n === 0) return 'zero';
+    var gruppen = [[1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']], out = [], rest = n, i, g, q;
+    for (i = 0; i < gruppen.length; i++) {
+      g = gruppen[i][0];
+      if (rest >= g) { q = Math.floor(rest / g); out.push(enZahl(q) + ' ' + gruppen[i][1]); rest = rest % g; }
+    }
+    if (rest) out.push((out.length && rest < 100 ? 'and ' : '') + enUnter1000(rest));
+    return out.join(' ');
+  }
+  function inEnglish(c, waehrung) {
+    if (typeof c !== 'number' || !isFinite(c) || Math.abs(c) >= 1e11) return '';
+    var code = String(waehrung || 'CHF').trim().toUpperCase() || 'CHF', neg = c < 0, fr, rp, s;
+    c = Math.abs(c); fr = Math.floor(c / 100); rp = c % 100;
+    if (code === 'CHF') {
+      s = enZahl(fr) + ' ' + (fr === 1 ? 'Swiss franc' : 'Swiss francs');
+      if (rp) s += ' and ' + enZahl(rp) + ' ' + (rp === 1 ? 'centime' : 'centimes');
+    } else {
+      s = enZahl(fr) + ' ' + code + (rp ? ' and ' + p2(rp) + '/100' : '');
+    }
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    return neg ? 'Minus ' + s.charAt(0).toLowerCase() + s.slice(1) : s;
+  }
+  var WORTE = { fr: inFrancais, it: inItaliano, en: inEnglish };
 
   /* ---------------------------------------------------------------
      IBAN y e-mail
@@ -444,7 +586,7 @@
   Nucleo = {
     APOS: APOS, MAXENT: MAXENT, FORMATO_FECHA: FORMATO_FECHA,
     zerlegen: zerlegen, entero: entero, cents: cents, hundredths: hundredths, thousandths: thousandths,
-    SPRACHEN: SPRACHEN, SPRACHE: SPRACHE, setSprache: setSprache, pctAnz: pctAnz, datumPlatzhalter: datumPlatzhalter,
+    SPRACHEN: SPRACHEN, PUBLICADOS: PUBLICADOS, NOMBRES: NOMBRES, KURZ: KURZ, BANDERAS: BANDERAS, HTMLLANG: HTMLLANG, SPRACHE: SPRACHE, setSprache: setSprache, pctAnz: pctAnz, datumPlatzhalter: datumPlatzhalter,
     fmt: fmt, fmtPlano: fmtPlano, fmtPct: fmtPct, mulDiv: mulDiv, analysieren: analysieren,
     MAXMENGE: MAXMENGE, isoOk: isoOk, datumAusDate: datumAusDate, parseDatum: parseDatum, formatDatum: formatDatum, heute: heute, addTage: addTage, tageZwischen: tageZwischen,
     inWorten: inWorten, ibanNormal: ibanNormal, ibanAnzeige: ibanAnzeige, ibanPruefen: ibanPruefen, emailForm: emailForm,

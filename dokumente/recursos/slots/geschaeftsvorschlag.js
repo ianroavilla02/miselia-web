@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   var slots = [
-    { id: 'telefon', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'MSA · 0786656743' },
+    { id: 'telefon', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'MSA · 078\u00A0665\u00A067\u00A043' },
     { id: 'email', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
     { id: 'web', abschnitt: 'kontakt', seite: 1, typ: 't', miselia: true, default: 'miseliaschmuck.com' },
     // Tarjeta del maestro: sin valores iniciales (los datos de una persona real los carga quien usa el módulo; quedan solo en su navegador).
@@ -45,8 +45,8 @@
     slots: slots,
     rechnen: function () { return {}; }
   };
-  // Español: la hoja 4 lleva la misma tarjeta vacía que el alemán. Nada propio por idioma.
-  R.sprachen = { es: { vorlage: null, hell: false, defaults: {}, vorschlag: {} } };
+  // Español: la hoja 4 lleva la misma tarjeta vacía que el alemán. El teléfono del alemán va agrupado a la suiza (H8, 2026-12-07); el español conserva el suyo sin cambio.
+  R.sprachen = { es: { vorlage: null, hell: false, defaults: { telefon: 'MSA · 0786656743' }, vorschlag: {} } };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
   else { root.Dokumente = root.Dokumente || { slots: {} }; root.Dokumente.slots.vorschlag = R; }
 })(typeof window !== 'undefined' ? window : globalThis);

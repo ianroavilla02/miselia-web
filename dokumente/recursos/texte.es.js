@@ -351,7 +351,7 @@
       }
     },
     // selector de idioma (texte.es.js y texte.de.js llevan el mismo bloque, con el nombre de cada idioma en su propio idioma)
-    sprache: { label: 'Idioma', es: 'Español', de: 'Deutsch', aktiv: 'idioma actual', wechseln: 'Cambiar el idioma a {name}' }
+    sprache: { label: 'Idioma', es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski', aktiv: 'idioma actual', wechseln: 'Cambiar el idioma a {name}' }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;
   else { root.TEXTE = root.TEXTE || {}; root.TEXTE.es = T; }

@@ -5,7 +5,7 @@
      miselia.serie.v1   consecutivos {offerte:{jahr,letzte}, rechnung:{...}}
      miselia.merken.v1  lo habitual por formato {offerte:{id: dato}, ...} (sin imágenes: esas van en IndexedDB, meta «merken.bild.<formato>.<id>»)
      miselia.kunden.v1  lista de clientes (los 200 más recientes)
-     miselia.sprache    idioma elegido: «de» o «es» (texto plano; cualquier otro valor se ignora y vale «de»)
+     miselia.sprache    idioma elegido: uno de los idiomas publicados (Nucleo.PUBLICADOS; texto plano; cualquier otro valor se ignora y vale «de»)
    Si el navegador no deja escribir (ventana privada) el estado se mantiene en memoria mientras la página esté abierta. */
 (function (root) {
   'use strict';
@@ -86,15 +86,17 @@
     return out;
   }
 
-  // idioma elegido: texto plano 'de' | 'es'. Cualquier otra cosa (valor ajeno, JSON dañado) vale 'de'. Sin red: solo localStorage.
+  // idioma elegido: texto plano, uno de los idiomas publicados (Nucleo.PUBLICADOS; sin Nucleo, de y es). Cualquier otra cosa (valor ajeno, JSON dañado) vale 'de'. Sin red: solo localStorage.
+  function sprachenOk() { return (root.Nucleo && root.Nucleo.PUBLICADOS) || ['de', 'es']; }
+  function sprachGueltig(l) { var L = sprachenOk(); return typeof l === 'string' && L.indexOf(l) >= 0; }
   function spracheLesen() {
     var v = null;
     try { v = root.localStorage.getItem(KEY.sprache); } catch (e) { v = eig(mem, KEY.sprache) ? mem[KEY.sprache] : null; }
     if (v === null || v === undefined) v = eig(mem, KEY.sprache) ? mem[KEY.sprache] : null;
-    return (v === 'de' || v === 'es') ? v : 'de';
+    return sprachGueltig(v) ? v : 'de';
   }
   function spracheSchreiben(l) {
-    if (l !== 'de' && l !== 'es') return false;
+    if (!sprachGueltig(l)) return false;
     mem[KEY.sprache] = l;
     try { root.localStorage.setItem(KEY.sprache, l); return true; } catch (e) { return false; }
   }

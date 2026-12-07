@@ -7,8 +7,8 @@
   var F = root.Formular, D = root.Daten, N = root.Nucleo, REGS = root.Dokumente.slots, h = F.h, fmtT = F.fmtT;
   var LANG = F.sprache(), T = root.TEXTE[LANG];
   var REGL = {};                                  // registros por idioma: REGL.es.offerte ...
-  ['de', 'es'].forEach(function (l) { REGL[l] = {}; Object.keys(REGS).forEach(function (f) { REGL[l][f] = D.fuerSprache(REGS[f], l); }); });
-  function sp(d) { return d && d.lang === 'es' ? 'es' : 'de'; }                // el idioma de un documento
+  N.PUBLICADOS.forEach(function (l) { REGL[l] = {}; Object.keys(REGS).forEach(function (f) { REGL[l][f] = D.fuerSprache(REGS[f], l); }); });
+  function sp(d) { return d && N.PUBLICADOS.indexOf(d.lang) >= 0 ? d.lang : 'de'; }                // el idioma de un documento (publicado; si no, alemán)
   function pfad(f, l) { return F.seite(f, l); }  // de esta biblioteca a la página del formato (alemán: /dokumente/…, español: /documentos/…)
   function inSprache(l, fn) { var k = N.SPRACHE; N.setSprache(l); try { return fn(); } finally { N.setSprache(k); } }
   var FORMATE = ['offerte', 'rechnung', 'vorschlag'];
@@ -145,7 +145,7 @@
 
   aufbauen();
   document.title = T.app.name + ' · ' + T.bib.titel;
-  document.documentElement.setAttribute('lang', LANG === 'es' ? 'es-CO' : 'de-CH');
+  document.documentElement.setAttribute('lang', N.HTMLLANG[LANG] || 'de-CH');
   root.Speicher.oeffnen().then(function (st) {
     store = st;
     return F.migrationV1(st, REGS).then(function (mig) { return F.rettungEinspielen(st, REGS).then(function () { return mig; }); }).then(function (mig) {

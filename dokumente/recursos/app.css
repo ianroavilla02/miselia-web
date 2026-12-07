@@ -270,6 +270,13 @@ input[type=date]{color-scheme:var(--a-schema)}
 .bib-sprache .fm-flagge[aria-pressed=true]{padding:0 13px}
 .bib-sprache .fm-flagge-name{display:inline}
 .bib-lang{display:inline-flex;align-items:center;gap:6px;font:var(--a-nummer);letter-spacing:.1em;color:var(--a-mute)}
+/* idiomas sin bandera (fr, it, en, bcms; H4): en la barra, etiqueta corta (FR); en la biblioteca, el nombre del idioma. Sin cambio para es y de. */
+.fm-flagge-ohne .fm-flagge-name{display:none}
+.fm-flagge-ohne .fm-flagge-kurz{display:inline;letter-spacing:.04em}
+.fm-flagge-ohne[aria-pressed=true] .fm-flagge-kurz{font-weight:700}
+.bib-sprache .fm-sprache{flex-wrap:wrap;justify-content:flex-end}
+.bib-sprache .fm-flagge-ohne .fm-flagge-name{display:inline;white-space:normal;text-align:center}
+.bib-sprache .fm-flagge-ohne .fm-flagge-kurz{display:none}
 @media (max-width:400px){
   .fm-bar{gap:4px}
   .fm-bar .fm-btn.klein{padding:0 8px}
