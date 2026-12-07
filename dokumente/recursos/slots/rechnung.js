@@ -16,7 +16,7 @@
     // ---- Aussteller ----
     { id: 'aussteller_firma', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'MISELIA GmbH' },
     { id: 'aussteller_steuernr', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
-    { id: 'aussteller_adresse', abschnitt: 'aussteller', seite: 1, typ: 'a', miselia: true, merken: true },
+    { id: 'aussteller_adresse', abschnitt: 'aussteller', seite: 1, typ: 'a', miselia: true, merken: true, merkenEmisor: true },
     { id: 'aussteller_email', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, leerOhne: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
     // ---- Genossenschaftskunde ----
     { id: 'kunde_name', abschnitt: 'kunde', seite: 1, typ: 't', regel: { pflicht: true } },

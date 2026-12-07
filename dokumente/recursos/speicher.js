@@ -122,9 +122,10 @@
       Object.keys(fremd || {}).forEach(function (f) { if (!regs[f]) return; alle[f] = alle[f] || {}; Object.keys(fremd[f]).forEach(function (k) { if (!eig(alle[f], k)) alle[f][k] = fremd[f][k]; }); });
       lsSchreiben(KEY.merken, alle); return alle;
     },
-    merkenLoeschen: function (regs, fmt, ids) {           // «Auf Standard zurücksetzen»
+    merkenLoeschen: function (regs, fmt, ids, R) {        // «Auf Standard zurücksetzen» (con R, los slots por emisor solo borran el del emisor de ese idioma)
       var alle = merkenBasis(regs);
-      (ids || []).forEach(function (id) { if (alle[fmt]) delete alle[fmt][id]; });
+      if (alle[fmt] && R && D().merkenLoeschenIn) D().merkenLoeschenIn(alle[fmt], R, ids);
+      else (ids || []).forEach(function (id) { if (alle[fmt]) delete alle[fmt][id]; });
       lsSchreiben(KEY.merken, alle); return alle;
     },
     kundenLesen: function () { return D().kundenPruefen(lsLesen(KEY.kunden), false).kunden; },

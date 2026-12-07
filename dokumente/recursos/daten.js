@@ -88,7 +88,8 @@
     R.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos') return;
       var hat = s.default !== undefined, d = s.default, v;
-      if (s.merken && eig(merken, s.id)) { v = anzeigeAusWert(s.typ, merken[s.id]); if (v !== '' && !veraltet(s, v)) { S[s.id] = tauschText(R, s.id, v); return; } }
+      var mk = s.merken ? merkenKey(R, s) : null;
+      if (s.merken && eig(merken, mk)) { v = anzeigeAusWert(s.typ, merken[mk]); if (v !== '' && !veraltet(s, v)) { S[s.id] = tauschText(R, s.id, v); return; } }
       if (!hat) return;
       if (ctx.leer && (TOKENS.indexOf(d) >= 0 || s.leerOhne)) v = '';        // plantilla en blanco: sin fechas ni números propuestos
       else if (d === '@heute') v = heute;
@@ -238,12 +239,47 @@
   // Los slots con `merken` guardan su último valor (no vacío) por formato; es el valor inicial de los documentos nuevos.
   // Se guarda en el formato de los datos (montos «1850.00», porcentajes «8.1»); las imágenes viven aparte (IndexedDB).
   function merkenSlots(R) { return R.slots.filter(function (s) { return s.merken && s.typ !== 'c' && s.typ !== 'pos'; }); }
+  /* Lo habitual que depende del emisor (slot con `merkenEmisor`, hoy la dirección del emisor de la Rechnung) se guarda por emisor: «<id>.ch» para el emisor suizo
+     (de, fr, it, en, bcms) y «<id>.co» para el colombiano (es, /documentos/). La clave vieja «<id>» (una sola para todos) NO se borra nunca por migración:
+     al leer, si parece de un solo emisor se ofrece también a ese; si hay duda no se ofrece a ninguno. */
+  function emisorVon(lang) { return lang === 'es' ? 'co' : 'ch'; }
+  function merkenKey(R, s) { return s.merkenEmisor ? s.id + '.' + emisorVon(R && R.lang) : s.id; }
+  var RE_EMISOR_CO = /(^|[^A-Za-zÀ-ÿ])(Cali|Colombia|Valle|Calle|Cra|Carrera|NIT)(?![A-Za-zÀ-ÿ])|#|(^|[^A-Za-zÀ-ÿ])No\.?\s*\d/i;
+  var RE_EMISOR_CH = /(^|[^A-Za-zÀ-ÿ])(Schweiz|Suisse|Svizzera|Switzerland|Z(ü|u|ue)rich)(?![A-Za-zÀ-ÿ])|(^|\D)(CH[- ]?)?\d{4}\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ]/;
+  // 'co' · 'ch' · null (duda: lo escrito no se atribuye a ningún emisor)
+  function emisorClase(v) {
+    if (typeof v !== 'string' || v.trim() === '') return null;
+    var co = RE_EMISOR_CO.test(v), ch = RE_EMISOR_CH.test(v);
+    return co && !ch ? 'co' : (ch && !co ? 'ch' : null);
+  }
+  // la clave vieja de un slot por emisor, con su valor ya validado -> map con «<id>.ch» o «<id>.co» agregado si el valor parece de uno solo y ese todavía no tiene dato
+  function merkenMigrieren(R, map) {
+    R.slots.forEach(function (s) {
+      if (!s.merkenEmisor || !eig(map, s.id)) return;
+      var k = emisorClase(map[s.id]);
+      if (k && !eig(map, s.id + '.' + k)) map[s.id + '.' + k] = map[s.id];
+    });
+    return map;
+  }
+  // «Auf Standard zurücksetzen»: borra los ids dados del map (los slots por emisor, solo el del emisor del idioma de R; la clave vieja solo si se había atribuido a ese emisor)
+  function merkenLoeschenIn(map, R, ids) {
+    var por = {}; R.slots.forEach(function (s) { por[s.id] = s; });
+    (ids || []).forEach(function (id) {
+      var s = por[id];
+      if (s && s.merkenEmisor) {
+        var e = emisorVon(R.lang);
+        if (eig(map, id) && emisorClase(map[id]) === e) delete map[id];
+        delete map[id + '.' + e];
+      } else delete map[id];
+    });
+    return map;
+  }
   function merkenSammeln(R, S) {
     var out = {};
     merkenSlots(R).forEach(function (s) {
       if (s.typ === 'i') return;
       var v = wertAusAnzeige(s.typ, S[s.id]);
-      if (v !== null && v !== '' && v !== undefined) out[s.id] = v;
+      if (v !== null && v !== '' && v !== undefined) out[merkenKey(R, s)] = v;
     });
     return out;
   }
@@ -251,7 +287,7 @@
   function merkenPruefen(R, map, streng, mitBild) {
     var out = {}, bad = false;
     if (!istObjekt(map)) return { ok: false, map: out };
-    var slots = {}; merkenSlots(R).forEach(function (s) { slots[s.id] = s; });
+    var slots = {}; merkenSlots(R).forEach(function (s) { slots[s.id] = s; if (s.merkenEmisor) { slots[s.id + '.ch'] = s; slots[s.id + '.co'] = s; } });
     Object.keys(map).forEach(function (k) {
       if (VERBOTEN.indexOf(k) >= 0 || !eig(slots, k)) { bad = true; return; }
       var s = slots[k];
@@ -266,13 +302,13 @@
   function merkenLesen(regs, raw) {
     var out = {};
     Object.keys(regs).forEach(function (f) {
-      out[f] = (istObjekt(raw) && eig(raw, f) && istObjekt(raw[f])) ? merkenPruefen(regs[f], raw[f], false, false).map : {};
+      out[f] = (istObjekt(raw) && eig(raw, f) && istObjekt(raw[f])) ? merkenMigrieren(regs[f], merkenPruefen(regs[f], raw[f], false, false).map) : {};
     });
     return out;
   }
   function merkenAnwenden(R, S, map) {
     if (!map) return;
-    merkenSlots(R).forEach(function (s) { if (eig(map, s.id)) { var v = anzeigeAusWert(s.typ, map[s.id]); if (v !== '' && !veraltet(s, v)) S[s.id] = v; } });
+    merkenSlots(R).forEach(function (s) { var k = merkenKey(R, s); if (eig(map, k)) { var v = anzeigeAusWert(s.typ, map[k]); if (v !== '' && !veraltet(s, v)) S[s.id] = v; } });
   }
 
   /* ---------- lista de clientes (miselia.kunden.v1): los 200 más recientes, el último primero ---------- */
@@ -833,7 +869,7 @@
     RECHNUNG_BETRAG: RECHNUNG_BETRAG, MAXKUNDEN: MAXKUNDEN, MAXSERIE: MAXSERIE,
     jahrVon: jahrVon, serieZahl: serieZahl, serieFormat: serieFormat, serieNaechste: serieNaechste, serieVerbrauchen: serieVerbrauchen, serienZusammen: serienZusammen, serienPruefen: serienPruefen,
     manuellListe: manuellListe, istManuell: istManuell, setManuell: setManuell, abgleichen: abgleichen, bearbeitet: bearbeitet, laden: laden, zahlungsTeile: zahlungsTeile,
-    merkenSlots: merkenSlots, merkenSammeln: merkenSammeln, merkenPruefen: merkenPruefen, merkenLesen: merkenLesen, merkenAnwenden: merkenAnwenden,
+    merkenSlots: merkenSlots, emisorVon: emisorVon, emisorClase: emisorClase, merkenKey: merkenKey, merkenLoeschenIn: merkenLoeschenIn, merkenSammeln: merkenSammeln, merkenPruefen: merkenPruefen, merkenLesen: merkenLesen, merkenAnwenden: merkenAnwenden,
     kundeSchluessel: kundeSchluessel, kundenPruefen: kundenPruefen, kundeFinden: kundeFinden, kundenEintragen: kundenEintragen, kundenZusammen: kundenZusammen, kundeAusDokument: kundeAusDokument, kundeFuellen: kundeFuellen, schritteFuer: schritteFuer
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Daten; else root.Daten = Daten;

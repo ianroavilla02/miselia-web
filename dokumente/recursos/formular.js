@@ -1410,7 +1410,7 @@
         if (w !== 'ja') return;
         var ids = R.slots.filter(function (x) { return x.miselia; }).map(function (x) { return x.id; });
         var S0 = D.startwerte(R, { merken: {}, heute: N.heute(), nummern: andereNummern, serien: lokal.serienLesen() });
-        lokal.merkenLoeschen(REGS, fmt, ids);
+        lokal.merkenLoeschen(REGS, fmt, ids, R);
         ids.forEach(function (id) { S[id] = S0[id] === undefined ? '' : S0[id]; feldSetzen(id); });
         rendern(); warnungenInline(); planSpeichern();
       });
