@@ -1750,9 +1750,10 @@
   function sprachSchalter(aktiv, onWahl) {
     var TT = root.TEXTE, L = (TT[aktiv] || T).sprache, uid = 'sprache-liste-' + (++spUid);
     var nameAkt = L[aktiv] || N.NOMBRES[aktiv], flAkt = flagge(aktiv);
+    var dp = aktiv === 'fr' ? ' : ' : ': ';      // FR-9: en francés, espacio duro antes de los dos puntos («Langue : Français»)
     var box = h('div', { class: 'fm-sprache', 'data-sprache-gruppe': '1' });
     var knopf = h('button', { type: 'button', class: 'fm-sprache-knopf', 'data-aktion': 'sprache-menue', 'data-sprache-aktuell': aktiv, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': uid,
-      'aria-label': L.label + ': ' + nameAkt, title: L.label + ': ' + nameAkt }, [flAkt || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[aktiv] }), h('span', { class: 'fm-sprache-pfeil', 'aria-hidden': 'true', text: '▾' })]);
+      'aria-label': L.label + dp + nameAkt, title: L.label + dp + nameAkt }, [flAkt || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[aktiv] }), h('span', { class: 'fm-sprache-pfeil', 'aria-hidden': 'true', text: '▾' })]);
     var items = N.PUBLICADOS.map(function (l) {
       var name = L[l] || N.NOMBRES[l], an = l === aktiv, fl = flagge(l);
       var b = h('button', { type: 'button', class: 'fm-sprache-item' + (an ? ' an' : ''), role: 'menuitemradio', 'aria-checked': an ? 'true' : 'false', 'data-aktion': 'sprache', 'data-sprache': l, lang: l, tabindex: '-1',

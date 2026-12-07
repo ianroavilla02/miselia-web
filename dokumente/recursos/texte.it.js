@@ -353,7 +353,7 @@
       }
     },
     // selector de idioma (mismo bloque que texte.de.js, con el nombre de cada idioma en su propio idioma)
-    sprache: { label: 'Lingua', es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski', aktiv: 'lingua attuale', wechseln: 'Cambia lingua: {name}', wechselnZu: { es: 'Passa allo spagnolo', de: 'Passa al tedesco', fr: 'Passa al francese', it: 'Passa all’italiano', en: 'Passa all’inglese', bcms: 'Passa al bosniaco, croato, montenegrino e serbo' } }
+    sprache: { label: 'Lingua', es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski', aktiv: 'lingua attuale', wechseln: 'Cambia lingua: {name}', wechselnZu: { es: 'Passare allo spagnolo', de: 'Passare al tedesco', fr: 'Passare al francese', it: 'Passare all’italiano', en: 'Passare all’inglese', bcms: 'Passare al bosniaco, croato, montenegrino e serbo' } }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;
   else { root.TEXTE = root.TEXTE || {}; root.TEXTE.it = T; }
