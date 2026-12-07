@@ -5,6 +5,8 @@
    3) Tema «hell»: la misma hoja, con campos de escritura a mano. */
 
 @font-face{font-family:"Inter Tight";src:url("fonts/InterTight-var.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}
+/* U+202F (separador de miles del francés, H6): hueco de 0,20 em con la fuente propia MilFino.ttf (herramientas-idiomas/crear-mil-fino.py); el texto sigue siendo U+202F */
+@font-face{font-family:"Inter Tight";src:url("fonts/MilFino.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block;unicode-range:U+202F}
 :root{--ink:#0A0A0A;--soft:#5A5A5A;--line:#D2D2CF;--tint:#F3F3F1;--red:#D7141A;--fill:#FBE3E4;
   --f:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif}
 @page{size:A4;margin:0}

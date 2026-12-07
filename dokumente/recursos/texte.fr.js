@@ -52,7 +52,8 @@
       avisenOk: 'Tout est prêt pour le PDF.',
       avisHart: 'À corriger',
       avisWeich: 'À vérifier',
-      leerWert: '–'
+      leerWert: '–',
+      leerChip: '{label}\u00A0: {wert}'
     },
     akt: {
       druckOriginal: 'PDF au design d’origine',
@@ -354,7 +355,7 @@
       }
     },
     // selector de idioma (mismo bloque que texte.de.js, con el nombre de cada idioma en su propio idioma)
-    sprache: { label: 'Langue', es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski', aktiv: 'langue actuelle', wechseln: 'Passer en {name}' }
+    sprache: { label: 'Langue', es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski', aktiv: 'langue actuelle', wechseln: 'Passer en {name}', wechselnZu: { es: 'Passer à l’espagnol', de: 'Passer à l’allemand', fr: 'Passer au français', it: 'Passer à l’italien', en: 'Passer à l’anglais', bcms: 'Passer au bosniaque, croate, monténégrin et serbe' } }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;
   else { root.TEXTE = root.TEXTE || {}; root.TEXTE.fr = T; }

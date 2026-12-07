@@ -278,11 +278,12 @@ input[type=date]{color-scheme:var(--a-schema)}
 .bib-sprache .fm-flagge-ohne .fm-flagge-name{display:inline;white-space:normal;text-align:center}
 .bib-sprache .fm-flagge-ohne .fm-flagge-kurz{display:none}
 /* con más de dos idiomas (clase puesta por formular.js) el selector baja a su propia línea en el celular: 6 botones de 44 px no caben junto a «PDF» y «Más» */
-@media (max-width:560px){
+@media all{
   .fm-bar-viele{flex-wrap:wrap}
   .fm-bar-viele .fm-sprache{flex:1 0 100%;justify-content:flex-start}
   html.viele-sprachen,html.viele-sprachen .formular{scroll-padding-top:112px}      /* la barra fija ocupa dos líneas */
 }
+@media (max-width:340px){html.viele-sprachen,html.viele-sprachen .formular{scroll-padding-top:160px}}      /* a 320 px la barra ocupa tres líneas (151 px) */
 @media (max-width:400px){
   .fm-bar{gap:4px}
   .fm-bar .fm-btn.klein{padding:0 8px}

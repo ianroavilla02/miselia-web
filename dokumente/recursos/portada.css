@@ -2,6 +2,10 @@
 @font-face{font-family:"Fraunces";src:url("fonts/Fraunces.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}
 @font-face{font-family:"Fraunces";src:url("fonts/Fraunces-Italic.ttf") format("truetype");font-weight:100 900;font-style:italic;font-display:block}
 @font-face{font-family:"Josefin Sans";src:url("fonts/JosefinSans-normal.woff2") format("woff2");font-weight:100 700;font-display:block}
+/* U+202F (separador de miles del francés, H6): hueco de 0,20 em con la fuente propia MilFino.ttf (herramientas-idiomas/crear-mil-fino.py); el texto sigue siendo U+202F */
+@font-face{font-family:"Fraunces";src:url("fonts/MilFino.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block;unicode-range:U+202F}
+@font-face{font-family:"Fraunces";src:url("fonts/MilFino.ttf") format("truetype");font-weight:100 900;font-style:italic;font-display:block;unicode-range:U+202F}
+@font-face{font-family:"Josefin Sans";src:url("fonts/MilFino.ttf") format("truetype");font-weight:100 700;font-style:normal;font-display:block;unicode-range:U+202F}
 :root{
   --a-bg:#0B0A08;--a-fg:#F4EFC8;--a-text:400 15px/1.45 "Fraunces",Georgia,serif;
   --a-line:rgba(229,197,134,.22);--a-line-stark:rgba(229,197,134,.6);--a-mute:#B9AE8C;

@@ -59,7 +59,7 @@
 
   // «30 Tage», «30 días», «30», «30 Tage netto» -> 30 ; si no se puede, null
   function fristTage(text) {
-    var m = /^\s*(\d{1,3})(?:\s*(?:Tage|Tagen|Tag|T|días|dias|día|dia|d)(?![A-Za-z])(?:.*)|\s*)$/i.exec(String(text || ''));
+    var m = /^\s*(\d{1,3})(?:\s*(?:Tage|Tagen|Tag|T|días|dias|día|dia|d|jours?|j|giorni|giorno|g|days?|dana|dan)(?![A-Za-z])(?:.*)|\s*)$/i.exec(String(text || ''));
     return m ? +m[1] : null;
   }
   function nummerTeile(s) { var m = /^(.*?)(\d+)(\D*)$/.exec(String(s || '').trim()); return m ? { pre: m[1], num: m[2], post: m[3] } : null; }
@@ -682,7 +682,7 @@
   }
   // «CHF 2’010.66 (50 %)» · «2010.66 CHF» · «2’010.66 bis 10.12.2026» -> Rappen; «50 % bei Bestellung» o «bei Übergabe» -> null (no es un monto)
   function betragAusText(text) {
-    var m = /^\s*(?:CHF\s*)?(\d[\d’'.,]*\d|\d)(?!\s*%)(?:\s*CHF)?(?=$|[\s(,;])/i.exec(String(text || ''));
+    var m = /^\s*(?:CHF\s*)?(\d[\d’'.,\u202F\u00A0]*\d|\d)(?!\s*%)(?:\s*CHF)?(?=$|[\s(,;])/i.exec(String(text || ''));
     if (!m) return null;
     var a = N.analysieren(m[1], 'm');
     return a.status === 'ok' ? a.wert : null;

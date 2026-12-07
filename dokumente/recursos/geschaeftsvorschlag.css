@@ -109,6 +109,7 @@
   .rail11 li{position:relative;text-align:center;font:600 12.5px/1.25 var(--josefin);letter-spacing:.07em;text-transform:uppercase;color:rgba(11,10,8,.66)}
   .rail11 li a{text-decoration:none;display:block}
   .rail11 li i{display:block;width:22px;height:22px;margin:2px auto 10px;border-radius:50%;border:1px solid var(--oro);background:var(--crema);box-shadow:0 0 0 6px var(--crema)}
+  html[lang^=fr] .rail11 li{font-size:11px;letter-spacing:.04em}
   .rail11 li.on{color:var(--noche)}
   .rail11 li.on i{background:var(--noche);border-color:var(--noche)}
   .rail11 li.on i::after{content:"";display:block;width:8px;height:8px;margin:6px;border-radius:50%;background:var(--oro-luz)}
@@ -291,6 +292,10 @@
   @font-face{font-family:'Fraunces';font-style:italic;font-weight:300 500;src:url(fonts/Fraunces-italic-latinext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
   @font-face{font-family:'Fraunces';font-style:normal;font-weight:300 500;src:url(fonts/Fraunces-normal-latinext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:100 700;src:url(fonts/JosefinSans-normal-latinext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+  /* U+202F (separador de miles del francés, H6): hueco de 0,20 em con la fuente propia MilFino.ttf (herramientas-idiomas/crear-mil-fino.py); el texto sigue siendo U+202F */
+  @font-face{font-family:"Fraunces";src:url("fonts/MilFino.ttf") format("truetype");font-weight:300 500;font-style:italic;font-display:block;unicode-range:U+202F}
+  @font-face{font-family:"Fraunces";src:url("fonts/MilFino.ttf") format("truetype");font-weight:300 500;font-style:normal;font-display:block;unicode-range:U+202F}
+  @font-face{font-family:"Josefin Sans";src:url("fonts/MilFino.ttf") format("truetype");font-weight:100 700;font-style:normal;font-display:block;unicode-range:U+202F}
   /* ajustes mínimos de tamaño de letra para que quepa en las mismas hojas */
   /* hoja 2 · título */#hoja-2 .ruta-cab .titulo{font-size:124px}
   /* hoja 2 · factor 0.94 */.h-ruta .ruta-cab .sub{font-size:30.08px;}.h-ruta .ruta-cab .par{font-size:19.74px;}.h-ruta .pasos3 h3{font-size:28.2px;}.h-ruta .pasos3 p{font-size:18.8px;}.h-ruta .ficha4 dd{font-size:23.5px;}

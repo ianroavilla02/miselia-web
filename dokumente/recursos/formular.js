@@ -847,7 +847,7 @@
         var s = D.slotPorId(R, c.id), v = String(anzeige(c.id, s ? s.typ : 't', s) || '').trim(), t;
         if (c.id === 'frist' && !v) { c.el.hidden = true; return; }
         c.el.hidden = false;
-        t = v ? fmtT((TF.chips && TF.chips[c.id]) || '{v}', { v: v }) : (ets(c.id) + ': ' + T.app.leerWert);
+        t = v ? fmtT((TF.chips && TF.chips[c.id]) || '{v}', { v: v }) : (T.app.leerChip ? fmtT(T.app.leerChip, { label: ets(c.id), wert: T.app.leerWert }) : ets(c.id) + ': ' + T.app.leerWert);       // fr: espacio duro antes de los dos puntos
         if (c.el.textContent !== t) c.el.textContent = t;
         c.el.classList.toggle('leer', !v);
       });
@@ -1735,7 +1735,7 @@
       // sin bandera: el botón muestra su texto siempre (nombre en la biblioteca, etiqueta corta en la barra) y lleva el nombre completo en aria-label y title
       var kids = fl ? [fl, h('span', { class: 'fm-flagge-name', text: name })] : [h('span', { class: 'fm-flagge-name fm-flagge-text', text: name }), h('span', { class: 'fm-flagge-kurz', 'aria-hidden': 'true', text: N.KURZ[l] })];
       var b = h('button', { type: 'button', class: 'fm-flagge' + (fl ? '' : ' fm-flagge-ohne') + (an ? ' an' : ''), 'data-aktion': 'sprache', 'data-sprache': l, lang: l, 'aria-pressed': an ? 'true' : 'false',
-        'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : fmtT(L.wechseln, { name: name }) }, kids);
+        'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : (L.wechselnZu && L.wechselnZu[l]) || fmtT(L.wechseln, { name: name }) }, kids);
       if (onWahl) b.addEventListener('click', function (e) { e.stopPropagation(); if (l !== aktiv) onWahl(l); });
       box.appendChild(b);
     });
