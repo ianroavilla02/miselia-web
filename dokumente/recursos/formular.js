@@ -753,9 +753,11 @@
 
     function baueFormular() {
       // barra mínima: «‹ Alle Dokumente», «PDF erstellen» (pequeño) y «Mehr ▾». El estado va en la primera línea de abajo.
-      var bar = h('div', { class: 'fm-bar' });
+      if (N.PUBLICADOS.length > 2) document.documentElement.classList.add('viele-sprachen');
+      var bar = h('div', { class: 'fm-bar' + (N.PUBLICADOS.length > 2 ? ' fm-bar-viele' : '') });
       bar.appendChild(h('a', { class: 'fm-btn klein fm-alle', href: bib() }, [h('span', { 'aria-hidden': 'true', text: '‹ ' }), T.app.zurBibliothek]));
-      bar.appendChild(sprachSchalter(LANG, function (l) { spracheWechseln(l); }));
+      var viele = N.PUBLICADOS.length > 2, schalter = sprachSchalter(LANG, function (l) { spracheWechseln(l); });
+      if (!viele) bar.appendChild(schalter);      // con dos idiomas, entre «Todos» y «PDF»; con más, al final (su propia línea en el celular) para que el orden del Tab sea el que se ve
       bar.appendChild(h('button', { type: 'button', class: 'fm-btn klein primaer fm-pdf-klein', 'data-aktion': 'druck-original', text: T.akt.pdfErstellen }));
       mehrBtn = h('button', { type: 'button', class: 'fm-btn klein', 'data-aktion': 'mehr', id: 'mehr-btn', 'aria-expanded': 'false', 'aria-controls': 'mehr-panel' }, [T.app.mehr + ' ', h('span', { 'aria-hidden': 'true', text: '▾' })]);
       var pi = [];
@@ -771,6 +773,7 @@
       if (persistieren) pi.push(h('button', { type: 'button', class: 'fm-mehr-pt loeschen', 'data-aktion': 'loeschen', text: T.akt.loeschen }));
       mehrPanel = h('div', { class: 'fm-mehr-panel', id: 'mehr-panel', role: 'group', 'aria-label': T.app.mehrMenue, hidden: true }, pi);
       bar.appendChild(h('div', { class: 'fm-mehr' }, [mehrBtn, mehrPanel]));
+      if (viele) bar.appendChild(schalter);
 
       // primera línea de contenido: estado de guardado y avisos globales
       var kopf = h('div', { class: 'fm-kopf' });

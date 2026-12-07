@@ -137,6 +137,16 @@
         aussteller_steuernr: 'Matrícula mercantil 1272951-2, Cámara de Comercio de Cali'
       },
       vorschlag: { p02_linie: ['Colección', 'A su medida', 'Customizable', 'Pieza única'] }
+    },
+    fr: {
+      vorlage: null, hell: false,
+      defaults: {
+        garantie: 'Garantie de 24\u00A0mois\u00A0: fabrication, montage, soudure, sertissage, fermoirs et finitions.',
+        aussteller_name: 'Alfonso Ospina Montes, titulaire de l’établissement de commerce Miselia Joyas',
+        aussteller_steuernr: 'Immatriculation 1272951-2, Chambre de commerce de Cali',
+        kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
+      },
+      vorschlag: { p02_linie: ['Collection', 'Sur mesure', 'Personnalisable', 'Pièce unique'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;

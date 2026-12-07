@@ -143,6 +143,17 @@
         steuer_id: 'N.º 1272951-2'
       },
       vorschlag: { zahlung: ['Anticipo', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] }
+    },
+    fr: {
+      vorlage: null, hell: false,
+      worte: { anzahlung: 'Acompte', rest: 'Solde', gesamt: 'Paiement intégral' },
+      defaults: {
+        aussteller_firma: 'Alfonso Ospina Montes, titulaire de l’établissement commercial Miselia Joyas',
+        aussteller_steuernr: 'Registre du commerce (matrícula mercantil) n°\u00A01272951-2, Chambre de commerce de Cali',
+        frist: '30\u00A0jours',
+        steuer_id: 'N°\u00A01272951-2'
+      },
+      vorschlag: { zahlung: ['Acompte', 'Solde', 'Paiement intégral'], frist: ['10\u00A0jours', '20\u00A0jours', '30\u00A0jours'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
