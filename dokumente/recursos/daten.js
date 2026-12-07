@@ -78,6 +78,9 @@
     return best.t.pre + n + best.t.post;
   }
 
+  // `veraltet` (opcional en el slot): lo recordado que empieza así ya no es el dato vigente (p. ej. el emisor anterior) y no se reutiliza: el valor inicial manda.
+  function veraltet(s, v) { return !!(s.veraltet && typeof v === 'string' && s.veraltet.some(function (a) { return v.indexOf(a) === 0; })); }
+
   // ctx: {heute: ISO, nummern: [números ya usados en la serie], serien: contador guardado, merken: lo recordado de este formato (validado), leer: plantilla en blanco}
   function startwerte(R, ctx) {
     ctx = ctx || {};
@@ -85,7 +88,7 @@
     R.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos') return;
       var hat = s.default !== undefined, d = s.default, v;
-      if (s.merken && eig(merken, s.id)) { v = anzeigeAusWert(s.typ, merken[s.id]); if (v !== '') { S[s.id] = tauschText(R, s.id, v); return; } }
+      if (s.merken && eig(merken, s.id)) { v = anzeigeAusWert(s.typ, merken[s.id]); if (v !== '' && !veraltet(s, v)) { S[s.id] = tauschText(R, s.id, v); return; } }
       if (!hat) return;
       if (ctx.leer && (TOKENS.indexOf(d) >= 0 || s.leerOhne)) v = '';        // plantilla en blanco: sin fechas ni números propuestos
       else if (d === '@heute') v = heute;
@@ -269,7 +272,7 @@
   }
   function merkenAnwenden(R, S, map) {
     if (!map) return;
-    merkenSlots(R).forEach(function (s) { if (eig(map, s.id)) { var v = anzeigeAusWert(s.typ, map[s.id]); if (v !== '') S[s.id] = v; } });
+    merkenSlots(R).forEach(function (s) { if (eig(map, s.id)) { var v = anzeigeAusWert(s.typ, map[s.id]); if (v !== '' && !veraltet(s, v)) S[s.id] = v; } });
   }
 
   /* ---------- lista de clientes (miselia.kunden.v1): los 200 más recientes, el último primero ---------- */

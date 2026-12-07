@@ -68,8 +68,8 @@
     { id: 'mwst', abschnitt: 3, seite: 3, typ: 'c' },
     { id: 'total', abschnitt: 3, seite: 3, typ: 'c', regel: { pflicht: true }, gross: true },
     // ---- Annahme (Seite 3) ----
-    { id: 'aussteller_name', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'Alfonso Ospina Montes, Inhaber des Handelsbetriebs Miselia Joyas' },
-    { id: 'aussteller_steuernr', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'Handelsregister-Nr. 1272951-2, Handelskammer von Cali' },
+    { id: 'aussteller_name', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'MISELIA GmbH' },
+    { id: 'aussteller_steuernr', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
     { id: 'annahme_name', abschnitt: 'annahme', gruppe: 'annahme', seite: 3, typ: 't', zwei: true, kopieLeer: true, regel: { gleichWie: 'fuer' } },
     { id: 'annahme_datum', abschnitt: 'annahme', gruppe: 'annahme', seite: 3, typ: 'd', zwei: true, kopieLeer: true },
     // ---- Claves internas (no se imprimen) ----
@@ -142,8 +142,8 @@
       vorlage: null, hell: false,
       defaults: {
         garantie: 'Garantie de 24\u00A0mois\u00A0: fabrication, montage, soudure, sertissage, fermoirs et finitions.',
-        aussteller_name: 'Alfonso Ospina Montes, titulaire de l’établissement de commerce Miselia Joyas',
-        aussteller_steuernr: 'Immatriculation 1272951-2, Chambre de commerce de Cali',
+        aussteller_name: 'MISELIA GmbH',
+        aussteller_steuernr: 'Numéro d’entreprise CHE-483.014.160, société à responsabilité limitée',
         kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
       },
       vorschlag: { p02_linie: ['Collection', 'Sur mesure', 'Personnalisable', 'Pièce unique'] }

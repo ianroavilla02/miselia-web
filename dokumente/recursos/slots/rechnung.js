@@ -14,8 +14,8 @@
     { id: 'datum', abschnitt: 'kopf', seite: 1, typ: 'd', default: '@heute', zwei: true },
     { id: 'faellig', abschnitt: 'kopf', seite: 1, typ: 'd', zwei: true, regel: { nichtVor: 'datum' } },
     // ---- Aussteller ----
-    { id: 'aussteller_firma', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Alfonso Ospina Montes, Inhaber des Handelsbetriebs Miselia Joyas' },
-    { id: 'aussteller_steuernr', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Handelsregistereintrag (Matrícula mercantil) Nr. 1272951-2, Handelskammer Cali' },
+    { id: 'aussteller_firma', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'MISELIA GmbH' },
+    { id: 'aussteller_steuernr', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
     { id: 'aussteller_adresse', abschnitt: 'aussteller', seite: 1, typ: 'a', miselia: true, merken: true },
     { id: 'aussteller_email', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, leerOhne: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
     // ---- Genossenschaftskunde ----
@@ -61,10 +61,10 @@
     { id: 'unterz_name', abschnitt: 'unterschrift', seite: 1, typ: 't', miselia: true, merken: true },
     FIRMA_STIL === 'lang'
       ? { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_firma' } }
-      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'Miselia Joyas' },
+      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'MISELIA GmbH', veraltet: ['Miselia Joyas'] },
     FIRMA_STIL === 'lang'
       ? { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_steuernr' } }
-      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'Nr. 1272951-2' },
+      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127'] },
     // ---- Claves internas (no se imprimen) ----
     { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
     { id: 'manuell', typ: 't', intern: true }                          // ids de los campos automáticos que la persona corrigió a mano
@@ -137,6 +137,7 @@
       vorlage: null, hell: false,
       worte: { anzahlung: 'Anticipo', rest: 'Saldo', gesamt: 'Pago total' },
       defaults: {
+        firma: 'Miselia Joyas',
         aussteller_firma: 'Alfonso Ospina Montes, titular del establecimiento de comercio Miselia Joyas',
         aussteller_steuernr: 'Matrícula mercantil 1272951-2, Cámara de Comercio de Cali',
         frist: '30 días',
@@ -148,10 +149,11 @@
       vorlage: null, hell: false,
       worte: { anzahlung: 'Acompte', rest: 'Solde', gesamt: 'Paiement intégral' },
       defaults: {
-        aussteller_firma: 'Alfonso Ospina Montes, titulaire de l’établissement commercial Miselia Joyas',
-        aussteller_steuernr: 'Registre du commerce (matrícula mercantil) n°\u00A01272951-2, Chambre de commerce de Cali',
+        aussteller_firma: 'MISELIA GmbH',
+        aussteller_steuernr: 'Numéro d’entreprise CHE-483.014.160, société à responsabilité limitée',
         frist: '30\u00A0jours',
-        steuer_id: 'N°\u00A01272951-2'
+        firma: 'MISELIA GmbH',
+        steuer_id: 'CHE-483.014.160'
       },
       vorschlag: { zahlung: ['Acompte', 'Solde', 'Paiement intégral'], frist: ['10\u00A0jours', '20\u00A0jours', '30\u00A0jours'] }
     }

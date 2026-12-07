@@ -504,6 +504,19 @@
       bzSetzen(p.getAttribute('data-key'), { fx: fx, fy: fy }); bzPlan(p.getAttribute('data-key'));
     }
 
+    // Texto de un campo del documento. El número de empresa suizo («CHE-483.014.160») va siempre dentro de un <span> con white-space:nowrap: no se parte entre líneas
+    // (el estilo se pone por CSSOM, no como atributo, para que la CSP de la página lo admita; el texto sigue entrando por textContent / nodos de texto).
+    var UID = /CHE-\d{3}\.\d{3}\.\d{3}/;
+    function textoEn(el, t) {
+      var m = UID.exec(t), tiene = !!el.querySelector('span[data-uid]');
+      if (!m) { if (el.textContent !== t || tiene) el.textContent = t; return; }
+      if (el.textContent === t && tiene) return;
+      el.textContent = '';
+      if (m.index) el.appendChild(document.createTextNode(t.slice(0, m.index)));
+      var sp = document.createElement('span'); sp.setAttribute('data-uid', '1'); sp.style.whiteSpace = 'nowrap'; sp.textContent = m[0]; el.appendChild(sp);
+      if (m.index + m[0].length < t.length) el.appendChild(document.createTextNode(t.slice(m.index + m[0].length)));
+    }
+
     function rendern() {
       var calc = rechnen();
       slotKnoten.forEach(function (el) {
@@ -523,7 +536,7 @@
           return;
         }
         var t = anzeige(key, typ, s);
-        if (el.textContent !== t) el.textContent = t;
+        textoEn(el, t);
         el.classList.toggle('ok', t.trim() !== '');
         if (link) {
           var v = S[id] || '', href = '';
@@ -1551,6 +1564,14 @@
       });
       form.addEventListener('focusout', onEvent);
       document.addEventListener('click', onClick);
+      // clic en un campo de la hoja = ir a su campo del formulario (en su paso y con el bloque plegado abierto) y escribir ahí
+      doc.addEventListener('click', function (e) {
+        var t = e.target.closest && e.target.closest('[data-slot]');
+        if (!t || (e.target.closest && e.target.closest('a')) || String(window.getSelection && window.getSelection() || '') !== '') return;
+        var key = keyVon(t); if (!$('[data-feld="' + key + '"]', form)) return;
+        document.body.classList.remove('vorschau-offen');
+        zeigeUndFokus(key);
+      });
       // al salir (cerrar, recargar, cambiar de pestaña) se guarda lo último que se escribió
       window.addEventListener('pagehide', function () { if (schmutzig) speichernJetzt(); });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && schmutzig) speichernJetzt(); });

@@ -180,6 +180,7 @@ input[type=date]{color-scheme:var(--a-schema)}
 .fm-modal-knoepfe .fm-btn{flex:1 1 auto}
 @media print{.fm-modal,.fm-banner{display:none!important}}
 @media screen{.doc [data-aktiv]{outline:2px solid var(--a-fokus);outline-offset:2px}}
+@media screen{.doc [data-slot]{cursor:text}}
 
 /* ---------- impresión: solo el documento, 1:1, A4 ---------- */
 @media print{
