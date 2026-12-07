@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Miselia Joyas · Invoice</title>
+<link rel="stylesheet" href="../../../dokumente/recursos/app.css">
+<link rel="stylesheet" href="../../../dokumente/recursos/rechnung.css">
+</head>
+<body data-formato="rechnung" data-lang="en">
+<!--
+  Documento en vivo: la plantilla del idioma «en». Cada hueco variable lleva data-slot="<id>" (campo) o data-calc="<id>" (calculado);
+  los ids son los del registro recursos/slots/rechnung.js. El texto fijo es el aprobado y auditado: no se edita aquí.
+  El formulario (derecha: documento; izquierda: formulario) lo genera recursos/formular.js desde el registro.
+-->
+<div class="app">
+<aside class="formular" id="formular"></aside>
+<main class="vorschau" id="vorschau">
+<div class="doc" id="doc" role="document">
+<div class="page">
+
+  <div class="top"><div class="tag">The highlighted fields are completed before issue</div></div>
+
+  <h1><span class="plus">+</span>Invoice</h1>
+  <p class="sub">Miselia Joyas · pro Miselia Humanitaria</p>
+
+  <div class="meta">
+    <div><span class="lab">Invoice number</span><span class="f" data-slot="nummer"></span></div>
+    <div><span class="lab">Issue date</span><span class="f" data-slot="datum"></span></div>
+    <div><span class="lab">Due date</span><span class="f" data-slot="faellig"></span></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3><span class="plus">+</span>Issued by</h3>
+      <dl class="d">
+        <dt>Name or business name</dt><dd><span class="f" data-slot="aussteller_firma"></span></dd>
+        <dt>Tax identification</dt><dd><span class="f" data-slot="aussteller_steuernr"></span></dd>
+        <dt>Address</dt><dd><span class="f" data-slot="aussteller_adresse"></span></dd>
+        <dt>Email</dt><dd><span class="f" data-slot="aussteller_email"></span></dd>
+      </dl>
+    </div>
+    <div>
+      <h3><span class="plus">+</span>Cooperative client</h3>
+      <dl class="d">
+        <dt>Name or business name</dt><dd><span class="f" data-slot="kunde_name"></span></dd>
+        <dt>ID document</dt><dd><span class="f" data-slot="kunde_ausweis"></span></dd>
+        <dt>Address</dt><dd><span class="f" data-slot="kunde_adresse"></span></dd>
+        <dt>Email</dt><dd><span class="f" data-slot="kunde_email"></span></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="cols su1">
+    <div>
+      <dl class="d">
+        <dt>Purchase contract</dt><dd><span class="f" data-slot="vertrag"></span></dd>
+        <dt>Payment invoiced</dt><dd><span class="f" data-slot="zahlung"></span></dd>
+      </dl>
+    </div>
+    <div>
+      <dl class="d">
+        <dt>Design accepted on</dt><dd><span class="f" data-slot="design_datum"></span></dd>
+        <dt>Production batch</dt><dd><span class="f" data-slot="charge"></span></dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3><span class="plus">+</span>Details</h3>
+  <table class="c">
+    <thead><tr><th>Description</th><th class="n su2">Qty</th><th class="n su3">Unit price</th><th class="n su3">Total</th></tr></thead>
+    <tbody>
+      <tr><td><span class="f" data-slot="pos1" data-teil="leistung"></span></td><td class="n"><span class="f" data-slot="pos1" data-teil="menge"></span></td><td class="n"><span class="f" data-slot="pos1" data-teil="preis"></span></td><td class="n"><span class="f" data-calc="zeile1"></span></td></tr>
+      <tr><td><span class="f" data-slot="pos2" data-teil="leistung"></span></td><td class="n"><span class="f" data-slot="pos2" data-teil="menge"></span></td><td class="n"><span class="f" data-slot="pos2" data-teil="preis"></span></td><td class="n"><span class="f" data-calc="zeile2"></span></td></tr>
+      <tr><td><span class="f" data-slot="pos3" data-teil="leistung"></span></td><td class="n"><span class="f" data-slot="pos3" data-teil="menge"></span></td><td class="n"><span class="f" data-slot="pos3" data-teil="preis"></span></td><td class="n"><span class="f" data-calc="zeile3"></span></td></tr>
+      <tr><td><span class="f" data-slot="pos4" data-teil="leistung"></span></td><td class="n"><span class="f" data-slot="pos4" data-teil="menge"></span></td><td class="n"><span class="f" data-slot="pos4" data-teil="preis"></span></td><td class="n"><span class="f" data-calc="zeile4"></span></td></tr>
+      <tr class="extra" hidden><td><span class="f" data-slot="pos5" data-teil="leistung"></span></td><td class="n"><span class="f" data-slot="pos5" data-teil="menge"></span></td><td class="n"><span class="f" data-slot="pos5" data-teil="preis"></span></td><td class="n"><span class="f" data-calc="zeile5"></span></td></tr>
+      <tr class="extra" hidden><td><span class="f" data-slot="pos6" data-teil="leistung"></span></td><td class="n"><span class="f" data-slot="pos6" data-teil="menge"></span></td><td class="n"><span class="f" data-slot="pos6" data-teil="preis"></span></td><td class="n"><span class="f" data-calc="zeile6"></span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="tot">
+    <div class="letras">
+      <span class="lab">Total in words</span>
+      <span class="f w" data-slot="total_worten"></span>
+    </div>
+    <table>
+      <tr><td>Subtotal</td><td><span class="f su4" data-calc="zwischensumme"></span></td></tr>
+      <tr><td>Tax (if any) <span class="f inl su5" data-slot="steuer_satz"></span></td><td><span class="f su4" data-calc="steuer"></span></td></tr>
+      <tr class="t"><td>Total <span class="f inl su5" data-slot="waehrung"></span></td><td><span class="f su4" data-calc="total"></span></td></tr>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3><span class="plus">+</span>Payment details</h3>
+      <dl class="d">
+        <dt>Account holder</dt><dd><span class="f" data-slot="konto_inhaber"></span></dd>
+        <dt>Bank</dt><dd><span class="f" data-slot="bank"></span></dd>
+        <dt>Account number / IBAN</dt><dd><span class="f" data-slot="iban"></span></dd>
+        <dt>BIC / SWIFT</dt><dd><span class="f" data-slot="bic"></span></dd>
+        <dt>Payment reference</dt><dd><span class="f" data-slot="referenz"></span></dd>
+      </dl>
+    </div>
+    <div>
+      <h3><span class="plus">+</span>Payment terms</h3>
+      <dl class="d">
+        <dt>Payment period</dt><dd><span class="f" data-slot="frist"></span></dd>
+      </dl>
+      <p class="nota">Please pay by bank transfer to the account shown and quote the number of this invoice as the payment reference.</p>
+      <p class="nota"><span class="f w" data-slot="hinweis"></span></p>
+    </div>
+  </div>
+
+  <div class="firma">
+    <div>
+      <div class="line"></div>
+      <p><span class="lab">Signature</span><br><span class="f" data-slot="unterz_name"></span></p>
+    </div>
+    <div>
+      <div class="line su6"></div>
+      <p><span class="f inl" data-slot="firma"></span> <span class="f inl su7" data-slot="steuer_id"></span></p>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>Thank you for being part of the chain.</b></span><span>Miselia Joyas pro Miselia Humanitaria</span></div>
+</div>
+</div>
+</main>
+</div>
+<script src="../../../dokumente/recursos/nucleo.js"></script>
+<script src="../../../dokumente/recursos/daten.js"></script>
+<script src="../../../dokumente/recursos/texte.en.js"></script>
+<script src="../../../dokumente/recursos/slots/rechnung.js"></script>
+<script src="../../../dokumente/recursos/speicher.js"></script>
+<script src="../../../dokumente/recursos/formular.js"></script>
+</body>
+</html>

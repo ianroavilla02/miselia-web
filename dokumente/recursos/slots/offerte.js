@@ -158,6 +158,17 @@
         kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
       },
       vorschlag: { p02_linie: ['Collezione', 'Su misura', 'Personalizzabile', 'Pezzo unico'] }
+    },
+    en: {
+      vorlage: null, hell: false,
+      max: { fuer: 26 },
+      defaults: {
+        garantie: 'Guarantee of 24\u00A0months: manufacture, assembly, soldering, setting, clasps and finishing.',
+        aussteller_name: 'Alfonso Ospina Montes, owner of the commercial establishment Miselia Joyas',
+        aussteller_steuernr: 'Registration 1272951-2, Cali Chamber of Commerce',
+        kontakt: 'miselia@miseliaschmuck.com · 078\u00A0665\u00A067\u00A043'
+      },
+      vorschlag: { p02_linie: ['Collection', 'Bespoke', 'Customisable', 'Unique piece'] }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
