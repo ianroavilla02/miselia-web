@@ -263,8 +263,8 @@
   //          Credit Suisse, Valiant, Bank Cler, Julius Bär, Vontobel, Lombard Odier, Pictet, EFG, Swissquote, Bank WIR, Hypothekarbank, Clientis, Neue Aargauer Bank, Bank Linth, TWINT, y del Liechtenstein LLB, LGT Bank y VP Bank
   //   colombiano: Bancolombia, Davivienda, Banco de Bogotá, BBVA Colombia, Banco de Occidente, Banco Popular, AV Villas, Scotiabank Colpatria, Itaú, Banco Caja Social, Banco Agrario, GNB Sudameris, Banco Falabella,
   //          Nequi, Daviplata, Lulo, Nu, Bancoomeva, Banco Pichincha, Bancamía, Banco W, Banco Serfinanza, Banco Finandina, Mibanco, Coopcentral, Citibank Colombia, Movii y RappiPay (Nu y Bold solo como valor completo)
-  var RE_CH_BANK = /kantonal\s*bank|banque\s+cantonale|banca\s+(dello\s+stato|cantonale)|bancastato|cantonal\s+bank|(^|[^a-z0-9])(zkb|bekb|lukb|sgkb|blkb|bcge|bcv|ubs|postfinance|post\s+finance|raiffeisen|migros\s+bank|banque\s+migros|banca\s+migros|credit\s+suisse|valiant|bank\s+cler|julius\s+ba(e)?r|vontobel|lombard\s+odier|pictet|efg\s+bank|swissquote|bank\s+wir|hypothekarbank|clientis|neue\s+aargauer\s+bank|bank\s+linth|twint|liechtensteinische\s+landesbank|llb|lgt\s+(bank|group)|vp\s+bank)(?![a-z0-9])/;
-  var RE_CO_BANK = /(^|[^a-z0-9])(bancolombia|davivienda|davibank|banco\s+(de\s+)?(bogota|occidente|popular|caja\s+social|agrario|av\s*villas|falabella|pichincha|w|serfinanza|finandina|mundo\s+mujer|itau|gnb\s+sudameris|colpatria)|av\s*villas|bbva\s+colombia|scotiabank\s+colpatria|colpatria|itau(\s+(corpbanca|colombia))?|gnb\s+sudameris|nequi|daviplata|lulo(\s+bank)?|nu\s+(bank|colombia)|nubank|bancoomeva|bancamia|mibanco|coopcentral|citibank\s+colombia|movii|rappipay)(?![a-z0-9])|^\s*(nu|bold)\s*$/;
+  var RE_CH_BANK = /kantonal\s*bank|banque\s+cantonale|banca\s+(dello\s+stato|cantonale)|bancastato|cantonal\s+bank|(^|[^a-z0-9])(zkb|bekb|lukb|sgkb|blkb|bcge|ubs|postfinance|post\s+finance|raiffeisen(bank)?(?!\s+bank\s+international)|migros\s*bank|bank\s+coop|banque\s+migros|banca\s+migros|credit\s+suisse|valiant|bank\s+cler|julius\s+ba(e)?r|vontobel|lombard\s+odier|pictet|efg\s+bank|swissquote|bank\s+wir|hypothekarbank|clientis|neue\s+aargauer\s+bank|bank\s+linth|twint|liechtensteinische\s+landesbank|llb(\s+ag)?\s+bank|bank\s+llb(\s+ag)?|lgt\s+(bank|group)|vp\s+bank)(?![a-z0-9])|^\s*(bcv|llb)\s+ag\s*$|^\s*bcv\s*$/;
+  var RE_CO_BANK = /(^|[^a-z0-9])(bancolombia|davivienda|davibank|banco\s+(de\s+)?(bogota|occidente|popular|caja\s+social|agrario|av\s*villas|falabella|w|serfinanza|finandina|mundo\s+mujer|gnb\s+sudameris|colpatria)|av\s*villas|bbva\s+colombia|scotiabank\s+colpatria|colpatria|gnb\s+sudameris|nequi|daviplata|lulo\s+bank|nu\s+(bank|colombia)|nubank|bancoomeva|bancamia|coopcentral|citibank\s+colombia|movii|rappipay)(?![a-z0-9])|^\s*(nu|bold)\s*$/;
   function ohneAkzente(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   // 'co' · 'ch' · null (duda: lo escrito no se atribuye a ningún emisor)
   function emisorClase(v) {
@@ -308,7 +308,7 @@
   function merkenPruefen(R, map, streng, mitBild) {
     var out = {}, bad = false;
     if (!istObjekt(map)) return { ok: false, map: out };
-    var slots = {}; slotsMitSprachen(R).filter(function (s) { return s.merken && s.typ !== 'c' && s.typ !== 'pos'; }).forEach(function (s) { slots[s.id] = s; if (s.merkenEmisor) { slots[s.id + '.ch'] = s; slots[s.id + '.co'] = s; } });
+    var slots = {}; slotsMitSprachen(R).filter(function (s) { return (s.merken || s.merkenBewahren) && s.typ !== 'c' && s.typ !== 'pos'; }).forEach(function (s) { slots[s.id] = s; if (s.merkenEmisor) { slots[s.id + '.ch'] = s; slots[s.id + '.co'] = s; } });
     Object.keys(map).forEach(function (k) {
       if (VERBOTEN.indexOf(k) >= 0 || !eig(slots, k)) { bad = true; return; }
       var s = slots[k];
@@ -444,7 +444,7 @@
     out.lang = lang;
     out.sprachen = R.sprachen;
     out.basis = R;
-    out.slots = R.slots.filter(function (s) { return !(s.ohneSprache && s.ohneSprache.indexOf(lang) >= 0); }).map(function (s) {      // ohneSprache: la clave no existe en esos idiomas
+    out.slots = R.slots.map(function (s) {
       var c = s, d = o.defaults && eig(o.defaults, s.id), v = o.vorschlag && eig(o.vorschlag, s.id), m = o.max && eig(o.max, s.id);
       if (!d && !v && !m) return s;
       c = {}; Object.keys(s).forEach(function (k) { c[k] = s[k]; });
@@ -493,7 +493,7 @@
   function sprachWechsel(RV, RN, S, roh) {
     var out = {}, k;
     for (k in S) if (eig(S, k)) out[k] = S[k];
-    RV.slots.forEach(function (s) { if ((s.ohneSprache && s.ohneSprache.indexOf(RN.lang) >= 0) || (s.nurSprache && s.nurSprache.indexOf(RN.lang) < 0)) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix y, desde M13, el selector de IVA)
+    RV.slots.forEach(function (s) { if (s.nurSprache && s.nurSprache.indexOf(RN.lang) < 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix y, desde M13, el selector de IVA)
     if (RV.ohneSteuer && !RN.ohneSteuer && (roh && eig(roh, RV.ohneSteuer.flag) ? roh[RV.ohneSteuer.flag] : S[RV.ohneSteuer.flag]) === RV.ohneSteuer.wert) { out.steuer_satz = ''; if (eig(out, 'steuer_fix')) out.steuer_fix = ''; }       // M13: «no responsable de IVA» → al pasar a un idioma que no tiene el selector el total no cambia (sin tasa)
     RN.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;
@@ -765,6 +765,16 @@
     if (Math.abs(st - norm) === 1) return { p: p, fix: p + '|' + h + '|' + st, exakt: true };
     u = nettoUnten(x, h); return { p: u.p, fix: '', exakt: u.exakt };
   }
+  // M13: en una cuenta que nació de una Oferta (quelle) con una sola posición de cantidad 1, cambiar «No soy responsable de IVA» no cambia lo que se cobra: el total queda igual.
+  // «Sí» → la posición lleva el total de antes (neto = total, sin impuesto). «No» → el total de antes se separa en neto e impuesto con la fórmula de M11 (nettoAbgeleitet y, si hace falta, steuer_fix).
+  // vorher = total en centavos ANTES del cambio (null si no había). Devuelve true si tocó la posición. Una cuenta hecha a mano (sin quelle) o con más posiciones no se toca.
+  function ohneSteuerUmschalten(R, S, vorher) {
+    if (!R.ohneSteuer || !S.quelle || vorher === null || vorher === undefined || S['pos1.menge'] !== '1') return false;
+    for (var i = 2; i <= (R.maxPos || 0); i++) if (S['pos' + i + '.leistung'] || S['pos' + i + '.menge'] || S['pos' + i + '.preis']) return false;
+    if (S[R.ohneSteuer.flag] === R.ohneSteuer.wert) { S['pos1.preis'] = N.fmt(vorher); if (eig(S, 'steuer_fix')) S.steuer_fix = ''; return true; }
+    var h = String(S.steuer_satz || '').trim() !== '' ? N.hundredths(S.steuer_satz) : null;
+    var u = nettoAbgeleitet(vorher, h); S['pos1.preis'] = N.fmt(u.p); if (eig(S, 'steuer_fix')) S.steuer_fix = u.fix || ''; return true;
+  }
   // Anzahlung a y Rest (t - a) como dos Rechnungen netto. M8 + M10: cada factura sale de su monto del Total de la Offerte, neto = ROUND(monto ÷ (1 + tasa), 2) o el vecino que da el monto exacto (nettoUnten);
   // si el monto no es alcanzable al Rappen (la factura calcula MWST = ROUND(neto × tasa), no hay otro neto), se factura el de abajo y nunca de más. Entonces exakt = false y la suma queda a 1 o 2 Rappen
   // por debajo del Total. M11: igual en la cuenta de cobro en español (el anticipo y el saldo usan la misma fórmula, así que las sumas de neto y de IVA de los dos documentos cuadran).
@@ -826,12 +836,11 @@
     S.design_datum = N.isoOk(SO.annahme_datum) ? SO.annahme_datum : '';       // la aceptación de la Offerte incluye el Entwurf
     if (RR.manuellSlot && eig(S, 'quelle')) S.quelle = ctx.quelle && RE_ID.test(ctx.quelle) ? ctx.quelle : '';
     if (ctx.RO) {
-      var ohneIva = S.ohne_iva === 'ja';                                                                 // M13: quien no es responsable de IVA cobra el valor de la Oferta tal cual, sin sacar impuesto
-      var plan = rechnungsPlan(ctx.RO, SO, ohneIva ? 'brutto' : ctx.betrag), p = plan[art === 'rest' ? 'rest' : (art === 'gesamt' ? 'gesamt' : 'anzahlung')];
+      var plan = rechnungsPlan(ctx.RO, SO, ctx.betrag), p = plan[art === 'rest' ? 'rest' : (art === 'gesamt' ? 'gesamt' : 'anzahlung')];
       S.steuer_satz = plan.steuer_satz;
       if (p) S['pos1.preis'] = N.fmt(p.preis);
-      if (eig(S, 'steuer_fix')) S.steuer_fix = p && p.fix ? p.fix : '';                                  // M10 (no existe en español)
-      if (plan.hinweisBrutto && ctx.hinweisBrutto && !ohneIva) {
+      if (eig(S, 'steuer_fix')) S.steuer_fix = p && p.fix ? p.fix : '';                                  // M10 · M11
+      if (plan.hinweisBrutto && ctx.hinweisBrutto) {
         var zusatz = ctx.hinweisBrutto.replace('{satz}', N.pctAnz(N.fmtPct(SO.mwst_satz)));
         S.hinweis = S.hinweis ? S.hinweis + '\n' + zusatz : zusatz;
       }
@@ -922,7 +931,7 @@
     MAXTEXT: MAXTEXT, MAXBILD: MAXBILD, MAXDOC: MAXDOC, MAXDATEI: MAXDATEI, RE_BILD: RE_BILD,
     SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, wortenFuer: wortenFuer, tauschText: tauschText,
     felder: felder, ids: ids, calcIds: calcIds, slotPorId: slotPorId, leer: leer, startwerte: startwerte, fristTage: fristTage, naechsteNummer: naechsteNummer,
-    serialisieren: serialisieren, anwenden: anwenden, posAnzahl: posAnzahl, wertAusAnzeige: wertAusAnzeige, anzeigeAusWert: anzeigeAusWert,
+    serialisieren: serialisieren, anwenden: anwenden, posAnzahl: posAnzahl, ohneSteuerUmschalten: ohneSteuerUmschalten, wertAusAnzeige: wertAusAnzeige, anzeigeAusWert: anzeigeAusWert,
     neuId: neuId, dokument: dokument, validieren: validieren, pruefeDatei: pruefeDatei, migrierenV1: migrierenV1,
     rechnungAusOfferte: rechnungAusOfferte, rechnungsPlan: rechnungsPlan, betragAusText: betragAusText, duplizieren: duplizieren,
     warnungen: warnungen, titel: titel, dateiname: dateiname,

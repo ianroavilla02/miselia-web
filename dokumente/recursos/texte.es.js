@@ -304,7 +304,7 @@
           zeile3: { etikett: 'Total de la posición 3', dok: '0,00' }, zeile4: { etikett: 'Total de la posición 4', dok: '0,00' },
           zeile5: { etikett: 'Total de la posición 5', dok: '0,00' }, zeile6: { etikett: 'Total de la posición 6', dok: '0,00' },
           zwischensumme: { etikett: 'Subtotal', dok: '0,00' },
-          ohne_iva: { etikett: 'No soy responsable de IVA', platzhalter: '' },
+          ohne_iva: { etikett: 'No responsable de IVA', platzhalter: '' },
           steuer_satz: { etikett: 'Impuestos en %', platzhalter: '%' },
           waehrung: { etikett: 'Moneda', platzhalter: 'CHF' },
           steuer: { etikett: 'Impuestos (si aplica)', dok: '0,00' },

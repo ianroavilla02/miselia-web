@@ -552,7 +552,8 @@
       if (R.ohneSteuer) {                                                             // M13: «no responsable de IVA» → sin línea de impuestos en el formulario ni en el documento
         var ohne = S[R.ohneSteuer.flag] === R.ohneSteuer.wert;
         $$('[data-ohne-steuer]', doc).forEach(function (el) { el.hidden = ohne; });
-        $$('[data-slot-feld="steuer_satz"],[data-calc-feld="steuer"]', form).forEach(function (el) { el.hidden = ohne; });
+        $$('[data-mit-ohne-steuer]', doc).forEach(function (el) { el.hidden = !ohne; });                 // la línea «No responsable de IVA.» bajo el total
+        $$('[data-slot-feld="steuer_satz"],[data-calc-feld="steuer"],[data-calc-feld="zwischensumme"]', form).forEach(function (el) { el.hidden = ohne; });
       }
       var el5 = $$('tr.extra', doc);
       el5.forEach(function (tr) { var n = +(/pos(\d)/.exec(tr.querySelector('[data-slot]').getAttribute('data-slot')) || [0, 0])[1]; tr.hidden = n > posSichtbar; });
@@ -1151,8 +1152,10 @@
       if (e.type === 'input' && el.type === 'radio') return;
       if (e.type === 'focusout' && el.type === 'radio') return;
       if (e.type === 'change' && el.type !== 'radio' && typen[key] !== 'd') { /* 'change' ya lo cubre focusout; evita doble paso */ }
-      var vorher = S[key];
+      var vorher = S[key], umschalten = !!R.ohneSteuer && key === R.ohneSteuer.flag, totalVorher = null;
+      if (umschalten) { var c0 = rechnen().total; totalVorher = c0 ? N.cents(c0) : null; }       // M13: lo que se cobraba antes de cambiar el selector
       if (uebernehmen(el, phase) === false) return;
+      if (umschalten && S[key] !== vorher && D.ohneSteuerUmschalten(R, S, totalVorher)) feldSetzen('pos1.preis');       // una cuenta que nació de una Oferta sigue cobrando lo mismo
       if (phase === 'input') getippt[key] = true;                     // se escribió algo en este campo desde que recibió el foco
       if (phase === 'blur') {
         var warGetippt = !!getippt[key]; delete getippt[key];
