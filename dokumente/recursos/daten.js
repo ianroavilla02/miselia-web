@@ -500,7 +500,7 @@
     // Vale en los dos sentidos y para «Sí» (el total no cambia), «No» al 19 % y una factura suiza con su MWST. Entre idiomas del mismo emisor no cambia nada. Las Ofertas no se tocan.
     var keep = N.SPRACHE, wAlt = null;       // el total en letras de origen se calcula antes de vaciar la tasa: es el total que la persona veía
     if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') { N.setSprache(RV.lang); wAlt = wortenFuer(RV, roh ? anwenden(RV, roh, leer(RV)) : S); N.setSprache(keep); }
-    if (kreuztEmisor(RV, RN)) { out.steuer_satz = ''; if (eig(out, 'steuer_fix')) out.steuer_fix = ''; }
+    if (kreuztEmisor(RV, RN)) out.steuer_satz = '';       // steuer_fix se queda: sin tasa no se aplica, y si la persona vuelve a escribir la misma tasa (ida y vuelta) la cuenta cobra exacto otra vez (M10)
     if (RN.ohneSteuer && out[RN.ohneSteuer.flag] === '') { var sf = slotPorId(RN, RN.ohneSteuer.flag); if (sf && typeof sf.default === 'string') out[sf.id] = sf.default; }       // el selector de IVA arranca en «No» al volver a español (CFO); no sigue al documento
     RN.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;

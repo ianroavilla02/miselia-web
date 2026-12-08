@@ -1426,7 +1426,7 @@
         rendern(); warnungenInline(); planSpeichern();
       });
     }
-    // Cambiar de idioma: se guarda lo escrito y se abre la página del otro idioma con el mismo ?id= (los datos no cambian, solo se muestran en el otro formato).
+    // Cambiar de idioma: se guarda lo escrito y se abre la página del otro idioma con el mismo ?id= (al abrirla en el otro emisor, es ↔ resto, la factura pierde su tasa de impuestos y avisa: M15; lo demás solo cambia de formato).
     // En la plantilla en blanco (?leer=1) no se guarda nada y se conserva ?leer=1.
     function spracheWechseln(l) {
       if (l === LANG || N.PUBLICADOS.indexOf(l) < 0) return;
@@ -1647,7 +1647,7 @@
       kunden = lokal.kundenLesen();
       if (rec) {
         recId = rec.id; erstellt = rec.erstellt; nrVerbraucht = true; S = D.anwenden(R, rec.daten, D.leer(R));
-        if (rec.lang !== LANG) { S = D.sprachWechsel(D.ausSprache(R, rec.lang), R, S, rec.daten); spracheGewechselt = true; steuerOffen = fmt === 'rechnung' && D.emisorVon(rec.lang) !== D.emisorVon(LANG); }       // M15: el documento venía del otro emisor; D.sprachWechsel dejó la tasa vacía
+        if (rec.lang !== LANG) { S = D.sprachWechsel(D.ausSprache(R, rec.lang), R, S, rec.daten); spracheGewechselt = true; steuerOffen = D.kreuztEmisor(D.ausSprache(R, rec.lang), R); }       // M15: el documento venía del otro emisor; D.sprachWechsel dejó la tasa vacía
         D.laden(R, S);
       }
       else {

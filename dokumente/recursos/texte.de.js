@@ -26,7 +26,7 @@
       nichtGefunden: 'Dieses Dokument wurde nicht gefunden. Es wurde ein neues begonnen.',
       migriert: 'Ihr früherer Entwurf wurde in die Dokumentenliste übernommen.',
       migriertHinweis: 'Ein Wert aus dem früheren Entwurf konnte nicht übernommen werden: {liste}.',
-      steuerPruefen: 'Steuersatz prüfen: Das Dokument kam von einem anderen Aussteller. Der Satz wurde geleert.',
+      steuerPruefen: 'Prüfen Sie den Steuersatz: Das Dokument kam von einem anderen Aussteller. Der Satz wurde geleert.',
       ueberlauf: 'Der Inhalt passt nicht mehr auf die Seite ({felder}). Kürzen Sie die Texte oder entfernen Sie eine Zeile.',
       zaehler: '{n} / {max}',
       zuLang: 'Für die Titelseite zu lang: bitte kürzen.',
