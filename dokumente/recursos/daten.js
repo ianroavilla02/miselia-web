@@ -434,7 +434,7 @@
     out.lang = lang;
     out.sprachen = R.sprachen;
     out.basis = R;
-    out.slots = R.slots.map(function (s) {
+    out.slots = R.slots.filter(function (s) { return !(s.ohneSprache && s.ohneSprache.indexOf(lang) >= 0); }).map(function (s) {      // ohneSprache: la clave no existe en esos idiomas
       var c = s, d = o.defaults && eig(o.defaults, s.id), v = o.vorschlag && eig(o.vorschlag, s.id), m = o.max && eig(o.max, s.id);
       if (!d && !v && !m) return s;
       c = {}; Object.keys(s).forEach(function (k) { c[k] = s[k]; });
@@ -471,6 +471,7 @@
   function sprachWechsel(RV, RN, S) {
     var out = {}, k;
     for (k in S) if (eig(S, k)) out[k] = S[k];
+    RV.slots.forEach(function (s) { if (s.ohneSprache && s.ohneSprache.indexOf(RN.lang) >= 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix en español)
     RN.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;
       var v = out[s.id]; if (typeof v !== 'string' || v === '') return;
@@ -728,13 +729,37 @@
     }
     return { p: best.p, exakt: false };
   }
-  // Anzahlung a y Rest (t - a) como dos Rechnungen netto. La Anzahlung se factura exacta: neto = ROUND(a ÷ (1 + tasa), 2), y si ese neto no da `a` se busca el vecino que sí (nettoFuer). El Rest es lo que falta
-  // para el Total; si su neto no es alcanzable al Rappen la suma de las dos facturas queda a un Rappen del Total (exakt = false). Solo si la Anzahlung misma no es alcanzable
-  // (o en los idiomas de MODUL_UNVERAENDERT) se corre un Rappen la Anzahlung para que la suma cierre exacta.
+  // M10: el neto p tal que p + MWST(p) = x; si x no es alcanzable al Rappen (con 8.1 % cae en ~7 % de los montos: el bruto salta de x - 1 a x + 1, un empate), el neto de abajo,
+  // el que queda en x - 1. Nunca se factura de más. Es el respaldo de nettoAbgeleitet; el español sigue con nettoFuer.
+  function nettoUnten(x, h) {
+    if (h === null || h === 0) return { p: x, exakt: true };
+    var p0 = N.mulDiv(x, 10000, 10000 + h), best = null;
+    for (var d = -3; d <= 3; d++) {
+      var p = p0 + d, b = bruttoVon(p, h);
+      if (b === x) return { p: p, exakt: true };
+      if (b < x && (best === null || p > best)) best = p;
+    }
+    return { p: best, exakt: false };
+  }
+  // M10: la factura cobra exactamente `x` (el monto de la Offerte). Neto = ROUND(x ÷ (1 + tasa), 2) y MWST = x - neto. La Rechnung calcula MWST = ROUND(neto × tasa): casi siempre da lo mismo; cuando difiere
+  // (1 Rappen, ~7 % de los montos con 8.1 %) se guarda en `fix` («neto|tasa|MWST», clave interna steuer_fix) y la Rechnung usa esa MWST mientras el neto y la tasa sigan siendo esos.
+  // Si por alguna razón la diferencia pasara de 1 Rappen no se deriva nada: queda el neto de abajo (nettoUnten) y nunca se factura de más.
+  function nettoAbgeleitet(x, h) {
+    if (h === null || h === 0) return { p: x, fix: '', exakt: true };
+    var u;
+    if (x < 0) { u = nettoUnten(x, h); return { p: u.p, fix: '', exakt: u.exakt }; }
+    var p = N.mulDiv(x, 10000, 10000 + h), st = x - p, norm = N.mulDiv(p, h, 10000);
+    if (st === norm) return { p: p, fix: '', exakt: true };
+    if (Math.abs(st - norm) === 1) return { p: p, fix: p + '|' + h + '|' + st, exakt: true };
+    u = nettoUnten(x, h); return { p: u.p, fix: '', exakt: u.exakt };
+  }
+  // Anzahlung a y Rest (t - a) como dos Rechnungen netto. M8 + M10: cada factura sale de su monto del Total de la Offerte, neto = ROUND(monto ÷ (1 + tasa), 2) o el vecino que da el monto exacto (nettoUnten);
+  // si el monto no es alcanzable al Rappen (la factura calcula MWST = ROUND(neto × tasa), no hay otro neto), se factura el de abajo y nunca de más. Entonces exakt = false y la suma queda a 1 o 2 Rappen
+  // por debajo del Total. Solo en los idiomas de MODUL_UNVERAENDERT (es) sigue la regla de antes: se corre un Rappen la Anzahlung para que la suma cierre exacta.
   function zahlungsPaar(t, a, h, summeVor) {
     if (h === null || h === 0) return { p1: a, p2: t - a, exakt: true };
+    if (!summeVor) { var u1 = nettoAbgeleitet(a, h), u2 = nettoAbgeleitet(t - a, h); return { p1: u1.p, p2: u2.p, f1: u1.fix, f2: u2.fix, exakt: u1.exakt && u2.exakt }; }     // M10: cada factura cobra su monto exacto
     var n1 = nettoFuer(a, h);
-    if (!summeVor && n1.exakt) { var n2 = nettoFuer(t - a, h); return { p1: n1.p, p2: n2.p, exakt: n2.exakt }; }
     var p0 = n1.p, cands = [], d;
     for (d = -4; d <= 4; d++) cands.push(p0 + d);
     cands.sort(function (x, y) { return (Math.abs(bruttoVon(x, h) - a) - Math.abs(bruttoVon(y, h) - a)) || (x - y); });
@@ -762,6 +787,8 @@
     if (a === null && teile) a = teile.a;                                  // …y si no, el porcentaje
     var rest = (a !== null && t !== null) ? t - a : betragAusText(SO.restbetrag);
     if (a === null && rest !== null && t !== null) a = t - rest;
+    var unv = MODUL_UNVERAENDERT.indexOf(RO.lang) >= 0;
+    var netto = unv ? function (x, hh) { return { p: nettoFuer(x, hh).p, fix: '' }; } : nettoAbgeleitet;     // M10: fuera de es, cada factura cobra exactamente su monto
     var out = { t: t, z: z, anzahlung: null, rest: null, gesamt: null, exakt: true, hinweisBrutto: betrag === 'brutto' && h !== null };
     if (betrag === 'brutto') {
       out.steuer_satz = '';
@@ -772,12 +799,12 @@
     }
     out.steuer_satz = SO.mwst_satz === undefined ? '' : String(SO.mwst_satz);
     if (t !== null && a !== null && rest !== null) {
-      var par = zahlungsPaar(t, a, h, MODUL_UNVERAENDERT.indexOf(RO.lang) >= 0);
-      out.anzahlung = { preis: par.p1 }; out.rest = { preis: par.p2 }; out.exakt = par.exakt;
-    } else if (a !== null) out.anzahlung = { preis: nettoFuer(a, h).p };
-    else if (rest !== null) out.rest = { preis: nettoFuer(rest, h).p };
+      var par = zahlungsPaar(t, a, h, unv);
+      out.anzahlung = { preis: par.p1, fix: par.f1 || '' }; out.rest = { preis: par.p2, fix: par.f2 || '' }; out.exakt = par.exakt;
+    } else if (a !== null) { var na = netto(a, h); out.anzahlung = { preis: na.p, fix: na.fix }; }
+    else if (rest !== null) { var nr = netto(rest, h); out.rest = { preis: nr.p, fix: nr.fix }; }
     if (z !== null) out.gesamt = { preis: z };                              // la Offerte calcula su Total como neto + MWST: el neto es el neto
-    else if (t !== null) out.gesamt = { preis: nettoFuer(t, h).p };
+    else if (t !== null) { var ng = netto(t, h); out.gesamt = { preis: ng.p, fix: ng.fix }; }
     return out;
   }
   // Offerte-S -> Rechnung-S. art: 'anzahlung' | 'rest' | 'gesamt'.
@@ -799,6 +826,7 @@
       var plan = rechnungsPlan(ctx.RO, SO, ctx.betrag), p = plan[art === 'rest' ? 'rest' : (art === 'gesamt' ? 'gesamt' : 'anzahlung')];
       S.steuer_satz = plan.steuer_satz;
       if (p) S['pos1.preis'] = N.fmt(p.preis);
+      if (eig(S, 'steuer_fix')) S.steuer_fix = p && p.fix ? p.fix : '';                                  // M10 (no existe en español)
       if (plan.hinweisBrutto && ctx.hinweisBrutto) {
         var zusatz = ctx.hinweisBrutto.replace('{satz}', N.pctAnz(N.fmtPct(SO.mwst_satz)));
         S.hinweis = S.hinweis ? S.hinweis + '\n' + zusatz : zusatz;

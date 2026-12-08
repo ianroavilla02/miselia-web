@@ -67,7 +67,10 @@
       : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, merkenEmisor: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127', 'N.\u00A0127', 'Br. 127'] },
     // ---- Claves internas (no se imprimen) ----
     { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
-    { id: 'manuell', typ: 't', intern: true }                          // ids de los campos automáticos que la persona corrigió a mano
+    { id: 'manuell', typ: 't', intern: true },                         // ids de los campos automáticos que la persona corrigió a mano
+    // M10: la Rechnung nacida de una Offerte cobra exactamente su monto aunque con la MWST de 8.1 % ese monto no sea alcanzable al Rappen. Guarda «neto|tasa en centésimas|MWST en Rappen» (p. ej. 252499|810|20453)
+    // y `rechnen` usa esa MWST solo mientras el neto y la tasa sigan siendo esos y la diferencia con ROUND(neto × tasa) sea de 1 Rappen; si la persona cambia el precio o la tasa, deja de valer sola. No existe en español.
+    { id: 'steuer_fix', typ: 't', intern: true, ohneSprache: ['es'] }
   ];
 
   var MAXPOS = 6;
@@ -125,6 +128,10 @@
       if (Math.abs(summe) > TOPE) out.gross = true;
       if (out.gross || !irgend) { out.zwischensumme = ''; out.steuer = ''; out.total = ''; return out; }
       var h = N.hundredths(S.steuer_satz), st = (h === null) ? null : N.mulDiv(summe, h, 10000);
+      if (st !== null && typeof S.steuer_fix === 'string' && S.steuer_fix) {                               // M10: MWST derivada del monto (ver el slot steuer_fix)
+        var fx = /^(\d{1,12})\|(\d{1,5})\|(\d{1,12})$/.exec(S.steuer_fix);
+        if (fx && +fx[1] === summe && +fx[2] === h && Math.abs(+fx[3] - st) === 1) st = +fx[3];
+      }
       out.zwischensumme = N.fmt(summe);
       out.steuer = st === null ? '' : N.fmt(st);
       out.total = N.fmt(summe + (st || 0));
