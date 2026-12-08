@@ -26,6 +26,7 @@
       nichtGefunden: 'This document was not found. A new one has been started.',
       migriert: 'Your earlier draft has been moved to the list of documents.',
       migriertHinweis: 'A value from the earlier draft could not be carried over: {liste}.',
+      steuerPruefen: 'Check the tax rate: the document came from a different issuer. The rate has been cleared.',
       ueberlauf: 'The content no longer fits on the page ({felder}). Shorten the texts or remove a line.',
       zaehler: '{n} / {max}',
       zuLang: 'Too long for the cover page: please shorten it.',

@@ -26,6 +26,7 @@
       nichtGefunden: 'Questo documento non è stato trovato. Ne è stato iniziato uno nuovo.',
       migriert: 'La Sua bozza precedente è stata riportata nell’elenco dei documenti.',
       migriertHinweis: 'Non è stato possibile riprendere un valore della bozza precedente: {liste}.',
+      steuerPruefen: 'Verifichi l’aliquota: il documento proveniva da un altro emittente. L’aliquota è stata cancellata.',
       ueberlauf: 'Il contenuto non sta più nella pagina ({felder}). Accorci i testi o elimini una riga.',
       zaehler: '{n} / {max}',
       zuLang: 'Troppo lungo per la copertina: lo accorci, per favore.',

@@ -27,6 +27,7 @@
       nichtGefunden: 'Ce document est introuvable. Un nouveau document a été commencé.',
       migriert: 'Votre brouillon précédent a été repris dans la liste des documents.',
       migriertHinweis: 'Une valeur du brouillon précédent n’a pas pu être reprise\u00a0: {liste}.',
+      steuerPruefen: 'Vérifiez le taux\u00a0: le document venait d’un autre émetteur. Le taux a été effacé.',
       ueberlauf: 'Le contenu ne tient plus sur la page ({felder}). Raccourcissez les textes ou supprimez une ligne.',
       zaehler: '{n} / {max}',
       zuLang: 'Trop long pour la page de couverture\u00a0: veuillez raccourcir.',

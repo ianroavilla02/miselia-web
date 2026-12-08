@@ -227,6 +227,7 @@
     var auto = { worten: true }, posSichtbar = R.grundPos || 0;
     var lokal = root.Speicher.lokal, REGS = {};
     Object.keys(root.Dokumente.slots).forEach(function (k) { REGS[k] = D.fuerSprache(root.Dokumente.slots[k], LANG); });
+    var steuerOffen = false;                     // M15: el documento cambió de emisor y la tasa quedó vacía: el aviso sigue hasta que la persona la toque
     var spracheGewechselt = false;               // el documento abierto se llenó en el otro idioma: se pasa a este y se guarda así
     var serienStand = {}, kunden = [], nrVerbraucht = false;      // consecutivo, lista de clientes, ¿el número de este documento ya salió de la serie?
     // formulario guiado: pasos (secciones), bloques plegables, paso actual
@@ -1155,6 +1156,7 @@
       var vorher = S[key], umschalten = !!R.ohneSteuer && key === R.ohneSteuer.flag, totalVorher = null;
       if (umschalten) { var c0 = rechnen().total; totalVorher = c0 ? N.cents(c0) : null; }       // M13: lo que se cobraba antes de cambiar el selector
       if (uebernehmen(el, phase) === false) return;
+      if (steuerOffen && S[key] !== vorher && (key === 'steuer_satz' || umschalten)) { steuerOffen = false; hinweis(hinweisBasis()); }       // M15: ya la revisó
       if (umschalten && S[key] !== vorher && D.ohneSteuerUmschalten(R, S, totalVorher)) feldSetzen('pos1.preis');       // una cuenta que nació de una Oferta sigue cobrando lo mismo
       if (phase === 'input') getippt[key] = true;                     // se escribió algo en este campo desde que recibió el foco
       if (phase === 'blur') {
@@ -1187,6 +1189,7 @@
     /* ---------- persistencia ---------- */
     function meldungStatus(text, warn) { if (statusEl) { statusEl.textContent = text; statusEl.classList.toggle('warn', !!warn); } }
     function hinweis(text) { if (!hinweisEl) return; hinweisEl.textContent = text; hinweisEl.hidden = !text; }
+    function hinweisBasis() { return [store && store.fluechtig ? T.app.speicherNichtVerfuegbar : '', steuerOffen ? T.app.steuerPruefen : ''].filter(Boolean).join(' '); }
     // Copia de rescate síncrona (localStorage, sin imágenes): si la página se cierra antes de que IndexedDB termine, el cambio se recupera al volver a abrir.
     function rettungSchreiben() {
       try {
@@ -1215,7 +1218,7 @@
           if (v0 === aenderung) { schmutzig = false; try { localStorage.removeItem('miselia.rettung.' + fmt); } catch (x) { /* nada */ } }
           speicherFehler = false;
           erinnern();
-          meldungStatus(fmtT(store.fluechtig ? T.app.status.nurSpeicher : T.app.status.gespeichert, { zeit: hhmm(new Date(jetzt)) }), false); hinweis(store.fluechtig ? T.app.speicherNichtVerfuegbar : '');
+          meldungStatus(fmtT(store.fluechtig ? T.app.status.nurSpeicher : T.app.status.gespeichert, { zeit: hhmm(new Date(jetzt)) }), false); hinweis(hinweisBasis());
           try { history.replaceState(null, '', '?id=' + encodeURIComponent(recId) + hashSchritt()); } catch (x) { /* nada */ }
           if (!store.persistentAnfrage) { store.persistentAnfrage = true; store.persistent(); }
           return true;
@@ -1644,7 +1647,7 @@
       kunden = lokal.kundenLesen();
       if (rec) {
         recId = rec.id; erstellt = rec.erstellt; nrVerbraucht = true; S = D.anwenden(R, rec.daten, D.leer(R));
-        if (rec.lang !== LANG) { S = D.sprachWechsel(D.ausSprache(R, rec.lang), R, S, rec.daten); spracheGewechselt = true; }
+        if (rec.lang !== LANG) { S = D.sprachWechsel(D.ausSprache(R, rec.lang), R, S, rec.daten); spracheGewechselt = true; steuerOffen = fmt === 'rechnung' && D.emisorVon(rec.lang) !== D.emisorVon(LANG); }       // M15: el documento venía del otro emisor; D.sprachWechsel dejó la tasa vacía
         D.laden(R, S);
       }
       else {
@@ -1667,6 +1670,7 @@
       if (ctx.wanted && !rec && persistieren) meldungStatus(T.app.nichtGefunden, true);
       if (ctx.mig && ctx.mig.n) { hinweis(T.app.migriert + (ctx.mig.hinweise.length ? ' ' + fmtT(T.app.migriertHinweis, { liste: ctx.mig.hinweise.join(', ') }) : '')); }
       if (store && store.fluechtig) hinweis(T.app.speicherNichtVerfuegbar);
+      if (steuerOffen) hinweis((hinweisEl && !hinweisEl.hidden && hinweisEl.textContent ? hinweisEl.textContent + ' ' : '') + T.app.steuerPruefen);
       if (!recId && persistieren) { /* documento nuevo: se guarda con el primer cambio */ }
       else if (recId) meldungStatus(fmtT(store && store.fluechtig ? T.app.status.nurSpeicher : T.app.status.gespeichert, { zeit: hhmm(new Date(rec.aktualisiert)) }), false);
     });

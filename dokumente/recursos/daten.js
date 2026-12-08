@@ -259,10 +259,10 @@
   var RE_CO_MEHR = /(^|[^A-Za-zÀ-ÿ])(Bancolombia|Davivienda|Nequi|Daviplata|Colpatria|Bancoomeva|Banco\s+(de\s+)?(Bogot[áa]|Occidente|Popular|Caja\s+Social|Agrario|AV\s*Villas)|BBVA\s+Colombia|Ita[úu]\s+Colombia|Lulo\s+Bank|Cuenta\s+(de\s+)?(ahorros|corriente)|Cta\.?\s*(de\s+)?(ahorros|corriente)|Miselia\s+Joyas|Ospina)(?![A-Za-zÀ-ÿ])|1272951|^\s*[A-Z]{4}CO[A-Z0-9]{2}([A-Z0-9]{3})?\s*$|^\s*\d+\s*d[ií]as(?![A-Za-zÀ-ÿ])/i;
   // M12 · bancos y billeteras que identifican al emisor. Se buscan sin mayúsculas ni acentos (ohneAkzente: «Zürcher» = «zurcher», «Bogotá» = «bogota»). Solo cuentan nombres inequívocos de un país;
   // un banco que no está en ninguna lista («Banco X», «Banco Santander», una cuenta de solo dígitos, una firma sin forma legal) sigue siendo duda y no se ofrece a ningún emisor.
-  //   suizo: bancos cantonales en todas sus formas (Kantonalbank, Banque Cantonale, Banca dello Stato…, y las siglas ZKB BEKB LUKB SGKB BLKB BCV BCGE), UBS, PostFinance, Raiffeisen, Migros Bank,
-  //          Credit Suisse, Valiant, Bank Cler, Julius Bär, Vontobel, Lombard Odier, Pictet, EFG, Swissquote, Bank WIR, Hypothekarbank, Clientis, Neue Aargauer Bank, Bank Linth, TWINT, y del Liechtenstein LLB, LGT Bank y VP Bank
-  //   colombiano: Bancolombia, Davivienda, Banco de Bogotá, BBVA Colombia, Banco de Occidente, Banco Popular, AV Villas, Scotiabank Colpatria, Itaú, Banco Caja Social, Banco Agrario, GNB Sudameris, Banco Falabella,
-  //          Nequi, Daviplata, Lulo, Nu, Bancoomeva, Banco Pichincha, Bancamía, Banco W, Banco Serfinanza, Banco Finandina, Mibanco, Coopcentral, Citibank Colombia, Movii y RappiPay (Nu y Bold solo como valor completo)
+  //   suizo: bancos cantonales en todas sus formas (Kantonalbank, Banque Cantonale, Banca dello Stato…, y las siglas ZKB BEKB LUKB SGKB BLKB BCGE, y BCV solo como valor completo), UBS, PostFinance, Raiffeisen (no «Raiffeisen Bank International»), Migros Bank, Bank Coop,
+  //          Credit Suisse, Valiant, Bank Cler, Julius Bär, Vontobel, Lombard Odier, Pictet, EFG, Swissquote, Bank WIR, Hypothekarbank, Clientis, Neue Aargauer Bank, Bank Linth, TWINT, y del Liechtenstein «LLB AG Bank», «Bank LLB», LGT Bank y VP Bank
+  //   colombiano: Bancolombia, Davivienda, Banco de Bogotá, BBVA Colombia, Banco de Occidente, Banco Popular, AV Villas, Scotiabank Colpatria, Banco Caja Social, Banco Agrario, GNB Sudameris, Banco Falabella,
+  //          Nequi, Daviplata, Lulo Bank, Nu, Bancoomeva, Bancamía, Banco W, Banco Serfinanza, Banco Finandina, Coopcentral, Citibank Colombia, Movii y RappiPay (Nu y Bold solo como valor completo; Itaú, Pichincha y Mibanco solo si el texto dice «Colombia»)
   var RE_CH_BANK = /kantonal\s*bank|banque\s+cantonale|banca\s+(dello\s+stato|cantonale)|bancastato|cantonal\s+bank|(^|[^a-z0-9])(zkb|bekb|lukb|sgkb|blkb|bcge|ubs|postfinance|post\s+finance|raiffeisen(bank)?(?!\s+bank\s+international)|migros\s*bank|bank\s+coop|banque\s+migros|banca\s+migros|credit\s+suisse|valiant|bank\s+cler|julius\s+ba(e)?r|vontobel|lombard\s+odier|pictet|efg\s+bank|swissquote|bank\s+wir|hypothekarbank|clientis|neue\s+aargauer\s+bank|bank\s+linth|twint|liechtensteinische\s+landesbank|llb(\s+ag)?\s+bank|bank\s+llb(\s+ag)?|lgt\s+(bank|group)|vp\s+bank)(?![a-z0-9])|^\s*(bcv|llb)\s+ag\s*$|^\s*bcv\s*$/;
   var RE_CO_BANK = /(^|[^a-z0-9])(bancolombia|davivienda|davibank|banco\s+(de\s+)?(bogota|occidente|popular|caja\s+social|agrario|av\s*villas|falabella|w|serfinanza|finandina|mundo\s+mujer|gnb\s+sudameris|colpatria)|av\s*villas|bbva\s+colombia|scotiabank\s+colpatria|colpatria|gnb\s+sudameris|nequi|daviplata|lulo\s+bank|nu\s+(bank|colombia)|nubank|bancoomeva|bancamia|coopcentral|citibank\s+colombia|movii|rappipay)(?![a-z0-9])|^\s*(nu|bold)\s*$/;
   function ohneAkzente(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
@@ -488,13 +488,20 @@
     var calc = R.rechnen(N, S), c = calc && calc.total ? N.cents(calc.total) : null;
     return c === null ? '' : N.inWorten(c, S.waehrung);
   }
+  // ¿el documento pasa de un emisor al otro (es = Colombia, el resto = Suiza)? Solo cuenta si ambos registros llevan «Steuersatz» (la Rechnung, no la Offerte)
+  function kreuztEmisor(RV, RN) { return !!(slotPorId(RV, 'steuer_satz') && slotPorId(RN, 'steuer_satz') && emisorVon(RV.lang) !== emisorVon(RN.lang)); }
   // pasa el estado S de un documento del idioma de `RV` al de `RN`: los textos fijos (valores iniciales, sugerencias) se cambian; lo escrito a mano queda igual
   // roh (opcional): los datos guardados del documento tal como están, para calcular el total en letras de origen con TODAS sus claves y para saber si venía marcado «no responsable de IVA» (`S` ya llega sin las claves que su idioma no tiene)
   function sprachWechsel(RV, RN, S, roh) {
     var out = {}, k;
     for (k in S) if (eig(S, k)) out[k] = S[k];
-    RV.slots.forEach(function (s) { if (s.nurSprache && s.nurSprache.indexOf(RN.lang) < 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix y, desde M13, el selector de IVA)
-    if (RV.ohneSteuer && !RN.ohneSteuer && (roh && eig(roh, RV.ohneSteuer.flag) ? roh[RV.ohneSteuer.flag] : S[RV.ohneSteuer.flag]) === RV.ohneSteuer.wert) { out.steuer_satz = ''; if (eig(out, 'steuer_fix')) out.steuer_fix = ''; }       // M13: «no responsable de IVA» → al pasar a un idioma que no tiene el selector el total no cambia (sin tasa)
+    RV.slots.forEach(function (s) { if (s.nurSprache && s.nurSprache.indexOf(RN.lang) < 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (hoy solo el selector de IVA de M13, que existe únicamente en español)
+    // M15 · un documento que pasa al otro emisor (Colombia ↔ Suiza) no lleva la tasa del anterior: queda vacía y la persona la revisa (no se inventa una; si la GmbH cobra MWST está abierto con el CFO).
+    // Vale en los dos sentidos y para «Sí» (el total no cambia), «No» al 19 % y una factura suiza con su MWST. Entre idiomas del mismo emisor no cambia nada. Las Ofertas no se tocan.
+    var keep = N.SPRACHE, wAlt = null;       // el total en letras de origen se calcula antes de vaciar la tasa: es el total que la persona veía
+    if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') { N.setSprache(RV.lang); wAlt = wortenFuer(RV, roh ? anwenden(RV, roh, leer(RV)) : S); N.setSprache(keep); }
+    if (kreuztEmisor(RV, RN)) { out.steuer_satz = ''; if (eig(out, 'steuer_fix')) out.steuer_fix = ''; }
+    if (RN.ohneSteuer && out[RN.ohneSteuer.flag] === '') { var sf = slotPorId(RN, RN.ohneSteuer.flag); if (sf && typeof sf.default === 'string') out[sf.id] = sf.default; }       // el selector de IVA arranca en «No» al volver a español (CFO); no sigue al documento
     RN.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;
       var v = out[s.id]; if (typeof v !== 'string' || v === '') return;
@@ -505,7 +512,6 @@
     });
     // textos que el propio formulario calculó con números («CHF 2’010.66 (50 %)» ↔ «CHF 2.010,66 (50 %)»): si siguen siendo lo calculado, se recalculan en el idioma nuevo;
     // lo que la persona escribió a mano no se toca
-    var keep = N.SPRACHE;
     (RN.ableitungen || []).forEach(function (ab) {
       if (ab.art !== 'zahlung' || !out[ab.id]) return;
       N.setSprache(RV.lang); var alt = abgeleitetWert(RV, out, ab);
@@ -515,8 +521,7 @@
     // total en letras: si sigue siendo el que el formulario calculó en el idioma de origen, se recalcula en el nuevo (en bosnio-croata-montenegrino-serbio no existe: queda vacío);
     // lo escrito a mano no se toca
     if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') {
-      N.setSprache(RV.lang); var wAlt = wortenFuer(RV, roh ? anwenden(RV, roh, leer(RV)) : out);
-      if (out.total_worten === wAlt) { N.setSprache(RN.lang); out.total_worten = wortenFuer(RN, out); }
+      if (wAlt !== null && out.total_worten === wAlt) { N.setSprache(RN.lang); out.total_worten = wortenFuer(RN, out); }
     }
     N.setSprache(keep);
     return out;
@@ -929,7 +934,7 @@
 
   var Daten = {
     MAXTEXT: MAXTEXT, MAXBILD: MAXBILD, MAXDOC: MAXDOC, MAXDATEI: MAXDATEI, RE_BILD: RE_BILD,
-    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, wortenFuer: wortenFuer, tauschText: tauschText,
+    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, kreuztEmisor: kreuztEmisor, wortenFuer: wortenFuer, tauschText: tauschText,
     felder: felder, ids: ids, calcIds: calcIds, slotPorId: slotPorId, leer: leer, startwerte: startwerte, fristTage: fristTage, naechsteNummer: naechsteNummer,
     serialisieren: serialisieren, anwenden: anwenden, posAnzahl: posAnzahl, ohneSteuerUmschalten: ohneSteuerUmschalten, wertAusAnzeige: wertAusAnzeige, anzeigeAusWert: anzeigeAusWert,
     neuId: neuId, dokument: dokument, validieren: validieren, pruefeDatei: pruefeDatei, migrierenV1: migrierenV1,

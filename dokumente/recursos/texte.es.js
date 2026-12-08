@@ -28,6 +28,7 @@
       nichtGefunden: 'No se encontró este documento. Se empezó uno nuevo.',
       migriert: 'Su borrador anterior pasó a la lista de documentos.',
       migriertHinweis: 'No se pudo recuperar un valor del borrador anterior: {liste}.',
+      steuerPruefen: 'Revise la tasa de impuestos: el documento venía de otro emisor. La tasa quedó vacía.',
       ueberlauf: 'El contenido ya no cabe en la página ({felder}). Acorte los textos o quite una línea.',
       zaehler: '{n} / {max}',
       zuLang: 'Demasiado largo para la portada: acórtelo.',
