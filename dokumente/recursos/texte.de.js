@@ -27,6 +27,7 @@
       migriert: 'Ihr früherer Entwurf wurde in die Dokumentenliste übernommen.',
       migriertHinweis: 'Ein Wert aus dem früheren Entwurf konnte nicht übernommen werden: {liste}.',
       steuerPruefen: 'Prüfen Sie den Steuersatz: Das Dokument kam von einem anderen Aussteller. Der Satz wurde geleert.',
+      steuerPruefenOfferte: 'Prüfen Sie den Steuersatz: Das Dokument kam von einem anderen Aussteller. Der Satz wurde geleert.',       // la Offerte llama al campo igual que la Rechnung: mismo texto (M18)
       ueberlauf: 'Der Inhalt passt nicht mehr auf die Seite ({felder}). Kürzen Sie die Texte oder entfernen Sie eine Zeile.',
       zaehler: '{n} / {max}',
       zuLang: 'Für die Titelseite zu lang: bitte kürzen.',

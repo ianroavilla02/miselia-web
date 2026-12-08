@@ -28,6 +28,7 @@
       migriert: 'Vaš raniji nacrt prenesen je na listu dokumenata.',
       migriertHinweis: 'Jedna vrijednost iz ranijeg nacrta nije se mogla prenijeti: {liste}.',
       steuerPruefen: 'Provjerite stopu poreza: dokument je došao od drugog izdavaoca. Stopa je izbrisana.',
+      steuerPruefenOfferte: 'Provjerite stopu poreza: dokument je došao od drugog izdavaoca. Stopa je izbrisana.',       // la Offerte llama al campo igual que la Rechnung: mismo texto (M18)
       ueberlauf: 'Sadržaj se više ne može smjestiti na stranicu ({felder}). Skratite tekstove ili uklonite jedan red.',
       zaehler: '{n} / {max}',
       zuLang: 'Predugo za naslovnicu: molimo skratite.',

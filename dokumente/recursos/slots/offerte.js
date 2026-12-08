@@ -64,7 +64,7 @@
     { id: 'b07', abschnitt: 3, seite: 3, typ: 'm', zeile: '07', merken: true },
     { id: 'b08', abschnitt: 3, seite: 3, typ: 'm', zeile: '08', merken: true },
     { id: 'zwischensumme', abschnitt: 3, seite: 3, typ: 'c' },
-    { id: 'mwst_satz', abschnitt: 3, seite: 3, typ: 'p', merken: true, regel: { min: 0, max: 100 } },
+    { id: 'mwst_satz', abschnitt: 3, seite: 3, typ: 'p', merken: true, merkenEmisor: true, merkenNurNeu: true, regel: { min: 0, max: 100 } },       // M17: cada emisor recuerda su tasa; la clave vieja «mwst_satz» se conserva sin leerse
     { id: 'mwst', abschnitt: 3, seite: 3, typ: 'c' },
     { id: 'total', abschnitt: 3, seite: 3, typ: 'c', regel: { pflicht: true }, gross: true },
     // ---- Annahme (Seite 3) ----
@@ -80,6 +80,7 @@
     formato: 'offerte', version: 2, lang: 'de',
     speicherV1: 'miselia.offerte.de.v1',          // borrador del prototipo (localStorage), se migra una vez
     seiten: 3, seitenSel: '.page',
+    satzSlot: 'mwst_satz',                        // la tasa de impuestos del formato: al cambiar de emisor por idioma se vacía (M18)
     nummerSlot: 'nr',                             // la serie de numeración
     serie: { art: 'offerte', prefix: 'OF', datumSlot: 'ausgestellt' },       // OF-AAAA-NNNN; el año es el de la fecha de emisión
     titelSlots: ['nr', 'fuer'],                   // «Offerte 0042 – Nombre»

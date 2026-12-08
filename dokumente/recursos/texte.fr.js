@@ -28,6 +28,7 @@
       migriert: 'Votre brouillon précédent a été repris dans la liste des documents.',
       migriertHinweis: 'Une valeur du brouillon précédent n’a pas pu être reprise\u00a0: {liste}.',
       steuerPruefen: 'Vérifiez le taux de TVA\u00a0: le document venait d’un autre émetteur. Le taux a été effacé.',
+      steuerPruefenOfferte: 'Vérifiez le taux de TVA\u00a0: le document venait d’un autre émetteur. Le taux a été effacé.',       // la Offerte llama al campo igual que la Rechnung: mismo texto (M18)
       ueberlauf: 'Le contenu ne tient plus sur la page ({felder}). Raccourcissez les textes ou supprimez une ligne.',
       zaehler: '{n} / {max}',
       zuLang: 'Trop long pour la page de couverture\u00a0: veuillez raccourcir.',

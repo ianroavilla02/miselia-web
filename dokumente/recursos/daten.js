@@ -274,9 +274,10 @@
     return co && !ch ? 'co' : (ch && !co ? 'ch' : null);
   }
   // la clave vieja de un slot por emisor, con su valor ya validado -> map con «<id>.ch» o «<id>.co» agregado si el valor parece de uno solo y ese todavía no tiene dato
+  // merkenNurNeu (M17, la tasa de impuestos): la clave vieja se conserva pero nunca se atribuye a un emisor por su valor (19 no es «Colombia»): cada emisor empieza vacío una vez
   function merkenMigrieren(R, map) {
     R.slots.forEach(function (s) {
-      if (!s.merkenEmisor || !eig(map, s.id)) return;
+      if (!s.merkenEmisor || s.merkenNurNeu || !eig(map, s.id)) return;
       var k = emisorClase(map[s.id]);
       if (k && !eig(map, s.id + '.' + k)) map[s.id + '.' + k] = map[s.id];
     });
@@ -289,7 +290,7 @@
       var s = por[id];
       if (s && s.merkenEmisor) {
         var e = emisorVon(R.lang);
-        if (eig(map, id) && emisorClase(map[id]) === e) delete map[id];
+        if (!s.merkenNurNeu && eig(map, id) && emisorClase(map[id]) === e) delete map[id];       // la clave vieja de la tasa (merkenNurNeu) no se borra nunca
         delete map[id + '.' + e];
       } else delete map[id];
     });
@@ -488,19 +489,22 @@
     var calc = R.rechnen(N, S), c = calc && calc.total ? N.cents(calc.total) : null;
     return c === null ? '' : N.inWorten(c, S.waehrung);
   }
-  // ¿el documento pasa de un emisor al otro (es = Colombia, el resto = Suiza)? Solo cuenta si ambos registros llevan «Steuersatz» (la Rechnung, no la Offerte)
-  function kreuztEmisor(RV, RN) { return !!(slotPorId(RV, 'steuer_satz') && slotPorId(RN, 'steuer_satz') && emisorVon(RV.lang) !== emisorVon(RN.lang)); }
+  // el slot de la tasa de impuestos del formato (Rechnung: steuer_satz · Offerte: mwst_satz); null si no tiene (la Geschäftsvorschlag)
+  function satzVon(R) { return R && R.satzSlot && slotPorId(R, R.satzSlot) ? R.satzSlot : null; }
+  // ¿el documento pasa de un emisor al otro (es = Colombia, el resto = Suiza)? Solo cuenta en los formatos que llevan tasa (Rechnung y Offerte)
+  function kreuztEmisor(RV, RN) { var a = satzVon(RV), b = satzVon(RN); return !!(a && a === b && emisorVon(RV.lang) !== emisorVon(RN.lang)); }
   // pasa el estado S de un documento del idioma de `RV` al de `RN`: los textos fijos (valores iniciales, sugerencias) se cambian; lo escrito a mano queda igual
   // roh (opcional): los datos guardados del documento tal como están, para calcular el total en letras de origen con TODAS sus claves y para saber si venía marcado «no responsable de IVA» (`S` ya llega sin las claves que su idioma no tiene)
+  function ohneSatz(S, id) { var c = {}, k; for (k in S) if (eig(S, k)) c[k] = S[k]; c[id] = ''; return c; }
   function sprachWechsel(RV, RN, S, roh) {
     var out = {}, k;
     for (k in S) if (eig(S, k)) out[k] = S[k];
     RV.slots.forEach(function (s) { if (s.nurSprache && s.nurSprache.indexOf(RN.lang) < 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (hoy solo el selector de IVA de M13, que existe únicamente en español)
-    // M15 · un documento que pasa al otro emisor (Colombia ↔ Suiza) no lleva la tasa del anterior: queda vacía y la persona la revisa (no se inventa una; si la GmbH cobra MWST está abierto con el CFO).
-    // Vale en los dos sentidos y para «Sí» (el total no cambia), «No» al 19 % y una factura suiza con su MWST. Entre idiomas del mismo emisor no cambia nada. Las Ofertas no se tocan.
+    // M15 · M18 · un documento que pasa al otro emisor (Colombia ↔ Suiza) no lleva la tasa del anterior: queda vacía y la persona la revisa (no se inventa una; si la GmbH cobra MWST está abierto con el CFO).
+    // Vale en los dos sentidos, en la Rechnung («Sí», «No» al 19 %, factura suiza con su MWST) y en la Offerte. Entre idiomas del mismo emisor no cambia nada. La Geschäftsvorschlag no tiene tasa.
     var keep = N.SPRACHE, wAlt = null;       // el total en letras de origen se calcula antes de vaciar la tasa: es el total que la persona veía
     if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') { N.setSprache(RV.lang); wAlt = wortenFuer(RV, roh ? anwenden(RV, roh, leer(RV)) : S); N.setSprache(keep); }
-    if (kreuztEmisor(RV, RN)) out.steuer_satz = '';       // steuer_fix se queda: sin tasa no se aplica, y si la persona vuelve a escribir la misma tasa (ida y vuelta) la cuenta cobra exacto otra vez (M10)
+    var kreuzt = kreuztEmisor(RV, RN), satzId = satzVon(RN);       // M15 · M18: solo se vacía la tasa; steuer_fix (M10) se queda: sin tasa no se aplica y con la misma tasa vuelve a cobrar exacto
     if (RN.ohneSteuer && out[RN.ohneSteuer.flag] === '') { var sf = slotPorId(RN, RN.ohneSteuer.flag); if (sf && typeof sf.default === 'string') out[sf.id] = sf.default; }       // el selector de IVA arranca en «No» al volver a español (CFO); no sigue al documento
     RN.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;
@@ -515,9 +519,10 @@
     (RN.ableitungen || []).forEach(function (ab) {
       if (ab.art !== 'zahlung' || !out[ab.id]) return;
       N.setSprache(RV.lang); var alt = abgeleitetWert(RV, out, ab);
-      N.setSprache(RN.lang); var neu = abgeleitetWert(RN, out, ab);
+      N.setSprache(RN.lang); var neu = abgeleitetWert(RN, kreuzt ? ohneSatz(out, satzId) : out, ab);       // lo derivado se compara con la tasa de origen y se recalcula sin ella
       if (out[ab.id] === alt && neu) out[ab.id] = neu;
     });
+    if (kreuzt) out[satzId] = '';
     // total en letras: si sigue siendo el que el formulario calculó en el idioma de origen, se recalcula en el nuevo (en bosnio-croata-montenegrino-serbio no existe: queda vacío);
     // lo escrito a mano no se toca
     if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') {
@@ -934,7 +939,7 @@
 
   var Daten = {
     MAXTEXT: MAXTEXT, MAXBILD: MAXBILD, MAXDOC: MAXDOC, MAXDATEI: MAXDATEI, RE_BILD: RE_BILD,
-    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, kreuztEmisor: kreuztEmisor, wortenFuer: wortenFuer, tauschText: tauschText,
+    SPRACHEN: SPRACHEN, fuerSprache: fuerSprache, ausSprache: ausSprache, sprachWechsel: sprachWechsel, kreuztEmisor: kreuztEmisor, satzVon: satzVon, wortenFuer: wortenFuer, tauschText: tauschText,
     felder: felder, ids: ids, calcIds: calcIds, slotPorId: slotPorId, leer: leer, startwerte: startwerte, fristTage: fristTage, naechsteNummer: naechsteNummer,
     serialisieren: serialisieren, anwenden: anwenden, posAnzahl: posAnzahl, ohneSteuerUmschalten: ohneSteuerUmschalten, wertAusAnzeige: wertAusAnzeige, anzeigeAusWert: anzeigeAusWert,
     neuId: neuId, dokument: dokument, validieren: validieren, pruefeDatei: pruefeDatei, migrierenV1: migrierenV1,

@@ -29,6 +29,7 @@
       migriert: 'Su borrador anterior pasó a la lista de documentos.',
       migriertHinweis: 'No se pudo recuperar un valor del borrador anterior: {liste}.',
       steuerPruefen: 'Revise la tasa de impuesto: el documento venía de otro emisor. La tasa quedó vacía.',
+      steuerPruefenOfferte: 'Revise la tasa de IVA: el documento venía de otro emisor. La tasa quedó vacía.',       // la cotización llama al campo «IVA en %»; la cuenta de cobro, «Impuestos en %»
       ueberlauf: 'El contenido ya no cabe en la página ({felder}). Acorte los textos o quite una línea.',
       zaehler: '{n} / {max}',
       zuLang: 'Demasiado largo para la portada: acórtelo.',

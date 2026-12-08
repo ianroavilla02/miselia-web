@@ -1156,7 +1156,7 @@
       var vorher = S[key], umschalten = !!R.ohneSteuer && key === R.ohneSteuer.flag, totalVorher = null;
       if (umschalten) { var c0 = rechnen().total; totalVorher = c0 ? N.cents(c0) : null; }       // M13: lo que se cobraba antes de cambiar el selector
       if (uebernehmen(el, phase) === false) return;
-      if (steuerOffen && S[key] !== vorher && (key === 'steuer_satz' || umschalten)) { steuerOffen = false; hinweis(hinweisBasis()); }       // M15: ya la revisó
+      if (steuerOffen && S[key] !== vorher && (key === R.satzSlot || umschalten)) { steuerOffen = false; hinweis(hinweisBasis()); }       // M15: ya la revisó
       if (umschalten && S[key] !== vorher && D.ohneSteuerUmschalten(R, S, totalVorher)) feldSetzen('pos1.preis');       // una cuenta que nació de una Oferta sigue cobrando lo mismo
       if (phase === 'input') getippt[key] = true;                     // se escribió algo en este campo desde que recibió el foco
       if (phase === 'blur') {
@@ -1189,7 +1189,8 @@
     /* ---------- persistencia ---------- */
     function meldungStatus(text, warn) { if (statusEl) { statusEl.textContent = text; statusEl.classList.toggle('warn', !!warn); } }
     function hinweis(text) { if (!hinweisEl) return; hinweisEl.textContent = text; hinweisEl.hidden = !text; }
-    function hinweisBasis() { return [store && store.fluechtig ? T.app.speicherNichtVerfuegbar : '', steuerOffen ? T.app.steuerPruefen : ''].filter(Boolean).join(' '); }
+    function steuerText() { return (fmt === 'offerte' && T.app.steuerPruefenOfferte) || T.app.steuerPruefen; }       // M18: el aviso de la Offerte, si el idioma nombra distinto el campo de la tasa
+    function hinweisBasis() { return [store && store.fluechtig ? T.app.speicherNichtVerfuegbar : '', steuerOffen ? steuerText() : ''].filter(Boolean).join(' '); }
     // Copia de rescate síncrona (localStorage, sin imágenes): si la página se cierra antes de que IndexedDB termine, el cambio se recupera al volver a abrir.
     function rettungSchreiben() {
       try {
@@ -1670,7 +1671,7 @@
       if (ctx.wanted && !rec && persistieren) meldungStatus(T.app.nichtGefunden, true);
       if (ctx.mig && ctx.mig.n) { hinweis(T.app.migriert + (ctx.mig.hinweise.length ? ' ' + fmtT(T.app.migriertHinweis, { liste: ctx.mig.hinweise.join(', ') }) : '')); }
       if (store && store.fluechtig) hinweis(T.app.speicherNichtVerfuegbar);
-      if (steuerOffen) hinweis((hinweisEl && !hinweisEl.hidden && hinweisEl.textContent ? hinweisEl.textContent + ' ' : '') + T.app.steuerPruefen);
+      if (steuerOffen) hinweis((hinweisEl && !hinweisEl.hidden && hinweisEl.textContent ? hinweisEl.textContent + ' ' : '') + steuerText());
       if (!recId && persistieren) { /* documento nuevo: se guarda con el primer cambio */ }
       else if (recId) meldungStatus(fmtT(store && store.fluechtig ? T.app.status.nurSpeicher : T.app.status.gespeichert, { zeit: hhmm(new Date(rec.aktualisiert)) }), false);
     });

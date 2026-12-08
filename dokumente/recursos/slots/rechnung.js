@@ -42,7 +42,7 @@
     { id: 'pos6', abschnitt: 'details', seite: 1, typ: 'pos', nr: 6, extra: true, teile: ['leistung', 'menge', 'preis'] },
     { id: 'zeile6', abschnitt: 'details', seite: 1, typ: 'c', zu: 'pos6', extra: true },
     { id: 'zwischensumme', abschnitt: 'details', seite: 1, typ: 'c' },
-    { id: 'steuer_satz', abschnitt: 'details', seite: 1, typ: 'p', zwei: true, merken: true, regel: { min: 0, max: 100 } },
+    { id: 'steuer_satz', abschnitt: 'details', seite: 1, typ: 'p', zwei: true, merken: true, merkenEmisor: true, merkenNurNeu: true, regel: { min: 0, max: 100 } },       // M17: cada emisor recuerda su tasa; la clave vieja «steuer_satz» se conserva sin leerse
     { id: 'waehrung', abschnitt: 'details', seite: 1, typ: 't', default: 'CHF', leerOhne: true, zwei: true, regel: { waehrung: true } },
     { id: 'steuer', abschnitt: 'details', seite: 1, typ: 'c' },
     { id: 'total', abschnitt: 'details', seite: 1, typ: 'c', gross: true, regel: { pflicht: true } },
@@ -79,6 +79,7 @@
     speicherV1: 'miselia.rechnung.de.v1',
     seiten: 1, seitenSel: '.page',
     nummerSlot: 'nummer',
+    satzSlot: 'steuer_satz',                      // la tasa de impuestos del formato: al cambiar de emisor por idioma se vacía (M15)
     serie: { art: 'rechnung', prefix: 'RE', datumSlot: 'datum' },        // RE-AAAA-NNNN
     titelSlots: ['nummer', 'kunde_name'],
     pflicht: ['nummer', 'kunde_name', 'iban', 'total'],
