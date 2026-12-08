@@ -97,7 +97,7 @@
     </div>
     <table>
       <tr><td>Subtotal</td><td><span class="f su4" data-calc="zwischensumme"></span></td></tr>
-      <tr><td>Impuestos (si aplica) <span class="f inl su5" data-slot="steuer_satz"></span></td><td><span class="f su4" data-calc="steuer"></span></td></tr>
+      <tr data-ohne-steuer><td>Impuestos (si aplica) <span class="f inl su5" data-slot="steuer_satz"></span></td><td><span class="f su4" data-calc="steuer"></span></td></tr>
       <tr class="t"><td>Total <span class="f inl su5" data-slot="waehrung"></span></td><td><span class="f su4" data-calc="total"></span></td></tr>
     </table>
   </div>
@@ -119,6 +119,7 @@
         <dt>Plazo de pago</dt><dd><span class="f" data-slot="frist"></span></dd>
       </dl>
       <p class="nota">Pague por transferencia a la cuenta indicada y cite el número de esta cuenta de cobro como referencia del pago.</p>
+      <p class="nota" id="nota-herramienta">Este documento es una herramienta de apoyo para el cobro; no es una factura.</p>
       <p class="nota"><span class="f w" data-slot="hinweis"></span></p>
     </div>
   </div>

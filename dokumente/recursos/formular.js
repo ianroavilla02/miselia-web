@@ -549,6 +549,11 @@
       calcKnoten.forEach(function (el) { var t = calc[el.getAttribute('data-calc')] || ''; if (el.textContent !== t) el.textContent = t; el.classList.toggle('ok', t !== ''); });
       $$('[data-calc-out]', form).forEach(function (el) { var t = calc[el.getAttribute('data-calc-out')] || ''; if (el.textContent !== t) el.textContent = t; });
       $$('[data-gleich]', form).forEach(function (el) { el.placeholder = S[el.getAttribute('data-gleich')] || phForm(el.getAttribute('data-feld')); });
+      if (R.ohneSteuer) {                                                             // M13: «no responsable de IVA» → sin línea de impuestos en el formulario ni en el documento
+        var ohne = S[R.ohneSteuer.flag] === R.ohneSteuer.wert;
+        $$('[data-ohne-steuer]', doc).forEach(function (el) { el.hidden = ohne; });
+        $$('[data-slot-feld="steuer_satz"],[data-calc-feld="steuer"]', form).forEach(function (el) { el.hidden = ohne; });
+      }
       var el5 = $$('tr.extra', doc);
       el5.forEach(function (tr) { var n = +(/pos(\d)/.exec(tr.querySelector('[data-slot]').getAttribute('data-slot')) || [0, 0])[1]; tr.hidden = n > posSichtbar; });
       if (fmt === 'rechnung') doc.classList.toggle('dicht', posSichtbar > (R.grundPos || 0));
@@ -620,7 +625,7 @@
         wrap = h('div', { class: 'fm-f', role: 'radiogroup', 'aria-labelledby': gid, 'data-slot-feld': key });
         wrap.appendChild(h('span', { class: 'fm-lab', id: gid, text: E.etikett }));
         var rs = h('div', { class: 'fm-radios' });
-        [['ja', T.akt.ja], ['nein', T.akt.nein], ['', T.akt.offenLassen]].forEach(function (o) {
+        [['ja', T.akt.ja], ['nein', T.akt.nein], ['', T.akt.offenLassen]].filter(function (o) { return !(slot.zweiWege && o[0] === ''); }).forEach(function (o) {
           rs.appendChild(h('label', { class: 'fm-radio' }, [h('input', { type: 'radio', name: 'r-' + key, value: o[0], 'data-feld': key }), h('span', { text: o[1] })]));
         });
         wrap.appendChild(rs); return wrap;

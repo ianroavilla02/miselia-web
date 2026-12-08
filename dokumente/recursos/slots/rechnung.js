@@ -127,6 +127,7 @@
       }
       if (Math.abs(summe) > TOPE) out.gross = true;
       if (out.gross || !irgend) { out.zwischensumme = ''; out.steuer = ''; out.total = ''; return out; }
+      if (S.ohne_iva === 'ja') { out.zwischensumme = N.fmt(summe); out.steuer = ''; out.total = N.fmt(summe); return out; }       // M13 (cuenta de cobro en español): quien no es responsable de IVA cobra el total, sin cálculo de impuesto
       var h = N.hundredths(S.steuer_satz), st = (h === null) ? null : N.mulDiv(summe, h, 10000);
       if (st !== null && typeof S.steuer_fix === 'string' && S.steuer_fix) {                               // M10: MWST derivada del monto (ver el slot steuer_fix)
         var fx = /^(\d{1,12})\|(\d{1,5})\|(\d{1,12})$/.exec(S.steuer_fix);
@@ -150,7 +151,20 @@
         frist: '30 días',
         steuer_id: 'N.º 1272951-2'
       },
-      vorschlag: { zahlung: ['Anticipo', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] }
+      vorschlag: { zahlung: ['Anticipo', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] },
+      // M13: quien emite la cuenta de cobro puede marcar que no es responsable de IVA. Entonces la línea «Impuestos (si aplica)» sale del formulario, del documento y del PDF,
+      // y el total es el valor de las posiciones. Se recuerda por emisor (clave «ohne_iva.co»). Solo existe en español: los módulos suizos no lo tienen.
+      slots: [{ id: 'ohne_iva', abschnitt: 'details', seite: 1, typ: 'r', zweiWege: true, nurSprache: ['es'], merken: true, merkenEmisor: true }],
+      ohneSteuer: { flag: 'ohne_iva', wert: 'ja' },
+      schritte: function (basis) {
+        return basis.map(function (st) {
+          if (st.id !== 'leistung') return st;
+          var c = {}; Object.keys(st).forEach(function (k) { c[k] = st[k]; });
+          c.items = [];
+          st.items.forEach(function (it) { if (it && it.zwei && it.zwei[0] === 'steuer_satz') c.items.push('ohne_iva'); c.items.push(it); });
+          return c;
+        });
+      }
     },
     fr: {
       vorlage: null, hell: false,

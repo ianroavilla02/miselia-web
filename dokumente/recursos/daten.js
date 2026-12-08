@@ -308,7 +308,7 @@
   function merkenPruefen(R, map, streng, mitBild) {
     var out = {}, bad = false;
     if (!istObjekt(map)) return { ok: false, map: out };
-    var slots = {}; merkenSlots(R).forEach(function (s) { slots[s.id] = s; if (s.merkenEmisor) { slots[s.id + '.ch'] = s; slots[s.id + '.co'] = s; } });
+    var slots = {}; slotsMitSprachen(R).filter(function (s) { return s.merken && s.typ !== 'c' && s.typ !== 'pos'; }).forEach(function (s) { slots[s.id] = s; if (s.merkenEmisor) { slots[s.id + '.ch'] = s; slots[s.id + '.co'] = s; } });
     Object.keys(map).forEach(function (k) {
       if (VERBOTEN.indexOf(k) >= 0 || !eig(slots, k)) { bad = true; return; }
       var s = slots[k];
@@ -453,7 +453,18 @@
       if (v) { c.regel = {}; Object.keys(s.regel || {}).forEach(function (k) { c.regel[k] = s.regel[k]; }); c.regel.vorschlag = o.vorschlag[s.id].slice(); }
       return c;
     });
-    ['vorlage', 'hell', 'worte'].forEach(function (k) { if (eig(o, k)) out[k] = o[k]; });
+    ['vorlage', 'hell', 'worte', 'ohneSteuer'].forEach(function (k) { if (eig(o, k)) out[k] = o[k]; });
+    if (o.slots) out.slots = out.slots.concat(o.slots);                                    // M13: slots que solo existen en este idioma (nurSprache)
+    if (typeof o.schritte === 'function') out.schritte = o.schritte(R.schritte);           // M13: pasos propios del idioma
+    return out;
+  }
+  // todos los slots que el formato conoce en algún idioma: los del registro base y los que un idioma agrega por su cuenta. Sirve para no rechazar ni perder
+  // datos (documentos importados, lo habitual guardado) de otro idioma al verlos desde un módulo que no los usa.
+  function slotsMitSprachen(R) {
+    var B = R && R.basis ? R.basis : R, out = R.slots.slice();
+    if (B && B.sprachen) Object.keys(B.sprachen).forEach(function (l) {
+      (B.sprachen[l].slots || []).forEach(function (s) { if (!out.some(function (x) { return x.id === s.id; })) out.push(s); });
+    });
     return out;
   }
   // el registro de otro idioma del mismo formato (para pasar un documento de un idioma a otro)
@@ -478,11 +489,12 @@
     return c === null ? '' : N.inWorten(c, S.waehrung);
   }
   // pasa el estado S de un documento del idioma de `RV` al de `RN`: los textos fijos (valores iniciales, sugerencias) se cambian; lo escrito a mano queda igual
-  // roh (opcional): los datos guardados del documento tal como están, para calcular el total en letras de origen con TODAS sus claves (steuer_fix no existe en español y `S` ya llega sin ella)
+  // roh (opcional): los datos guardados del documento tal como están, para calcular el total en letras de origen con TODAS sus claves y para saber si venía marcado «no responsable de IVA» (`S` ya llega sin las claves que su idioma no tiene)
   function sprachWechsel(RV, RN, S, roh) {
     var out = {}, k;
     for (k in S) if (eig(S, k)) out[k] = S[k];
-    RV.slots.forEach(function (s) { if (s.ohneSprache && s.ohneSprache.indexOf(RN.lang) >= 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix en español)
+    RV.slots.forEach(function (s) { if ((s.ohneSprache && s.ohneSprache.indexOf(RN.lang) >= 0) || (s.nurSprache && s.nurSprache.indexOf(RN.lang) < 0)) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix y, desde M13, el selector de IVA)
+    if (RV.ohneSteuer && !RN.ohneSteuer && (roh && eig(roh, RV.ohneSteuer.flag) ? roh[RV.ohneSteuer.flag] : S[RV.ohneSteuer.flag]) === RV.ohneSteuer.wert) { out.steuer_satz = ''; if (eig(out, 'steuer_fix')) out.steuer_fix = ''; }       // M13: «no responsable de IVA» → al pasar a un idioma que no tiene el selector el total no cambia (sin tasa)
     RN.slots.forEach(function (s) {
       if (s.typ === 'c' || s.typ === 'pos' || !eig(out, s.id)) return;
       var v = out[s.id]; if (typeof v !== 'string' || v === '') return;
@@ -619,7 +631,7 @@
     if (!istObjekt(d)) return f('daten');
     if (eig(d, '__proto__') || eig(d, 'constructor') || eig(d, 'prototype')) return f('verboten');
     var erlaubt = {}, hatPos = false, nurId = {};
-    R.slots.forEach(function (s) { if (s.typ === 'pos') hatPos = true; else if (s.typ !== 'c') { erlaubt[s.id] = s.typ; if (s.regel && s.regel.id) nurId[s.id] = true; } });
+    slotsMitSprachen(R).forEach(function (s) { if (s.typ === 'pos') hatPos = true; else if (s.typ !== 'c') { erlaubt[s.id] = s.typ; if (s.regel && s.regel.id) nurId[s.id] = true; } });
     var keys = Object.keys(d), clean = {}, i;
     for (i = 0; i < keys.length; i++) {
       var k = keys[i];
@@ -814,11 +826,12 @@
     S.design_datum = N.isoOk(SO.annahme_datum) ? SO.annahme_datum : '';       // la aceptación de la Offerte incluye el Entwurf
     if (RR.manuellSlot && eig(S, 'quelle')) S.quelle = ctx.quelle && RE_ID.test(ctx.quelle) ? ctx.quelle : '';
     if (ctx.RO) {
-      var plan = rechnungsPlan(ctx.RO, SO, ctx.betrag), p = plan[art === 'rest' ? 'rest' : (art === 'gesamt' ? 'gesamt' : 'anzahlung')];
+      var ohneIva = S.ohne_iva === 'ja';                                                                 // M13: quien no es responsable de IVA cobra el valor de la Oferta tal cual, sin sacar impuesto
+      var plan = rechnungsPlan(ctx.RO, SO, ohneIva ? 'brutto' : ctx.betrag), p = plan[art === 'rest' ? 'rest' : (art === 'gesamt' ? 'gesamt' : 'anzahlung')];
       S.steuer_satz = plan.steuer_satz;
       if (p) S['pos1.preis'] = N.fmt(p.preis);
       if (eig(S, 'steuer_fix')) S.steuer_fix = p && p.fix ? p.fix : '';                                  // M10 (no existe en español)
-      if (plan.hinweisBrutto && ctx.hinweisBrutto) {
+      if (plan.hinweisBrutto && ctx.hinweisBrutto && !ohneIva) {
         var zusatz = ctx.hinweisBrutto.replace('{satz}', N.pctAnz(N.fmtPct(SO.mwst_satz)));
         S.hinweis = S.hinweis ? S.hinweis + '\n' + zusatz : zusatz;
       }
