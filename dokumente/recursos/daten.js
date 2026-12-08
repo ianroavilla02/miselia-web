@@ -468,7 +468,8 @@
     return c === null ? '' : N.inWorten(c, S.waehrung);
   }
   // pasa el estado S de un documento del idioma de `RV` al de `RN`: los textos fijos (valores iniciales, sugerencias) se cambian; lo escrito a mano queda igual
-  function sprachWechsel(RV, RN, S) {
+  // roh (opcional): los datos guardados del documento tal como están, para calcular el total en letras de origen con TODAS sus claves (steuer_fix no existe en español y `S` ya llega sin ella)
+  function sprachWechsel(RV, RN, S, roh) {
     var out = {}, k;
     for (k in S) if (eig(S, k)) out[k] = S[k];
     RV.slots.forEach(function (s) { if (s.ohneSprache && s.ohneSprache.indexOf(RN.lang) >= 0) delete out[s.id]; });       // claves que el idioma nuevo no tiene (steuer_fix en español)
@@ -492,7 +493,7 @@
     // total en letras: si sigue siendo el que el formulario calculó en el idioma de origen, se recalcula en el nuevo (en bosnio-croata-montenegrino-serbio no existe: queda vacío);
     // lo escrito a mano no se toca
     if (eig(out, 'total_worten') && slotPorId(RN, 'total_worten') && typeof RV.rechnen === 'function' && typeof RN.rechnen === 'function') {
-      N.setSprache(RV.lang); var wAlt = wortenFuer(RV, out);
+      N.setSprache(RV.lang); var wAlt = wortenFuer(RV, roh ? anwenden(RV, roh, leer(RV)) : out);
       if (out.total_worten === wAlt) { N.setSprache(RN.lang); out.total_worten = wortenFuer(RN, out); }
     }
     N.setSprache(keep);

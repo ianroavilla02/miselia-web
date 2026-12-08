@@ -1636,7 +1636,7 @@
       kunden = lokal.kundenLesen();
       if (rec) {
         recId = rec.id; erstellt = rec.erstellt; nrVerbraucht = true; S = D.anwenden(R, rec.daten, D.leer(R));
-        if (rec.lang !== LANG) { S = D.sprachWechsel(D.ausSprache(R, rec.lang), R, S); spracheGewechselt = true; }
+        if (rec.lang !== LANG) { S = D.sprachWechsel(D.ausSprache(R, rec.lang), R, S, rec.daten); spracheGewechselt = true; }
         D.laden(R, S);
       }
       else {
