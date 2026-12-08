@@ -48,23 +48,23 @@
     { id: 'total', abschnitt: 'details', seite: 1, typ: 'c', gross: true, regel: { pflicht: true } },
     { id: 'total_worten', abschnitt: 'details', seite: 1, typ: 't', regel: { inWorten: true } },
     // ---- Zahlungsart ----
-    { id: 'konto_inhaber', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true },
-    { id: 'bank', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true },
-    { id: 'iban', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true, regel: { iban: true } },
-    { id: 'bic', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true },
+    { id: 'konto_inhaber', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true, merkenEmisor: true },
+    { id: 'bank', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true, merkenEmisor: true },
+    { id: 'iban', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true, merkenEmisor: true, regel: { iban: true } },
+    { id: 'bic', abschnitt: 'zahlungsart', seite: 1, typ: 't', miselia: true, merken: true, merkenEmisor: true },
     { id: 'referenz', abschnitt: 'zahlungsart', seite: 1, typ: 't', regel: { gleichWie: 'nummer' } },
     // ---- Zahlungsbedingungen ----
     // Plazo: «30 Tage» por defecto (editable, se recuerda el último). El Fälligkeitsdatum sale de datum + los días de este campo.
-    { id: 'frist', abschnitt: 'bedingungen', seite: 1, typ: 's', default: '30 Tage', leerOhne: true, merken: true, regel: { vorschlag: ['10 Tage', '20 Tage', '30 Tage'] } },
+    { id: 'frist', abschnitt: 'bedingungen', seite: 1, typ: 's', default: '30 Tage', leerOhne: true, merken: true, merkenEmisor: true, regel: { vorschlag: ['10 Tage', '20 Tage', '30 Tage'] } },
     { id: 'hinweis', abschnitt: 'bedingungen', seite: 1, typ: 'a', miselia: true, merken: true },
     // ---- Unterschrift ----
     { id: 'unterz_name', abschnitt: 'unterschrift', seite: 1, typ: 't', miselia: true, merken: true },
     FIRMA_STIL === 'lang'
       ? { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_firma' } }
-      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'MISELIA GmbH', veraltet: ['Miselia Joyas'] },
+      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, merkenEmisor: true, default: 'MISELIA GmbH', veraltet: ['Miselia Joyas'] },
     FIRMA_STIL === 'lang'
       ? { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_steuernr' } }
-      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127', 'N.\u00A0127', 'Br. 127'] },
+      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, merkenEmisor: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127', 'N.\u00A0127', 'Br. 127'] },
     // ---- Claves internas (no se imprimen) ----
     { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
     { id: 'manuell', typ: 't', intern: true }                          // ids de los campos automáticos que la persona corrigió a mano

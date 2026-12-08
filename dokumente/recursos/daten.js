@@ -252,10 +252,15 @@
   function merkenKey(R, s) { return s.merkenEmisor ? s.id + '.' + emisorVon(R && R.lang) : s.id; }
   var RE_EMISOR_CO = /(^|[^A-Za-zÀ-ÿ])(Cali|Colombia|Valle|Calle|Cra|Carrera|NIT)(?![A-Za-zÀ-ÿ])|#|(^|[^A-Za-zÀ-ÿ])No\.?\s*\d/i;
   var RE_EMISOR_CH = /(^|[^A-Za-zÀ-ÿ])(Schweiz|Suisse|Svizzera|Switzerland|Z(ü|u|ue)rich)(?![A-Za-zÀ-ÿ])|(^|\D)(CH[- ]?)?\d{4}\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ]/;
+  // Rasgos claros de los demás datos que se recuerdan por emisor (titular, banco, IBAN, BIC, firma, número de empresa y plazo). Solo lo inequívoco cuenta; lo demás es duda.
+  //   suizo: IBAN «CH…» o «LI…», BIC con país CH o LI, «GmbH», «CHE-000.000.000», plazo en alemán, francés, italiano, inglés o bosnio
+  //   colombiano: bancos y cuentas de Colombia, BIC con país CO, la matrícula 1272951, «Miselia Joyas», el titular anterior y plazo en español
+  var RE_CH_MEHR = /^\s*(CH|LI)\d{2}|^\s*[A-Z]{4}(CH|LI)[A-Z0-9]{2}([A-Z0-9]{3})?\s*$|(^|[^A-Za-z])GmbH(?![A-Za-z])|CHE-\d{3}\.\d{3}\.\d{3}|^\s*\d+\s*(Tage|jours|giorni|days|dana)(?![A-Za-zÀ-ÿ])/i;
+  var RE_CO_MEHR = /(^|[^A-Za-zÀ-ÿ])(Bancolombia|Davivienda|Nequi|Daviplata|Colpatria|Bancoomeva|Banco\s+(de\s+)?(Bogot[áa]|Occidente|Popular|Caja\s+Social|Agrario|AV\s*Villas)|BBVA\s+Colombia|Ita[úu]\s+Colombia|Lulo\s+Bank|Cuenta\s+(de\s+)?(ahorros|corriente)|Cta\.?\s*(de\s+)?(ahorros|corriente)|Miselia\s+Joyas|Ospina)(?![A-Za-zÀ-ÿ])|1272951|^\s*[A-Z]{4}CO[A-Z0-9]{2}([A-Z0-9]{3})?\s*$|^\s*\d+\s*d[ií]as(?![A-Za-zÀ-ÿ])/i;
   // 'co' · 'ch' · null (duda: lo escrito no se atribuye a ningún emisor)
   function emisorClase(v) {
     if (typeof v !== 'string' || v.trim() === '') return null;
-    var co = RE_EMISOR_CO.test(v), ch = RE_EMISOR_CH.test(v);
+    var co = RE_EMISOR_CO.test(v) || RE_CO_MEHR.test(v), ch = RE_EMISOR_CH.test(v) || RE_CH_MEHR.test(v);
     return co && !ch ? 'co' : (ch && !co ? 'ch' : null);
   }
   // la clave vieja de un slot por emisor, con su valor ya validado -> map con «<id>.ch» o «<id>.co» agregado si el valor parece de uno solo y ese todavía no tiene dato
