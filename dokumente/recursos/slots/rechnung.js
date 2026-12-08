@@ -69,8 +69,8 @@
     { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
     { id: 'manuell', typ: 't', intern: true },                         // ids de los campos automáticos que la persona corrigió a mano
     // M10: la Rechnung nacida de una Offerte cobra exactamente su monto aunque con la MWST de 8.1 % ese monto no sea alcanzable al Rappen. Guarda «neto|tasa en centésimas|MWST en Rappen» (p. ej. 252499|810|20453)
-    // y `rechnen` usa esa MWST solo mientras el neto y la tasa sigan siendo esos y la diferencia con ROUND(neto × tasa) sea de 1 Rappen; si la persona cambia el precio o la tasa, deja de valer sola. No existe en español.
-    { id: 'steuer_fix', typ: 't', intern: true, ohneSprache: ['es'] }
+    // y `rechnen` usa esa MWST solo mientras el neto y la tasa sigan siendo esos y la diferencia con ROUND(neto × tasa) sea de 1 Rappen; si la persona cambia el precio o la tasa, deja de valer sola. Existe en todos los idiomas (M11).
+    { id: 'steuer_fix', typ: 't', intern: true }
   ];
 
   var MAXPOS = 6;
