@@ -257,10 +257,20 @@
   //   colombiano: bancos y cuentas de Colombia, BIC con país CO, la matrícula 1272951, «Miselia Joyas», el titular anterior y plazo en español
   var RE_CH_MEHR = /^\s*(CH|LI)\d{2}|^\s*[A-Z]{4}(CH|LI)[A-Z0-9]{2}([A-Z0-9]{3})?\s*$|(^|[^A-Za-z])GmbH(?![A-Za-z])|CHE-\d{3}\.\d{3}\.\d{3}|^\s*\d+\s*(Tage|jours|giorni|days|dana)(?![A-Za-zÀ-ÿ])/i;
   var RE_CO_MEHR = /(^|[^A-Za-zÀ-ÿ])(Bancolombia|Davivienda|Nequi|Daviplata|Colpatria|Bancoomeva|Banco\s+(de\s+)?(Bogot[áa]|Occidente|Popular|Caja\s+Social|Agrario|AV\s*Villas)|BBVA\s+Colombia|Ita[úu]\s+Colombia|Lulo\s+Bank|Cuenta\s+(de\s+)?(ahorros|corriente)|Cta\.?\s*(de\s+)?(ahorros|corriente)|Miselia\s+Joyas|Ospina)(?![A-Za-zÀ-ÿ])|1272951|^\s*[A-Z]{4}CO[A-Z0-9]{2}([A-Z0-9]{3})?\s*$|^\s*\d+\s*d[ií]as(?![A-Za-zÀ-ÿ])/i;
+  // M12 · bancos y billeteras que identifican al emisor. Se buscan sin mayúsculas ni acentos (ohneAkzente: «Zürcher» = «zurcher», «Bogotá» = «bogota»). Solo cuentan nombres inequívocos de un país;
+  // un banco que no está en ninguna lista («Banco X», «Banco Santander», una cuenta de solo dígitos, una firma sin forma legal) sigue siendo duda y no se ofrece a ningún emisor.
+  //   suizo: bancos cantonales en todas sus formas (Kantonalbank, Banque Cantonale, Banca dello Stato…, y las siglas ZKB BEKB LUKB SGKB BLKB BCV BCGE), UBS, PostFinance, Raiffeisen, Migros Bank,
+  //          Credit Suisse, Valiant, Bank Cler, Julius Bär, Vontobel, Lombard Odier, Pictet, EFG, Swissquote, Bank WIR, Hypothekarbank, Clientis, Neue Aargauer Bank, Bank Linth, TWINT, y del Liechtenstein LLB, LGT Bank y VP Bank
+  //   colombiano: Bancolombia, Davivienda, Banco de Bogotá, BBVA Colombia, Banco de Occidente, Banco Popular, AV Villas, Scotiabank Colpatria, Itaú, Banco Caja Social, Banco Agrario, GNB Sudameris, Banco Falabella,
+  //          Nequi, Daviplata, Lulo, Nu, Bancoomeva, Banco Pichincha, Bancamía, Banco W, Banco Serfinanza, Banco Finandina, Mibanco, Coopcentral, Citibank Colombia, Movii y RappiPay (Nu y Bold solo como valor completo)
+  var RE_CH_BANK = /kantonal\s*bank|banque\s+cantonale|banca\s+(dello\s+stato|cantonale)|bancastato|cantonal\s+bank|(^|[^a-z0-9])(zkb|bekb|lukb|sgkb|blkb|bcge|bcv|ubs|postfinance|post\s+finance|raiffeisen|migros\s+bank|banque\s+migros|banca\s+migros|credit\s+suisse|valiant|bank\s+cler|julius\s+ba(e)?r|vontobel|lombard\s+odier|pictet|efg\s+bank|swissquote|bank\s+wir|hypothekarbank|clientis|neue\s+aargauer\s+bank|bank\s+linth|twint|liechtensteinische\s+landesbank|llb|lgt\s+(bank|group)|vp\s+bank)(?![a-z0-9])/;
+  var RE_CO_BANK = /(^|[^a-z0-9])(bancolombia|davivienda|davibank|banco\s+(de\s+)?(bogota|occidente|popular|caja\s+social|agrario|av\s*villas|falabella|pichincha|w|serfinanza|finandina|mundo\s+mujer|itau|gnb\s+sudameris|colpatria)|av\s*villas|bbva\s+colombia|scotiabank\s+colpatria|colpatria|itau(\s+(corpbanca|colombia))?|gnb\s+sudameris|nequi|daviplata|lulo(\s+bank)?|nu\s+(bank|colombia)|nubank|bancoomeva|bancamia|mibanco|coopcentral|citibank\s+colombia|movii|rappipay)(?![a-z0-9])|^\s*(nu|bold)\s*$/;
+  function ohneAkzente(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   // 'co' · 'ch' · null (duda: lo escrito no se atribuye a ningún emisor)
   function emisorClase(v) {
     if (typeof v !== 'string' || v.trim() === '') return null;
-    var co = RE_EMISOR_CO.test(v) || RE_CO_MEHR.test(v), ch = RE_EMISOR_CH.test(v) || RE_CH_MEHR.test(v);
+    var nv = ohneAkzente(v);
+    var co = RE_EMISOR_CO.test(v) || RE_CO_MEHR.test(v) || RE_CO_BANK.test(nv), ch = RE_EMISOR_CH.test(v) || RE_CH_MEHR.test(v) || RE_CH_BANK.test(nv);
     return co && !ch ? 'co' : (ch && !co ? 'ch' : null);
   }
   // la clave vieja de un slot por emisor, con su valor ya validado -> map con «<id>.ch» o «<id>.co» agregado si el valor parece de uno solo y ese todavía no tiene dato
