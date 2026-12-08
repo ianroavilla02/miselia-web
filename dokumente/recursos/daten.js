@@ -520,7 +520,7 @@
       if (ab.art !== 'zahlung' || !out[ab.id]) return;
       N.setSprache(RV.lang); var alt = abgeleitetWert(RV, out, ab);
       N.setSprache(RN.lang); var neu = abgeleitetWert(RN, kreuzt ? ohneSatz(out, satzId) : out, ab);       // lo derivado se compara con la tasa de origen y se recalcula sin ella
-      if (out[ab.id] === alt && neu) out[ab.id] = neu;
+      if (out[ab.id] === alt && neu) { out[ab.id] = neu; if (kreuzt) setManuell(RN, out, ab.id, false); }       // M18 · B1: lo que el formulario recalculó deja de ser �manuell� (si no, al volver a escribir la tasa no se recalcula)
     });
     if (kreuzt) out[satzId] = '';
     // total en letras: si sigue siendo el que el formulario calculó en el idioma de origen, se recalcula en el nuevo (en bosnio-croata-montenegrino-serbio no existe: queda vacío);
