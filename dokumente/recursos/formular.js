@@ -1755,30 +1755,44 @@
     return Promise.all(jobs).then(function () { return res; });
   }
 
-  /* ---------- selector de idioma: dos botones con bandera (SVG propio, sin archivos ni emojis) ---------- */
+  /* ---------- selector de idioma: banderas de país (SVG propio, sin archivos ni emojis; Windows no pinta los emoji de bandera) ---------- */
   var SVGNS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
-  // Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · Suiza: cuadrado rojo con cruz blanca (brazos 6/32 de ancho y 20/32 de largo)
-  // Solo es y de llevan bandera de país (N.BANDERAS); para los demás idiomas devuelve null y el selector muestra su código (ver sprachSchalter).
+  // Todas miden 24×16 (3:2), igual que la de Colombia. es Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · de Alemania: tres franjas horizontales iguales (negro, rojo, oro) ·
+  // fr Francia: tres franjas verticales iguales (azul, blanco, rojo) · it Italia: tres franjas verticales iguales (verde, blanco, rojo) ·
+  // en Reino Unido: Union Jack simplificada (fondo azul, aspa blanca, aspa roja con el cambio de lado de San Patricio solo en medias bandas, cruz blanca con cruz roja encima).
+  // Solo los idiomas de N.BANDERAS llevan bandera; BCMS devuelve null y el selector muestra su sigla (ver sprachSchalter). La cruz suiza de la QR-Rechnung no tiene que ver con esto.
+  var UNION_JACK = [
+    ['rect', { x: '0', y: '0', width: '60', height: '40', fill: '#012169' }],
+    ['path', { d: 'M0,0 L60,40 M60,0 L0,40', stroke: '#FFFFFF', 'stroke-width': '6', fill: 'none' }],
+    ['path', { d: 'M30,20 H33.6 L60,37.6 V40 Z M30,20 H26.4 L0,2.4 V0 Z M30,20 V17.6 L56.4,0 H60 Z M30,20 V22.4 L3.6,40 H0 Z', fill: '#C8102E' }],
+    ['path', { d: 'M30,0 V40 M0,20 H60', stroke: '#FFFFFF', 'stroke-width': '10', fill: 'none' }],
+    ['path', { d: 'M30,0 V40 M0,20 H60', stroke: '#C8102E', 'stroke-width': '6', fill: 'none' }]
+  ];
+  var FLAGGEN = {
+    es: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '24', height: '8', fill: '#FCD116' }], ['rect', { x: '0', y: '8', width: '24', height: '4', fill: '#003893' }], ['rect', { x: '0', y: '12', width: '24', height: '4', fill: '#CE1126' }]] },
+    de: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '24', height: '5.34', fill: '#000000' }], ['rect', { x: '0', y: '5.33', width: '24', height: '5.34', fill: '#DD0000' }], ['rect', { x: '0', y: '10.66', width: '24', height: '5.34', fill: '#FFCE00' }]] },
+    fr: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '8', height: '16', fill: '#0055A4' }], ['rect', { x: '8', y: '0', width: '8', height: '16', fill: '#FFFFFF' }], ['rect', { x: '16', y: '0', width: '8', height: '16', fill: '#EF4135' }]] },
+    it: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '8', height: '16', fill: '#009246' }], ['rect', { x: '8', y: '0', width: '8', height: '16', fill: '#FFFFFF' }], ['rect', { x: '16', y: '0', width: '8', height: '16', fill: '#CE2B37' }]] },
+    en: { vb: '0 0 60 40', formen: UNION_JACK }
+  };
   function flagge(lang) {
-    var s;
-    if (!N.BANDERAS[lang]) return null;
-    if (lang === 'es') {
-      s = svgEl('svg', { viewBox: '0 0 24 16', width: '24', height: '16', 'aria-hidden': 'true', focusable: 'false', class: 'fm-flagge-svg' });
-      s.appendChild(svgEl('rect', { x: '0', y: '0', width: '24', height: '8', fill: '#FCD116' }));
-      s.appendChild(svgEl('rect', { x: '0', y: '8', width: '24', height: '4', fill: '#003893' }));
-      s.appendChild(svgEl('rect', { x: '0', y: '12', width: '24', height: '4', fill: '#CE1126' }));
-    } else {
-      s = svgEl('svg', { viewBox: '0 0 32 32', width: '20', height: '20', 'aria-hidden': 'true', focusable: 'false', class: 'fm-flagge-svg' });
-      s.appendChild(svgEl('rect', { x: '0', y: '0', width: '32', height: '32', fill: '#D52B1E' }));
-      s.appendChild(svgEl('rect', { x: '13', y: '6', width: '6', height: '20', fill: '#FFFFFF' }));
-      s.appendChild(svgEl('rect', { x: '6', y: '13', width: '20', height: '6', fill: '#FFFFFF' }));
-    }
+    var f = FLAGGEN[lang], s;
+    if (!N.BANDERAS[lang] || !f) return null;
+    s = svgEl('svg', { viewBox: f.vb, width: '24', height: '16', 'aria-hidden': 'true', focusable: 'false', class: 'fm-flagge-svg' });
+    f.formen.forEach(function (x) { s.appendChild(svgEl(x[0], x[1])); });
     return s;
   }
-  // Selector compacto: un solo botón con el idioma actual (bandera en es y de, código en los demás) que despliega la lista de los idiomas publicados (N.PUBLICADOS), cada uno con su nombre.
+  // Selector compacto: un solo botón con el idioma actual (bandera de país; BCMS, su sigla) que despliega la lista de los idiomas publicados (N.PUBLICADOS), cada uno con su nombre.
   // aktiv = idioma actual; onWahl(lang) se llama solo al elegir otro. Teclado: Enter, espacio o flecha abajo abren; flechas, Inicio y Fin recorren; Esc cierra y devuelve el foco; Tab cierra. También cierra el clic fuera.
   var spUid = 0;
+  // Un nombre con «·» (el del BCMS) se parte solo después de un «·», nunca dentro de una palabra: cada tramo va entero en su propia línea.
+  function nameTeile(name) {
+    var t = String(name).split(' · '), out = [];
+    if (t.length < 2) return [name];
+    t.forEach(function (x, i) { if (i) out.push(' '); out.push(h('span', { class: 'fm-sprache-w', text: x + (i < t.length - 1 ? ' ·' : '') })); });
+    return out;
+  }
   function sprachSchalter(aktiv, onWahl) {
     var TT = root.TEXTE, L = (TT[aktiv] || T).sprache, uid = 'sprache-liste-' + (++spUid);
     var nameAkt = L[aktiv] || N.NOMBRES[aktiv], flAkt = flagge(aktiv);
@@ -1790,7 +1804,7 @@
       var name = L[l] || N.NOMBRES[l], an = l === aktiv, fl = flagge(l);
       var b = h('button', { type: 'button', class: 'fm-sprache-item' + (an ? ' an' : ''), role: 'menuitemradio', 'aria-checked': an ? 'true' : 'false', 'data-aktion': 'sprache', 'data-sprache': l, lang: l === 'bcms' ? N.HTMLLANG.bcms : l, tabindex: '-1',
         'aria-label': name, title: an ? name + ' (' + L.aktiv + ')' : (L.wechselnZu && L.wechselnZu[l]) || fmtT(L.wechseln, { name: name }) },
-        [h('span', { class: 'fm-sprache-marke', 'aria-hidden': 'true' }, [fl || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[l] })]), h('span', { class: 'fm-sprache-name', text: name })]);
+        [h('span', { class: 'fm-sprache-marke', 'aria-hidden': 'true' }, [fl || h('span', { class: 'fm-sprache-kurz', text: N.KURZ[l] })]), h('span', { class: 'fm-sprache-name' }, nameTeile(name))]);
       b.addEventListener('click', function (e) { e.stopPropagation(); zu(false); if (l !== aktiv) onWahl(l); });
       return b;
     });
