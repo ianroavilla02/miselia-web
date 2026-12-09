@@ -121,7 +121,9 @@
       lead: 'Ausfüllen, prüfen und als PDF speichern.',
       neuTitel: 'Neues Dokument',
       listeTitel: 'Ihre Dokumente',
-      leer: 'Noch keine Dokumente. Beginnen Sie oben mit einem neuen.',
+      leerTitel: 'Noch keine Dokumente',
+      leer: 'Wählen Sie unter «Neues Dokument» ein Format. Ihre Dokumente erscheinen dann hier.',
+      pdfLaden: 'PDF herunterladen',
       formate: {
         offerte: { wort: 'Offerte', beschr: 'Offerte für ein Schmuckstück, 3 Seiten' },
         rechnung: { wort: 'Rechnung', beschr: 'Rechnung, 1 Seite' },

@@ -121,7 +121,9 @@
       lead: 'Fill in, check and save as PDF.',
       neuTitel: 'New document',
       listeTitel: 'Your documents',
-      leer: 'No documents yet. Start with a new one above.',
+      leerTitel: 'No documents yet',
+      leer: 'Choose a format under ‘New document’. Your documents will appear here.',
+      pdfLaden: 'Download PDF',
       formate: {
         offerte: { wort: 'Quotation', beschr: 'Quotation for a piece of jewellery, 3 pages' },
         rechnung: { wort: 'Invoice', beschr: 'Invoice, 1 page' },

@@ -122,7 +122,9 @@
       lead: 'Popunite, provjerite i sačuvajte kao PDF.',
       neuTitel: 'Novi dokument',
       listeTitel: 'Vaši dokumenti',
-      leer: 'Još nema dokumenata. Počnite gore s novim.',
+      leerTitel: 'Još nema dokumenata',
+      leer: 'Odaberite format u odjeljku „Novi dokument“. Vaši dokumenti pojavit će se ovdje.',
+      pdfLaden: 'Preuzmi PDF',
       formate: {
         offerte: { wort: 'Ponuda', beschr: 'Ponuda za komad nakita, 3 stranice' },
         rechnung: { wort: 'Račun', beschr: 'Račun, 1 stranica' },

@@ -122,7 +122,9 @@
       lead: 'Llene, revise y guarde como PDF.',
       neuTitel: 'Documento nuevo',
       listeTitel: 'Sus documentos',
-      leer: 'Aún no hay documentos. Empiece arriba con uno nuevo.',
+      leerTitel: 'Aún no hay documentos',
+      leer: 'Elija un formato en «Documento nuevo». Sus documentos aparecerán aquí.',
+      pdfLaden: 'Descargar PDF',
       formate: {
         offerte: { wort: 'Cotización', beschr: 'Cotización de una joya, 3 páginas' },
         rechnung: { wort: 'Cuenta de cobro', beschr: 'Cuenta de cobro, 1 página' },

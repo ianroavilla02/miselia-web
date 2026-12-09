@@ -123,7 +123,9 @@
       lead: 'Remplir, vérifier et enregistrer en PDF.',
       neuTitel: 'Nouveau document',
       listeTitel: 'Vos documents',
-      leer: 'Aucun document pour l’instant. Commencez ci-dessus par un nouveau document.',
+      leerTitel: 'Pas encore de documents',
+      leer: 'Choisissez un format sous «\u00a0Nouveau document\u00a0». Vos documents apparaîtront ici.',
+      pdfLaden: 'Télécharger le PDF',
       formate: {
         offerte: { wort: 'Devis', beschr: 'Devis pour un bijou, 3 pages' },
         rechnung: { wort: 'Facture', beschr: 'Facture, 1 page' },

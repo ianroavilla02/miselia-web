@@ -17,38 +17,103 @@
   --a-btn:600 13px/1.2 "Josefin Sans","Futura",system-ui,sans-serif;
   --a-klein:400 12.5px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;
   --a-eingabe:italic 400 16px/1.3 "Fraunces",Georgia,serif;--a-eingabe-klein:400 15px/1.3 "Fraunces",Georgia,serif;--a-schema:dark;
+  /* Tokens de la biblioteca: el tamaño, la tipografía y el aire viven aquí; las reglas de abajo solo los usan (el cambio de tipografía toca estas líneas) */
+  --bib-f-serif:"Fraunces",Georgia,serif;--bib-f-sans:"Josefin Sans","Futura",system-ui,sans-serif;
+  --bib-f-cuerpo:400 17px/1.5 var(--bib-f-serif);--bib-f-h1:300 40px/1.1 var(--bib-f-serif);
+  --bib-f-rotulo:600 11px/1.4 var(--bib-f-sans);--bib-f-gross:400 22px/1.2 var(--bib-f-serif);--bib-f-bajada:400 14px/1.4 var(--bib-f-serif);
+  --bib-f-titel:400 20px/1.3 var(--bib-f-serif);--bib-f-meta:400 12.5px/1.4 var(--bib-f-sans);--bib-f-badge:600 10.5px/1 var(--bib-f-sans);
+  --bib-f-aviso:600 12px/1.3 var(--bib-f-sans);--bib-f-status:400 13px/1.4 var(--bib-f-sans);--bib-f-num:600 11px/1 var(--bib-f-sans);
+  --bib-breite:1180px;--bib-luecke:48px;--bib-radio:2px;--bib-karte:var(--a-feld);--bib-karte-rand:var(--a-line);
+  --bib-panel:var(--a-bg);--bib-sombra:0 14px 30px -14px rgba(13,15,43,.45);--bib-scrim:rgba(13,15,43,.55);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--a-bg);color:var(--a-fg);font:400 17px/1.5 "Fraunces",Georgia,serif;min-height:100%}
-main{max-width:760px;margin:0 auto;padding:56px 24px 64px}
-.kopf{font:600 11px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--a-label-farbe)}
-h1{font:300 40px/1.1 "Fraunces",Georgia,serif;margin:14px 0 8px;letter-spacing:-.02em}
-h2{font:600 11px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--a-label-farbe);margin:40px 0 0}
-.lead{color:var(--a-mute)}
+html,body{background:var(--a-bg);color:var(--a-fg);font:var(--bib-f-cuerpo);min-height:100%}
+main{max-width:var(--bib-breite);margin:0 auto;padding:40px 32px 64px}
+.kopf{font:var(--bib-f-rotulo);letter-spacing:.3em;text-transform:uppercase;color:var(--a-label-farbe)}
+h1{font:var(--bib-f-h1);margin:14px 0 8px;letter-spacing:-.02em}
+h2{font:var(--bib-f-rotulo);letter-spacing:.3em;text-transform:uppercase;color:var(--a-label-farbe);margin:32px 0 0}
+h2:focus-visible{outline:2px solid var(--a-fokus);outline-offset:4px}
+.lead{color:var(--a-mute);max-width:56ch}
 ul{list-style:none}
-.bib-neu,.bib-liste{margin:14px 0 0;border-top:1px solid var(--a-line-stark)}
-.bib-neu>li,.bib-liste>li{border-bottom:1px solid var(--a-line)}
+.bib-neu,.bib-liste{margin:14px 0 0}
+.bib-neu{border-top:1px solid var(--a-line-stark)}
+.bib-neu>li{border-bottom:1px solid var(--a-line)}
 a.dok{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:0 12px;min-height:64px;padding:12px 4px;color:var(--a-fg);text-decoration:none}
 a.dok:hover,a.dok:focus-visible{background:var(--a-feld)}
 a.dok:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
-.n{font:600 11px/1 "Josefin Sans","Futura",system-ui,sans-serif;letter-spacing:.14em;color:var(--a-akzent-text-auf-bg)}
-.t{font:400 22px/1.2 "Fraunces",Georgia,serif}
-.t small{display:block;font:400 14px/1.4 "Fraunces",Georgia,serif;color:var(--a-mute);margin-top:2px}
+.n{font:var(--bib-f-num);letter-spacing:.14em;color:var(--a-akzent-text-auf-bg)}
+.t{font:var(--bib-f-gross)}
+.t small{display:block;font:var(--bib-f-bajada);color:var(--a-mute);margin-top:2px}
 .ar{color:var(--a-akzent-text-auf-bg);font-size:20px}
-.privat{margin-top:32px;font:400 12.5px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;color:var(--a-mute)}
+.privat{margin-top:32px;font:var(--bib-f-meta);color:var(--a-mute)}
+
+/* dos columnas (pantalla ancha): a la izquierda lo nuevo, a la derecha los documentos; en celular, una columna en ese orden */
+.bib-spalten{display:grid;grid-template-columns:minmax(0,1fr)}
+.bib-sek{min-width:0}
+@media (min-width:1024px){
+  .bib-spalten{grid-template-columns:minmax(300px,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;grid-template-areas:"neu liste" "vorl liste";align-items:start}
+  .bib-sek-neu{grid-area:neu;padding-right:var(--bib-luecke)}
+  .bib-sek-vorl{grid-area:vorl;padding-right:var(--bib-luecke)}
+  .bib-sek-liste{grid-area:liste;padding-left:var(--bib-luecke);border-left:1px solid var(--a-line)}
+}
+
 /* lista de documentos */
-.bib-doc{padding:14px 4px}
-.bib-doc-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.bib-badge{font:600 10.5px/1 "Josefin Sans","Futura",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--a-akzent-text-auf-bg);border:1px solid var(--a-line-stark);border-radius:999px;padding:5px 10px}
-.bib-doc-titel{display:inline-flex;align-items:center;min-height:44px;font:400 20px/1.3 "Fraunces",Georgia,serif;color:var(--a-fg);text-decoration:none;overflow-wrap:anywhere}
+.bib-liste{display:grid;gap:12px}
+.bib-doc{display:grid;justify-items:start;gap:2px;padding:14px 18px 16px;background:var(--bib-karte);border:1px solid var(--bib-karte-rand);border-radius:var(--bib-radio)}
+.bib-doc-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.bib-badge{font:var(--bib-f-badge);letter-spacing:.2em;text-transform:uppercase;color:var(--a-akzent-text-auf-bg);border:1px solid var(--a-line-stark);border-radius:999px;padding:5px 10px}
+.bib-doc-titel{display:inline-flex;align-items:center;min-height:44px;font:var(--bib-f-titel);color:var(--a-fg);text-decoration:none;overflow-wrap:anywhere}
 .bib-doc-titel:hover{text-decoration:underline}
 .bib-doc-titel:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
-.bib-doc-zeit{font:400 12.5px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;color:var(--a-mute)}
-.bib-warn{font:600 12px/1.3 "Josefin Sans","Futura",system-ui,sans-serif;color:var(--a-warn)}
-.bib-doc-akt,.bib-aktionen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.bib-aktionen{margin-top:18px}
-.bib-leer{padding:18px 4px;color:var(--a-mute)}
-.bib-status{margin-top:12px;font:400 13px/1.4 "Josefin Sans","Futura",system-ui,sans-serif;color:var(--a-mute);min-height:1.4em}
+.bib-doc-zeit{font:var(--bib-f-meta);color:var(--a-mute)}
+.bib-warn{font:var(--bib-f-aviso);color:var(--a-warn)}
+.bib-doc-akt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.bib-aktionen{display:flex;flex-wrap:wrap;gap:4px 16px}
+.bib-fuss{margin-top:28px;padding-top:12px;border-top:1px solid var(--a-line)}
+.bib-fuss .privat{margin-top:10px;max-width:64ch}
+.bib-fuss .fm-link{color:var(--a-mute)}
+.bib-fuss .fm-link:hover{color:var(--a-fg)}
+
+/* menú «Más» de cada documento */
+.bib-mehr{position:relative;display:inline-flex}
+.bib-mehr-knopf{gap:6px}
+.bib-pfeil{font-size:10px;line-height:1}
+.bib-mehr-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;width:max-content;min-width:180px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--bib-panel);border:1px solid var(--a-line-stark);border-radius:var(--bib-radio);box-shadow:var(--bib-sombra)}
+.bib-mehr-punkt{display:flex;align-items:center;min-height:44px;padding:0 12px;border:0;border-radius:0;background:transparent;color:var(--a-fg);font:var(--a-btn);text-align:left;cursor:pointer}
+.bib-mehr-punkt:hover{background:var(--a-feld)}
+.bib-mehr-punkt:focus-visible{outline:2px solid var(--a-fokus);outline-offset:-2px}
+.bib-mehr-punkt.loeschen{color:var(--a-warn)}
+
+/* sin documentos */
+.bib-leer{display:grid;justify-items:center;gap:6px;padding:44px 24px;text-align:center;border:1px dashed var(--a-line-stark);border-radius:var(--bib-radio)}
+.bib-leer-blatt{position:relative;width:44px;height:58px;margin-bottom:10px;border:1.5px solid var(--a-line-stark);border-radius:2px;background:var(--a-feld)}
+.bib-leer-blatt::before,.bib-leer-blatt::after{content:"";position:absolute;left:8px;right:8px;height:1.5px;background:var(--a-line-stark)}
+.bib-leer-blatt::before{top:16px}
+.bib-leer-blatt::after{top:26px;right:16px}
+.bib-leer-titel{font:var(--bib-f-gross)}
+.bib-leer-text{max-width:38ch;font:var(--bib-f-bajada);color:var(--a-mute)}
+
+/* mensaje de estado: junto a la lista, se queda a la vista y se va solo */
+.bib-status{margin-top:12px;font:var(--bib-f-status);color:var(--a-mute);min-height:1.4em}
 .bib-status.warn{color:var(--a-warn)}
+.bib-sek-liste .bib-status{position:sticky;top:8px;z-index:5;min-height:0;margin:12px 0 0;padding:10px 14px;background:var(--bib-panel);border:1px solid var(--a-line);border-left:3px solid var(--a-akzent);color:var(--a-fg)}
+.bib-sek-liste .bib-status.warn{border-left-color:var(--a-warn);color:var(--a-warn)}
+.bib-sek-liste .bib-status:empty{margin:0;padding:0;border:0}
 .bib-vorlagen{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
 .fm-banner{margin-top:18px}
+
+/* capa de vista previa: la hoja del editor, de solo lectura, sobre la biblioteca */
+.bib-vs{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bib-scrim)}
+.bib-vs-box{display:flex;flex-direction:column;width:min(1100px,100%);height:100%;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:hidden;background:var(--bib-panel);border:1px solid var(--a-line);border-radius:var(--bib-radio)}
+.bib-vs-box:focus{outline:none}
+.bib-vs-kopf{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--a-line)}
+.bib-vs-titel{min-width:0;font:var(--bib-f-titel);overflow-wrap:anywhere}
+.bib-vs-akt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bib-vs-zu{min-width:44px;padding:0;font-size:30px;font-weight:400;line-height:1}
+.bib-vs-rahmen{flex:1 1 auto;width:100%;min-height:0;border:0;background:var(--a-vorschau,var(--a-bg))}
+html.bib-vs-offen{overflow:hidden}
+@media (max-width:640px){
+  main{padding:32px 20px 48px}
+  .bib-vs{padding:0}
+  .bib-vs-box{max-height:100vh;max-height:100dvh;border:0;border-radius:0}
+}

@@ -121,7 +121,9 @@
       lead: 'Compilare, verificare e salvare come PDF.',
       neuTitel: 'Nuovo documento',
       listeTitel: 'I Suoi documenti',
-      leer: 'Ancora nessun documento. Cominci qui sopra con uno nuovo.',
+      leerTitel: 'Ancora nessun documento',
+      leer: 'Scelga un formato in «Nuovo documento». I Suoi documenti compariranno qui.',
+      pdfLaden: 'Scarica il PDF',
       formate: {
         offerte: { wort: 'Preventivo', beschr: 'Preventivo per un gioiello, 3 pagine' },
         rechnung: { wort: 'Fattura', beschr: 'Fattura, 1 pagina' },
