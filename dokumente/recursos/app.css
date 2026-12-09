@@ -281,6 +281,7 @@ input[type=date]{color-scheme:var(--a-schema)}
 @media (max-width:400px){
   .fm-bar{gap:4px}
   .fm-bar .fm-btn.klein{padding:0 8px}
+  .fm-bar .fm-sprache-knopf{padding:0 4px;gap:4px}
 }
 @media (max-width:340px){
   body[data-lang=bcms] .fm-bar .fm-sprache-knopf{padding:0 4px;gap:4px}   /* «Napraviti PDF» y «BCMS» son más anchos que sus pares: sin esto la barra pasa 2 px de 320 */

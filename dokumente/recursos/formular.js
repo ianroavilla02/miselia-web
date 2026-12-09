@@ -1812,7 +1812,7 @@
     function offen() { return !panel.hidden; }
     function zu(fokus) { if (!offen()) return; panel.hidden = true; knopf.setAttribute('aria-expanded', 'false'); if (fokus) knopf.focus(); }
     function platzieren() {          // dentro de la pantalla, aunque el botón esté pegado al borde
-      var vw = document.documentElement.clientWidth, dx = 0, r;
+      var cl = knopf.closest('.formular'), vw = Math.min(document.documentElement.clientWidth, cl ? cl.getBoundingClientRect().right : Infinity), dx = 0, r;
       panel.style.left = '0px'; r = panel.getBoundingClientRect();
       if (r.right > vw - 8) dx = vw - 8 - r.right;
       if (r.left + dx < 8) dx = 8 - r.left;
