@@ -1,0 +1,1139 @@
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="es" href="https://miseliaschmuck.com/manifiesto/">
+<link rel="alternate" hreflang="de-CH" href="https://miseliaschmuck.com/manifiesto/de/">
+<link rel="alternate" hreflang="fr" href="https://miseliaschmuck.com/manifiesto/fr/">
+<link rel="alternate" hreflang="it" href="https://miseliaschmuck.com/manifiesto/it/">
+<link rel="alternate" hreflang="en" href="https://miseliaschmuck.com/manifiesto/en/">
+<link rel="alternate" hreflang="sh" href="https://miseliaschmuck.com/manifiesto/bcms/">
+<title>Manifeste Miselia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --ground:#E4E4E2; --paper:#FFFFFF; --ink:#0A0A0A; --soft:#5A5A5A; --line:#D2D2CF; --tint:#F3F3F1;
+  --red:#D7141A; --on-red:#FFFFFF;
+  --s-red:#D7141A; --s-yellow:#E0A800; --s-green:#15803D; --s-blue:#1D4ED8;
+  --f:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#050505; --paper:#111111; --ink:#F4F4F2; --soft:#A3A3A0; --line:#2C2C2C; --tint:#1A1A1A;
+    --red:#FF4A4F; --on-red:#0A0A0A;
+    --s-red:#FF4A4F; --s-yellow:#F2C230; --s-green:#4ADE80; --s-blue:#7AA7FF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#050505; --paper:#111111; --ink:#F4F4F2; --soft:#A3A3A0; --line:#2C2C2C; --tint:#1A1A1A;
+  --red:#FF4A4F; --on-red:#0A0A0A;
+  --s-red:#FF4A4F; --s-yellow:#F2C230; --s-green:#4ADE80; --s-blue:#7AA7FF;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.sheet{max-width:1080px;margin:0 auto;background:var(--paper)}
+.pad{padding-inline:clamp(16px,5vw,64px)}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.03em;line-height:1}
+.lab{font-size:.72rem;font-weight:700;letter-spacing:.06em}
+.soft{color:var(--soft)}
+.plus{color:var(--red);font-weight:800;margin-right:.12em}
+.num{font-variant-numeric:tabular-nums}
+
+/* nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--ink)}
+nav.top .in{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:10px}
+nav.top .brand{font-weight:800;letter-spacing:-.02em;margin-right:auto}
+nav.top a{color:var(--soft);text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}
+nav.top a:hover,nav.top a:focus-visible,nav.top a.on{color:var(--ink);border-color:var(--red);outline:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button,.pbtn{font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--ink);border:0;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.pbtn{border:1px solid var(--red);color:var(--red)}
+.pbtn[aria-pressed="true"]{background:var(--red);color:var(--on-red)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* portada */
+.cover{display:grid;gap:clamp(40px,8vw,96px);padding-block:clamp(32px,6vw,64px) 0}
+.cover .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;border-top:1px solid var(--ink);padding-top:12px;position:relative}
+.cover .meta::after{content:"";position:absolute;right:0;top:-5px;width:96px;height:9px;background:var(--ink)}
+.cover .meta p{font-size:.8rem;line-height:1.35}
+.cover h1{font-size:clamp(3.2rem,13vw,8.5rem);font-weight:800;letter-spacing:-.05em}
+.cover .sub{font-size:clamp(1.1rem,2.4vw,1.5rem);font-weight:700;margin-top:14px;letter-spacing:-.02em}
+.cover .intro{max-width:54ch;margin-top:10px;color:var(--soft)}
+.band{background:var(--red);color:var(--on-red);padding-block:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 40px}
+.band h2{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.band dl{display:grid;gap:6px;font-size:.92rem}
+.band dl div{display:grid;grid-template-columns:96px 1fr;gap:10px}
+.band dt{font-weight:800}
+.band .sq{display:inline-block;width:.85em;height:.85em;border:2px solid currentColor;vertical-align:-1px}
+.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--ink)}
+.index a{display:grid;gap:4px;padding:20px 16px 22px 0;color:inherit;text-decoration:none;border-top:6px solid transparent}
+.index a:hover,.index a:focus-visible{border-top-color:var(--red);outline:none}
+.index b{font-size:1.3rem;font-weight:800;letter-spacing:-.03em}
+
+/* partes y bloques */
+section.part{padding-block:clamp(48px,8vw,96px) 0}
+.ph{display:grid;gap:6px;margin-bottom:28px}
+.ph::before{content:"";width:72px;height:9px;background:var(--ink);margin-bottom:10px}
+.ph h2{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;letter-spacing:-.045em}
+.ph .q{font-size:1.05rem;color:var(--soft)}
+.blk{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px 40px;padding-block:28px;border-top:1px solid var(--ink)}
+.bh{display:grid;gap:4px;align-content:start}
+.bh .n{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--red)}
+.bh h3{font-size:1.15rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.bh p{font-size:.85rem;color:var(--soft)}
+.bc{display:grid;gap:22px;min-width:0}
+.bc>p{max-width:64ch}
+.st{font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;text-wrap:balance;max-width:24ch}
+.st.s{font-size:clamp(1.15rem,2.4vw,1.5rem);max-width:36ch}
+.note{border-left:4px solid var(--red);padding-left:14px;font-weight:600;max-width:60ch}
+h4{font-size:.72rem;font-weight:700;letter-spacing:.06em;margin-bottom:-10px}
+@media (max-width:760px){.blk{grid-template-columns:1fr}}
+
+/* clave · valor */
+.kv{display:grid;border-bottom:1px solid var(--line)}
+.kv>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 20px;padding:10px 0;border-top:1px solid var(--line)}
+.kv dt{font-weight:700}
+@media (max-width:560px){.kv>div{grid-template-columns:1fr}}
+
+/* tablas */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+.tw table{min-width:540px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+thead th{font-size:.72rem;font-weight:700;letter-spacing:.06em;border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody th{font-weight:700}
+td.i,th.i{width:2.4em;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+ol.nl{list-style:none;padding:0;display:grid;border-bottom:1px solid var(--line);counter-reset:n}
+ol.nl li{counter-increment:n;display:grid;grid-template-columns:2.4em 1fr;padding:10px 0;border-top:1px solid var(--line)}
+ol.nl.punto li::before{content:counter(n) "."}
+ol.nl li::before{content:counter(n);color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* pendientes y vista */
+.pend{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.pend::before{content:"";width:.8em;height:.8em;border:2px solid var(--red);flex:none}
+body.showp .pend{background:var(--red);color:var(--on-red);padding:1px 8px 1px 6px}
+body.showp .pend::before{border-color:var(--on-red)}
+body[data-view="hoy"] .c-rumbo,body[data-view="rumbo"] .c-hoy{display:none}
+.tag{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.06em;padding:1px 6px;border:1px solid var(--ink);margin-right:8px;vertical-align:2px}
+.tag.r{background:var(--ink);color:var(--paper)}
+
+/* gráficos */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border:1px solid var(--ink)}
+.trio>div{padding:16px;display:grid;gap:6px;align-content:start;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 -1px -1px 0}
+.trio b{font-size:1.2rem;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:c}
+.chain div{counter-increment:c;padding:14px 12px 18px;border-top:9px solid var(--ink);display:block;position:relative}
+.chain div:last-child{border-top-color:var(--red)}
+
+.chain b{font-size:clamp(.78rem,1.5vw,1.05rem);font-weight:800;letter-spacing:-.03em}
+.chain div:not(:last-child)::after{content:" →";font-weight:700}
+@media (max-width:560px){.chain{grid-template-columns:1fr 1fr}}
+.circ svg{display:block;width:100%;min-width:500px;max-width:620px;height:auto}
+.circ circle{fill:none;stroke:var(--ink);stroke-width:1.5}
+.circ circle.r{stroke:var(--red);stroke-width:2.5}
+.circ text{font-family:var(--f);fill:var(--ink);text-anchor:middle}
+.circ .k{font-size:12px;font-weight:700;letter-spacing:.06em;fill:var(--soft)}
+.circ .v{font-size:17px;font-weight:700}
+.funnel{display:grid;gap:4px}
+.funnel a{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:14px 16px;background:var(--tint);color:inherit;text-decoration:none;border-left:9px solid var(--ink)}
+.funnel a:nth-child(2){margin-left:6%}.funnel a:nth-child(3){margin-left:12%}
+.funnel a:nth-child(4){margin-left:18%;background:var(--red);color:var(--on-red);border-left-color:var(--ink)}
+.funnel a:hover,.funnel a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.funnel b{font-weight:800;letter-spacing:-.02em}
+@media (max-width:560px){.funnel a{grid-template-columns:1fr;margin-left:0!important}}
+ol.tl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+ol.tl li{padding:14px 12px 0 0;display:grid;gap:4px;align-content:start;position:relative;font-size:.9rem}
+ol.tl li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;background:var(--ink)}
+ol.tl li:last-child::before{background:var(--red)}
+ol.tl b{font-size:1.05rem;font-weight:800;letter-spacing:-.02em}
+@media (max-width:700px){ol.tl{grid-template-columns:1fr;border-top:0;border-left:2px solid var(--ink)}ol.tl li{padding:0 0 18px 18px}ol.tl li::before{top:4px;left:-7px}}
+.cap{display:grid;gap:10px}
+.cap .g{display:grid;grid-template-columns:repeat(auto-fill,22px);gap:4px}
+.cap .g i{height:22px;background:var(--ink)}
+.cap .g i.d{background:var(--red)}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:6px}
+.gauge{border:1px solid var(--ink);padding:18px;display:grid;gap:12px}
+.gauge .read{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.gauge .big{font-size:3.4rem;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:18px;display:flex}
+.bar i{height:100%}
+.bar .mk{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);outline:2px solid var(--paper)}
+.tk{position:relative;height:1.2em;font-size:.75rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.tk span{position:absolute;transform:translateX(-50%)}
+input[type=range]{width:100%;accent-color:var(--red)}
+.sys{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.sys .col{display:grid;gap:6px}
+.sys button{font:inherit;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.sys button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sys button.off{border-style:dashed;color:var(--soft)}
+.sys button.off[aria-pressed="true"]{color:var(--paper)}
+.sys button b{font-weight:800;letter-spacing:-.02em}
+.sys .mid{border:1px solid var(--ink);padding:12px;font-weight:800;letter-spacing:-.02em;text-align:center;background:var(--tint)}
+.sys .end{border:2px solid var(--red);padding:12px;display:grid;gap:8px}
+.sys .ar{font-weight:700;font-size:1.3rem}
+@media (max-width:700px){.sys{grid-template-columns:1fr}.sys .ar{transform:rotate(90deg);justify-self:center}}
+.ficha{background:var(--tint);padding:16px;display:grid;gap:10px}
+.ficha h5{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.03em}
+.ficha .kv>div{grid-template-columns:110px minmax(0,1fr);padding:7px 0}
+.form{border:1px solid var(--ink)}
+.form div{display:grid;grid-template-columns:1.4em 1fr;padding:9px 14px;border-bottom:1px solid var(--line)}
+.form div:first-child{font-weight:800}
+.form div:last-child{border-bottom:0;background:var(--ink);color:var(--paper);font-weight:800}
+.form span:first-child{color:var(--red);font-weight:700}
+.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border:1px solid var(--ink)}
+.acc div{padding:14px;display:grid;gap:4px;align-content:start;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 -1px -1px 0}
+.acc b{font-size:2.6rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+.acc div:last-child b{color:var(--red)}
+main table a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.tag.p{border-color:var(--red);color:var(--red)}
+body.showp .tag.p{background:var(--red);color:var(--on-red)}
+.ttl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:-10px}
+.ttl h4{margin:0}
+.unit,.duo{display:grid;gap:22px;min-width:0}
+.unit .ttl{margin-bottom:-10px}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.journey div{border-top:9px solid var(--ink);padding:10px 8px 12px 0;display:grid;gap:6px;align-content:start;font-size:.86rem}
+.journey div.aha{border-top-color:var(--red)}
+.journey div.aha .lab{color:var(--red)}
+.journey b{font-size:1.05rem;font-weight:800;letter-spacing:-.02em}
+.journey .m{color:var(--soft);font-size:.8rem;border-top:1px solid var(--line);padding-top:6px}
+@media (max-width:760px){.journey{grid-template-columns:1fr 1fr}}
+.cohort{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch}
+.cohort i{font-style:normal;font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--paper);padding:10px 8px}
+.cohort i.o{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.cohort i.x{background:transparent;color:var(--ink);padding-inline:4px}
+.cohort .cut{border:2px dashed var(--red);color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:8px 10px;display:flex;align-items:center}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:7px;padding-left:20px;border-left:1px solid var(--ink)}
+.tree li{position:relative;padding:5px 0}
+.tree ul>li::before{content:"";position:absolute;left:-20px;top:1.05em;width:14px;border-top:1px solid var(--ink)}
+.tree>li>b{font-size:1.25rem;font-weight:800;letter-spacing:-.025em}
+.tree>li>b::before{content:"";display:inline-block;width:.6em;height:.6em;background:var(--red);margin-right:8px;vertical-align:1px}
+.tree .f{color:var(--soft);font-size:.88rem;display:block}
+.tree .tag{margin:0 0 0 8px}
+/* apuntes del fundador, redibujados como gráficos (mismas palabras, sin capturas) */
+.gfx{display:grid;gap:14px;min-width:0;container-type:inline-size}
+.gfx>figcaption{font-size:.8rem;color:var(--soft);max-width:64ch}
+.gfx.led{gap:28px}
+.gsub{display:grid;gap:14px;min-width:0}
+.gh{font-size:1.15rem;font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.gh::before{content:"";display:inline-block;width:.6em;height:.6em;background:var(--red);margin-right:8px;vertical-align:1px}
+.mtc{border-top:9px solid var(--ink);background:var(--tint);padding:18px 20px 16px;display:grid;gap:16px}
+.mtc blockquote{margin:0;border-left:4px solid var(--red);padding-left:14px;font-size:clamp(1.1rem,3.4cqi,1.5rem);font-weight:700;letter-spacing:-.025em;line-height:1.2;text-wrap:balance;max-width:36ch}
+.mtc .mt{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
+.mtc .mf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;border-top:1px solid var(--line);padding-top:10px;font-size:.9rem}
+.mtc .mf b{font-weight:700}
+.mtc .mf i{color:var(--soft)}
+.mchain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;counter-reset:m}
+.mchain li{counter-increment:m;position:relative;border-top:9px solid var(--ink);padding:10px 18px 4px 0;display:grid;gap:4px;align-content:start;min-width:0}
+.mchain li:last-child{border-top-color:var(--red)}
+.mchain li::before{content:counter(m,decimal-leading-zero);color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.mchain b{font-size:1rem;font-weight:800;letter-spacing:-.02em;line-height:1.12;overflow-wrap:break-word}
+.mchain li:not(:last-child)::after{content:"→";position:absolute;right:4px;top:9px;font-weight:700;font-size:1.15rem;line-height:1}
+.mchain li:nth-child(2n):not(:last-child)::after{content:none}
+@container (min-width:380px){
+  .mchain{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mchain b{font-size:1.05rem}
+  .mchain li:nth-child(2n):not(:last-child)::after{content:"→"}
+  .mchain li:nth-child(3n):not(:last-child)::after{content:none}
+}
+@container (min-width:680px){
+  .mchain{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .mchain b{font-size:.95rem}
+  .mchain li:nth-child(3n):not(:last-child)::after{content:"→"}
+  .mchain li:nth-child(5n):not(:last-child)::after{content:none}
+}
+.lflow{list-style:none;margin:0 0 0 12px;padding:0;display:grid;counter-reset:l}
+.lflow li{counter-increment:l;position:relative;border-left:2px solid var(--ink);padding:2px 0 16px 24px;font-size:.94rem;line-height:1.4;max-width:64ch}
+.lflow li:last-child{padding-bottom:0;border-left-color:transparent}
+.lflow li::before{content:counter(l);position:absolute;left:-13px;top:0;width:24px;height:24px;background:var(--ink);color:var(--paper);font-size:.78rem;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.lflow li:last-child::before{background:var(--red);color:var(--on-red)}
+.ents-w{border:1px solid var(--ink)}
+.ents{border-collapse:collapse;width:100%}
+.ents thead th{background:var(--ink);color:var(--paper);border-bottom:0;padding:9px 14px}
+.ents tbody th,.ents td{padding:11px 14px;border-bottom:1px solid var(--line)}
+.ents tbody tr:last-child>*{border-bottom:0}
+.ents tbody th{white-space:normal;width:38%}
+.fld{display:inline-block;font-weight:700;overflow-wrap:anywhere}
+.sl{color:var(--red);font-weight:800;margin:0 .3em}
+.chips{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center}
+.chip{font-size:.68rem;font-weight:800;letter-spacing:.06em;line-height:1.3;padding:2px 6px;border:1px solid var(--ink)}
+.etc{color:var(--soft)}
+@container (max-width:479px){.ents thead th,.ents tbody th,.ents td{padding:9px 10px}.ents tbody th{width:45%}.fld{font-size:.84rem}.sl{margin:0 .2em}}
+@page{size:A4;margin:15mm 14mm}
+@media print{
+  :root{--ground:#fff;--paper:#fff;--ink:#0A0A0A;--soft:#5A5A5A;--line:#D2D2CF;--tint:#F3F3F1;--red:#D7141A;--on-red:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:10pt;background:#fff}
+  nav.top,.gauge,#ficha,.bh .hint{display:none!important}
+  .sheet{max-width:none}
+  .pad{padding-inline:0}
+  .cover{min-height:132mm;align-content:space-between;padding-top:0}
+  .cover h1{font-size:68pt}
+  .band{padding:7mm 8mm;margin-top:8mm!important}
+  .index{break-after:page;break-inside:avoid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .index a{padding-block:10px 12px;break-inside:avoid}
+  .index b{font-size:13pt}
+  .trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .index a{padding-right:8px}
+  section.part{padding-top:0}
+  .ph{margin:12mm 0 5mm;break-after:avoid;break-inside:avoid}
+  #p1 .ph{margin-top:0}
+  .ph::before{margin-bottom:6px}
+  .journey{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .journey,.tree,.cohort{break-inside:avoid}
+  .ph h2{font-size:30pt}
+  .blk{display:block;padding-block:5mm}
+  .blk::after{content:"";display:block;clear:both}
+  .bh{float:left;width:40mm;display:block}
+  .bh>*{display:block}
+  .bc{display:block;margin-left:46mm}
+  .bc>*+*,.unit>*+*{margin-top:5mm}
+  .unit{display:block}
+  .unit .ttl{margin-bottom:0}
+  #b1,#b2,#b3,#b6,#b7,#b9,#b10,#b11,#b13,#b14,#b17,#b18,#b21{break-inside:avoid}
+  #p4{break-before:page}
+  h4,.ttl{margin-bottom:0}
+  .ttl+*,h4+*{margin-top:2mm!important}
+  .st{font-size:20pt}.st.s{font-size:13pt}
+  .bh,.trio,.chain,.funnel,.tl,.form,.acc,.sys,.cap,.note,.circ,.tw,.kv,ol.nl,.bc>div,.bc>p,.unit>p,.st{break-inside:avoid}
+  h4,.ttl,.ttl+p,.bc>p:has(+.circ),.bc>p:has(+.journey),.bc>p:has(+.cohort){break-after:avoid}
+  .journey+.note,.cohort+.kv,.tree+.note{break-before:avoid}
+  .tw{overflow:visible}.tw table{min-width:0}
+  table{font-size:9pt}
+  th,td{padding-block:7px}
+  ol.nl li,.kv>div{padding-block:7px}
+  .duo{grid-template-columns:78mm minmax(0,1fr)!important}
+  .duo .circ svg{max-width:78mm!important}
+  .kv>div{grid-template-columns:42mm minmax(0,1fr)}
+  .chain{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .chain div{padding:12px 2px 12px 0}
+  .chain b{font-size:6.8pt;letter-spacing:-.01em}
+  .funnel a{grid-template-columns:34mm minmax(0,1fr)}
+  .funnel a:nth-child(2){margin-left:6%!important}.funnel a:nth-child(3){margin-left:12%!important}.funnel a:nth-child(4){margin-left:18%!important}
+  ol.tl{grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-left:0}
+  ol.tl li{padding:14px 12px 0 0;font-size:8.5pt}
+  ol.tl li::before{top:-7px;left:0}
+  .sys{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+  .sys .ar{transform:none}
+  .sys button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .circ svg{min-width:0;max-width:96mm}
+  .duo{display:grid;grid-template-columns:72mm minmax(0,1fr);gap:6mm;align-items:center;break-inside:avoid}
+  .duo>*{margin:0!important}
+  .duo .circ svg{max-width:72mm}
+  #b6 .bc{display:grid;grid-template-columns:minmax(0,1fr) 72mm;gap:4mm 6mm;align-items:start}
+  #b6 .bc>*{margin-top:0}
+  #b6 .bc>ol,#b6 .bc>p{grid-column:1}
+  #b6 .bc>figure{grid-column:2;grid-row:1 / span 2;margin:0}
+  #b6 .circ svg{max-width:72mm}
+  .sys button{padding:6px 10px}.sys .mid,.sys .end{padding:8px}
+  .form div{padding-block:6px}
+  .acc div{padding:9px 12px}.acc b{font-size:22pt}
+  #b20{break-inside:avoid}
+  .gfx,.gsub,.mtc{break-inside:avoid}
+  .gfx.led{break-inside:auto}
+  .gfx>figcaption{break-before:avoid}
+  .bc>p:has(+.gfx){break-after:avoid}
+  .gfx{gap:3mm}
+  .gfx.led{gap:7mm}
+  .gsub{gap:3mm}
+  .mtc{padding:4mm 5mm 3.5mm;gap:3mm}
+  .mtc blockquote{font-size:12pt}
+  .gh{font-size:11pt}
+  .mchain{grid-template-columns:repeat(5,minmax(0,1fr));gap:4mm 0}
+  .mchain li{padding-right:3.5mm}
+  .mchain b{font-size:8.5pt}
+  .mchain li:nth-child(3n):not(:last-child)::after{content:"→"}
+  .mchain li:nth-child(5n):not(:last-child)::after{content:none}
+  .lflow li{font-size:9pt;padding-bottom:3.2mm;break-inside:avoid}
+  .ents tbody th,.ents td{padding:5px 8px}
+  .ents thead th{padding:6px 8px}
+  .ents tr{break-inside:avoid}
+  .chip{font-size:6.5pt;padding:1px 4px}
+  .cover{min-height:0;gap:10mm}
+  .cover .intro{font-size:9pt;max-width:none}
+  .acc{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #b12 .bc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm 8mm;align-items:start}
+  #b12 .bc>*{margin:0!important}
+  #b12 .bc>.tw:first-child{grid-column:1;grid-row:1 / span 2}
+  #b12 .bc>h4{grid-column:2;grid-row:1;padding-top:7px}
+  #b12 .bc>h4+.tw{grid-column:2;grid-row:2}
+  #b12 .bc>.note,#b12 .bc>p{grid-column:1 / -1}
+  #b12{break-inside:avoid}
+  footer{display:none!important}
+}
+footer{margin-top:clamp(48px,8vw,96px);border-top:9px solid var(--ink);padding-block:20px 56px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:.8rem}
+</style>
+<style>
+/* selector de idioma (mismo patrón compacto que /historia/: bandera o sigla, y una lista) */
+.idioma{position:relative}
+.idioma>summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid var(--ink);cursor:pointer;list-style:none;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.idioma>summary::-webkit-details-marker{display:none}
+.idioma>summary::marker{content:""}
+.idioma>summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.idioma .fl{line-height:1;transition:transform .2s}
+.idioma[open] .fl{transform:rotate(180deg)}
+.idioma .bd{display:block;flex:none;border-radius:2px}
+.idioma .id-k{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:3px 4px 2px;border:1px solid currentColor;font-size:.78em;letter-spacing:.06em;opacity:.8}
+.idioma .id-l{position:absolute;right:0;top:calc(100% + 6px);z-index:10;list-style:none;margin:0;display:flex;flex-direction:column;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:6px;background:var(--paper);border:1px solid var(--ink)}
+nav.top .idioma a.id-i,.idioma span.id-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--soft);border-bottom:0}
+nav.top .idioma a.id-i:hover,nav.top .idioma a.id-i:focus-visible{color:var(--ink);outline:2px solid var(--red);outline-offset:-2px}
+.idioma span.id-i[aria-current]{color:var(--ink)}
+.idioma span.id-i[aria-current]::after{content:"✓";margin-left:auto;padding-left:10px}
+.idioma .id-i>:first-child{width:40px;flex:none;display:inline-flex;justify-content:center}
+.idioma .id-n{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:700px){.idioma{position:static;order:-1}nav.top .brand{order:-2}.idioma>summary{min-height:44px}.idioma .id-l{left:16px;right:16px;width:auto;max-width:none}}
+</style>
+<style>
+/* palabras largas de los idiomas traducidos */
+@media screen and (min-width:561px){.chain{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.chain b{font-size:clamp(.82rem,1.7vw,1.05rem)}}
+.chain b,ol.tl li,.funnel b,.trio b,.mchain b,.band dd,.kv dd{overflow-wrap:anywhere;hyphens:auto}
+ol.tl li{min-width:0}
+</style>
+
+<body data-view="ambos">
+<nav class="top"><div class="in pad">
+  <span class="brand"><span class="plus">+</span>Miselia</span>
+  <a class="lab" href="#p1">I Vision</a>
+  <a class="lab" href="#p2">II Stratégie</a>
+  <a class="lab" href="#p3">III Priorités</a>
+  <a class="lab" href="#p4">IV Mesure</a>
+  <a class="lab" href="#p5">V Holding</a>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Quel registre afficher">
+      <button data-v="hoy" aria-pressed="false">Aujourd’hui</button>
+      <button data-v="rumbo" aria-pressed="false">Cap</button>
+      <button data-v="ambos" aria-pressed="true">Les deux</button>
+    </div>
+    <button class="pbtn" id="pbtn" aria-pressed="false">En suspens</button>
+  </div>
+  <details class="idioma" id="idioma"><summary aria-label="Langue: Français" title="Langue: Français"><span class="cd">FR</span><span class="fl" aria-hidden="true">▾</span></summary><ul class="id-l" aria-label="Langue"><li><a class="id-i" href="../" hreflang="es" lang="es" title="Passer à l’espagnol"><svg class="bd" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></svg><span class="id-n">Español</span></a></li><li><a class="id-i" href="../de/" hreflang="de-CH" lang="de" title="Passer à l’allemand"><svg class="bd" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="#DA291C"/><path fill="#fff" d="M4.9 2.25h2.2v2.65h2.65v2.2H7.1v2.65H4.9V7.1H2.25V4.9H4.9z"/></svg><span class="id-n">Deutsch</span></a></li><li><span class="id-i" aria-current="true" lang="fr" title="Français (langue actuelle)"><span class="id-k" aria-hidden="true">FR</span><span class="id-n">Français</span></span></li><li><a class="id-i" href="../it/" hreflang="it" lang="it" title="Passer à l’italien"><span class="id-k" aria-hidden="true">IT</span><span class="id-n">Italiano</span></a></li><li><a class="id-i" href="../en/" hreflang="en" lang="en" title="Passer à l’anglais"><span class="id-k" aria-hidden="true">EN</span><span class="id-n">English</span></a></li><li><a class="id-i" href="../bcms/" hreflang="sh" lang="sh" title="Passer au bosniaque, croate, monténégrin et serbe"><span class="id-k" aria-hidden="true">BCMS</span><span class="id-n">bosanski · crnogorski · hrvatski · srpski</span></a></li></ul></details>
+</div></nav>
+
+<div class="sheet">
+
+<header class="cover pad">
+  <div class="meta">
+    <p><b>Miselia Humanitaria</b><br>Manifeste</p>
+    <p><b>Statut</b><br>Approuvée par le fondateur</p>
+    <p><b>Date</b><br><span class="num">2026-10-19</span> · version 5</p>
+  </div>
+  <div>
+    <h1><span class="plus">+</span>Manifeste</h1>
+    <p class="sub">Manifeste Universo Miselia. Projet focal : Miselia Joyas y Metales, pro Miselia Humanitaria.</p>
+    <p class="intro">Livraison, deuxième cycle : corrections écrites et volonté du CEO Ospina · Version finale approuvée NON modifiable · 19.10.2026</p>
+    <p class="intro">Ce document dit pourquoi Miselia existe en tant qu’univers qu’elle est, où elle va et comment elle se mesure, pour le cas concret de Miselia Joyas pro Miselia Humanitaria. C’est la base à laquelle sera confrontée toute décision de marque, de produit et de gouvernance ; propres à l’opérationnalisation de la notion miselique de capitalisme distributif pour le secteur des bijoux et des métaux, entre la Colombie et la Suisse.</p>
+    <p class="intro">Il s’appuie sur les études préalables, les notions académiques et les positions philosophiques développées par Alfonso Ospina au cours de ses 12 dernières années de travail. Il a été construit avec les réunions d’onboarding du 5 août au 15 septembre 2026 (entretiens approfondis) ; avec les documents apportés par le fondateur, du 27 juillet à ce jour ; et avec les révisions verbales du fondateur lors de la première lecture, lors de réunions programmatiques, les 28 et 29 septembre 2026, avec Ian Roa V de G*S.</p>
+  </div>
+</header>
+<div class="band pad" style="margin-top:clamp(40px,8vw,96px)">
+  <div>
+    <p>C’est un document interne vivant, qui ne doit être modifié que par le CEO Alfonso Ospina Montes jusqu’à l’horizontalisation de Miselia en tant que sujet juridique. L’objectif et les principes de Miselia ne bougent pas. Chaque changement méthodologique ou de méthode est approuvé selon un processus strict de supervision et de confrontation avec les concepts/la praxis du fondateur Ospina, en tant que seul créateur et financeur de cet univers.</p>
+  </div>
+  <div>
+    <h2>Comment lire</h2>
+    <dl>
+      <div><dt>AUJOURD’HUI</dt><dd>Ce qui est déjà vrai et peut être montré</dd></div>
+      <div><dt>CAP</dt><dd>Où cela va</dd></div>
+      <div><dt>PROPOSITION</dt><dd>Ce que G*S propose. Approuvé par le fondateur s’il reste incorporé au manifeste dans sa version finale approuvée NON modifiable, présentée au prestataire par écrit, par courriel de notification, en PDF.</dd></div>
+      <div><dt>HYPOTHÈSES/ VARIABLES</dt><dd>Ce que l’on croit et que l’on teste avec des données</dd></div>
+      <div><dt><span class="sq"></span></dt><dd>Décision en suspens du fondateur</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="pad" style="margin-top:28px;break-after:page">
+  <div class="tw"><table>
+    <thead><tr><th>Partie</th><th>Répond à</th></tr></thead>
+    <tbody>
+      <tr><th><a href="#p1">I · Vision</a></th><td>Pourquoi elle existe</td></tr>
+      <tr><th><a href="#p2">II · Stratégie</a></th><td>Comment elle se différencie</td></tr>
+      <tr><th><a href="#p3">III · Priorités</a></th><td>Ce qui passe en premier</td></tr>
+      <tr><th><a href="#p4">IV · Mesure</a></th><td>Comment on sait si cela va bien</td></tr>
+      <tr><th><a href="#p5">V · Holding</a></th><td>Comment elle est ordonnée</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<main class="pad">
+
+<section class="part" id="p1">
+  <div class="ph"><h2>I · VISION</h2></div>
+
+  <article class="blk" id="b1">
+    <div class="bh"><span class="n">1 ·</span><h3>Raison d’être</h3></div>
+    <div class="bc">
+      <p class="st">Les personnes retrouvées et sauvées vivantes.</p>
+      <p>On le rapporte toujours, y compris lorsque le résultat est zéro. Il ne porte ni chiffre ni échéance.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b2">
+    <div class="bh"><span class="n">2 ·</span><h3>Finalité</h3></div>
+    <div class="bc">
+      <p class="st">Démontrer que l’aide humanitaire peut être soutenue par des entreprises rentables, sans dépendre de la charité.</p>
+      <div class="trio"><div><span class="lab soft">Le moteur</span><b>Le capitalisme distributif à partir des notions de Miselia.</b></div><div><span class="lab soft">La mission</span><b>Le sauvetage</b></div><div><span class="lab soft">Le mécanisme</span><b>La distribution progressive du capital et du savoir</b></div></div>
+      <p class="st s">Le capital n’est pas l’objectif final. C’est l’outil.</p>
+      <dl class="kv">
+<div><dt>Contre quoi</dt><dd>L’aide qui dépend de subventions et de dons, et le système qui demande la confiance sans fournir de preuve</dd></div>
+<div><dt>La règle</dt><dd>C’est une structure, jamais une personne ni une corporation. On ne cherche pas à créer une ONG : on cherche à créer de la richesse puis à la redistribuer</dd></div>
+<div><dt>La même mesure</dt><dd>Miselia se mesure avec le critère qu’elle applique aux autres</dd></div>
+<div><dt>Le nom</dt><dd>Le mycélium : un réseau sans commandement unifié (mais centralisé), qui échange, s’adapte et achemine des ressources là où elles manquent</dd></div>
+</dl>
+    </div>
+  </article>
+
+  <article class="blk" id="b3">
+    <div class="bh"><span class="n">3 ·</span><h3>Qui elle sert</h3></div>
+    <div class="bc">
+      <dl class="kv">
+<div><dt>Critère</dt><dd>Celui qui a besoin d’aide et ne peut pas la demander</dd></div>
+<div><dt>Portée</dt><dd>Basée en Suisse. Opère en Suisse et en Colombie. Intervention mondiale selon le succès du modèle.</dd></div>
+<div><dt>Face à quoi</dt><dd>Des catastrophes qui laissent des structures effondrées et des personnes disparues</dd></div>
+</dl>
+      <p class="note"><b>Règle d’impartialité.</b> L’aide est attribuée selon le besoin immédiat.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b4">
+    <div class="bh"><span class="n">4 ·</span><h3>Valeurs</h3><p>Cinq. Ce sont les règles du jeu : elles répondent à la question : doit-on ou ne doit-on pas ? Elles naissent de la Miselia Transparency Chain, le modèle de transparence du fondateur.</p></div>
+    <div class="bc">
+      <figure class="gfx">
+        <div class="mtc">
+          <p class="gh"><span class="mt">Miselia Transparency Chain (MTC) :</span></p>
+          <blockquote>« Un système d’entreprise dans lequel le coopérant peut suivre le parcours économique de sa participation, de l’acquisition à l’impact humanitaire. »</blockquote>
+          <div class="mf"><b>Livraison : Document maître : 40 pages.</b><i>Par : Alfonso Ospina M (CEO Miselia)</i></div>
+        </div>
+        <figcaption>Image du fondateur · Citation de la définition de la Miselia Transparency Chain (MTC) comme système d’entreprise dans lequel on suit le parcours économique de la participation, avec « Livraison : Document maître : 40 pages » et signature d’Alfonso Ospina M.</figcaption>
+      </figure>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Valeur</th><th>Dans la pratique</th><th>Rompue quand</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><th>Vérifier avant d’affirmer</th><td>Tout chiffre porte source, date et document. S’il s’agit d’une estimation, on le dit</td><td>Un chiffre sort sans justificatif</td></tr>
+<tr><td class="i">2</td><th>Séparer les fonctions</th><td>L’un prépare, un autre approuve, la banque exécute. Entre la banque et le fondateur, il y a toujours un intermédiaire, avec un contrat de mandat ou un contrat de prestation de services indépendants</td><td>La même personne prépare et approuve</td></tr>
+<tr><td class="i">3</td><th>Clore une phase avant d’ouvrir la suivante</th><td>On ne passe pas à l’échelle ce qui n’a pas atteint le point d’équilibre</td><td>On ouvre un front alors que le précédent n’est pas terminé</td></tr>
+<tr><td class="i">4</td><th>Vendre, ne pas demander</th><td>Produit de qualité, au prix du marché</td><td>Un message de vente demande de l’aide</td></tr>
+<tr><td class="i">5</td><th>Fournir des outils à travers des diagnostics et un savoir pratique.</th><td>Celui qui reçoit de l’aide voit un problème résolu</td><td>On remet un diagnostic sans de quoi le résoudre</td></tr>
+</tbody></table></div>
+      <h4>Comment elles restent vivantes</h4>
+      <div class="tw"><table>
+<thead><tr><th>Où</th><th>Règle</th></tr></thead>
+<tbody>
+<tr><th>À l’embauche</th><td>On embauche lentement. D’abord les valeurs, ensuite le métier</td></tr>
+<tr><th>Au quotidien</th><td>On attend de chacun qu’il améliore la consigne, pas seulement qu’il l’exécute</td></tr>
+<tr><th>Face à l’erreur</th><td>L’erreur se corrige. L’excuse répétée, non</td></tr>
+<tr><th>À la décision</th><td>AUJOURD’HUI décide le fondateur, jusqu’à l’horizontalisation de la personne morale de Miselia. CAP : décide un organe collégial : chaque Directeur du secteur économique (en l’occurrence : bijoux et métaux : Santiago Ospina)</td></tr>
+<tr><th>À la rétribution</th><td>Celui qui aide à construire le projet est toujours bien rétribué</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b5">
+    <div class="bh"><span class="n">5 ·</span><h3>Promesse</h3><p>Trois. Chacune se mesure.</p></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Promesse</th><th class="c-hoy">AUJOURD’HUI</th><th class="c-rumbo">CAP</th><th>Se mesure avec</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><th>On voit où est allé l’argent</th><td class="c-hoy">La Miselia Transparency Chain est conçue et structurée. Sur le point d’entrer en service avec le Data Ledger</td><td class="c-rumbo">Consultation en temps réel. Clôture et publication chaque mois</td><td>La Miselia Transparency Chain complète. Entre autres : destination publiée de chaque franc et signature d’un tiers</td></tr>
+<tr><td class="i">2</td><th>Haute qualité, au prix du marché</th><td class="c-hoy">Le prix est éprouvé. Marque déposée. Garantie écrite de cinq ans sur les bijoux, rédigée</td><td class="c-rumbo">La qualité, éprouvée par les réclamations de garantie</td><td>Prix par rapport au marché · réclamations de garantie</td></tr>
+<tr><td class="i">3</td><th>La répartition des fonds de chaque vente est publique</th><td class="c-hoy">La formule de la Miselia Transparency Chain est écrite</td><td class="c-rumbo">Formule signée dans le contrat de chaque coopérant et publiée dans un journal</td><td>La répartition publiée coïncide avec le contrat</td></tr>
+</tbody></table></div>
+      <h4>Ce que reçoit le coopérant</h4>
+      <dl class="kv">
+<div><dt>Avant d’acheter</dt><dd>Il signe un contrat qui l’informe du produit, du prix, des coûts, de la répartition et de la destination des fonds</dd></div>
+<div><dt>À l’achat</dt><dd>Un code propre, qui l’accompagne dans toute sa relation avec Miselia</dd></div>
+<div><dt>Ensuite</dt><dd>Il voit son achat, son produit, la traçabilité de son lot et sa contribution</dd></div>
+<div><dt>Avec le temps</dt><dd>Les clients / coopérants initiaux deviennent actionnaires. Non pour avoir apporté de l’argent : pour avoir construit le projet capitaliste (1000 personnes physiques ou morales, durant les (24) premiers mois d’exploitation, apportant 500 francs nets au moyen d’achats dans certaines de nos lignes de production de Bijoux en Suisse). C’est un pourcentage réel de la valeur de la nouvelle marque Miselia Joyas y Metales (MSA) une fois horizontalisée, qui, à l’issue des vingt ans d’exploitation pleine, devra être valorisée et distribuée entre les mêmes 1000 associés initiaux.</dd></div>
+</dl>
+      <dl class="kv">
+<div><dt>Garantie</dt><dd>Sur les bijoux, garantie écrite de cinq ans. Les promesses figurent dans le contrat du client coopératif et la garantie couvre les défauts de matériaux et de fabrication.</dd></div>
+<div><dt>Non promis</dt><dd>Que l’achat sauve quelqu’un · un chiffre de personnes sauvées</dd></div>
+</dl>
+      <p><span class="pend"><span><i>Coopérant</i> est un nom qui sonne comme une ONG. <i>Client coopératif</i> est la notion à employer.</span></span></p>
+      <p><b>Chaîne de transparence du client coopératif : Miselia Ledger Data Model ·</b><br>Parcours numéroté (à suivre à la lettre), sur les méthodologies et méthodes, bases, étapes, formes de mesure et procédures standardisables décrites dans le document abrégé du « Sistema Cerrado de trazabilidad económica: Miselia Transparency Chain (MTC) » (Système fermé de traçabilité économique : Miselia Transparency Chain (MTC)). Ospina, 2023. Remis au prestataire Roa le 22.09.2026 via le WhatsApp officiel Miselia-G*S.</p>
+      <figure class="gfx">
+        <div class="gsub">
+          <p class="gh">LA CHAÎNE DE TRANSPARENCE</p>
+          <ol class="mchain"><li><b>COOPÉRANT</b></li><li><b>PRODUIT/<wbr>ÉVÉNEMENT</b></li><li><b>REVENU</b></li><li><b>COÛTS</b></li><li><b>MARGE</b></li><li><b>FONDS MISELIA</b></li><li><b>PROJET HUMANITAIRE</b></li><li><b>USAR-MISELIA 1</b></li><li><b>RÉSULTAT VÉRIFIABLE</b></li></ol>
+        </div>
+        <figcaption>Image du fondateur · « La chaîne de transparence » : COOPÉRANT → PRODUIT/ÉVÉNEMENT → REVENU → COÛTS → MARGE → FONDS MISELIA → PROJET HUMANITAIRE → USAR-MISELIA 1 → RÉSULTAT VÉRIFIABLE.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blk" id="b6">
+    <div class="bh"><span class="n">6 ·</span><h3>Grand objectif · à vingt ans</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Ce qui existe en 2047</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Une marque de Bijoux reconnue en Suisse</td></tr>
+<tr><td class="i">2</td><td><b>Une communauté de familles dans les cantons germanophones de Suisse</b></td></tr>
+<tr><td class="i">3</td><td>Une unité de sauvetage capable de se déployer à l’international</td></tr>
+<tr><td class="i">4</td><td>Un modèle démontrable de capitalisme distributif miselique au-delà du secteur des Bijoux et des Métaux</td></tr>
+<tr><td class="i">5</td><td>Le capital accumulé en 20 ans représenté dans la marque, distribué entre ceux qui ont rendu le projet possible (les 1000 premières personnes physiques ou morales). Ainsi, avec chaque marque dans chaque secteur économique où Miselia a une projection : Cinemateca (Cinémathèque) StopMotion et marque de pistaches.</td></tr>
+</tbody></table></div>
+      <p>Au terme des vingt ans, la marque est vendue et son capital est réparti entre les associés historiques.</p>
+      <figure class="tw circ">
+<svg viewBox="55 0 510 445" role="img" aria-label="Trois cercles : ce qui passionne, en quoi elle peut être la meilleure et comment elle se multiplie">
+<circle cx="215" cy="160" r="150"/><circle cx="405" cy="160" r="150"/><circle class="r" cx="310" cy="285" r="150"/>
+<text class="k" x="150" y="107">Ce qui passionne</text>
+<text class="v" x="150" y="135">Combler</text>
+<text class="v" x="150" y="157">les écarts</text>
+<text class="k" x="462" y="92">En quoi elle peut</text>
+<text class="k" x="462" y="108">être la meilleure</text>
+<text class="v" x="462" y="128">Le décompte</text>
+<text class="v" x="462" y="150">transparent,</text>
+<text class="v" x="462" y="172">pièce par pièce</text>
+<text class="k" x="310" y="316">Comment elle</text>
+<text class="k" x="310" y="332">se multiplie</text>
+<text class="v" x="310" y="352">Chaque ligne</text>
+<text class="v" x="310" y="374">rentable ajoute des</text>
+<text class="v" x="310" y="396">familles coopérantes</text>
+</svg>
+      </figure>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p2">
+  <div class="ph"><h2>II · STRATÉGIE</h2></div>
+
+  <article class="blk" id="b7">
+    <div class="bh"><span class="n">7 ·</span><h3>Mot propre</h3></div>
+    <div class="bc">
+      <p class="st" style="font-size:clamp(2.4rem,8vw,5rem)">Vérifiable.</p>
+      <p>C’est le mot que Miselia veut que le marché associe à son nom.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b8">
+    <div class="bh"><span class="n">8 ·</span><h3>Terrain</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th></th><th>Bijoux</th><th>Productions</th><th>Agricole</th></tr></thead>
+<tbody>
+<tr><th>Qui</th><td>Familles, individus et entreprises</td><td>Familles : enfants et adultes à la fois</td><td>Familles, par abonnement annuel</td></tr>
+<tr><th>Où</th><td>Zurich et son agglomération</td><td>Zurich, puis jusqu’où la capacité opérationnelle le permet</td><td>Toute la Suisse, par secteurs</td></tr>
+<tr><th>Quoi</th><td>Joaillerie d’or et d’émeraude colombiens</td><td>Spectacles expérientiels : théâtre, avec des histoires parallèles en stop motion en lever de rideau</td><td>Pistache produite en Espagne et transformée en Suisse : elle est torréfiée, salée, emballée et commercialisée</td></tr>
+<tr><th>Comment</th><td>Présentation du projet, en face à face</td><td>Billetterie et ateliers</td><td>Adhésion annuelle, après avoir goûté le produit</td></tr>
+<tr><th>Quand</th><td>EN COURS</td><td>Premier trimestre 2029</td><td>Dès que le CEO décide que le moment est bon</td></tr>
+</tbody></table></div>
+      <p class="note"><b>Comment on produit :</b> Atelier propre payé en (24 mois), d’une valeur de 100 millions de pesos, à Medellín/Bogotá, Colombie. Avec une capacité pour 2 joailliers seniors et la production de 66 bijoux/parures par mois.</p>
+      <p class="note"><b>Comment on vend.</b> On vend 1 à 1 par l’intermédiaire du CEO Ospina. On vend le projet, pas le produit. La vente est ouverte par la présentation du projet, segmentée et communiquée selon le type de client abordé. On produit sur commande, à mois échu.</p>
+      <div class="unit"><div class="ttl"><h4>Comment elle se multiplie ·</h4><span class="tag p">HYPOTHÈSE</span></div>
+      <p>Les trois lignes vendent aux mêmes : <b>des familles en Suisse</b>. Cela permet un circuit où chaque vente prépare la suivante.</p>
+      <div class="duo"><figure class="tw circ"><svg id="loop" viewBox="50 15 480 362" role="img" aria-label="VENTE → RÉPARTITION PUBLIÉE → LA FAMILLE LE VÉRIFIE → FAIT CONFIANCE ; revient · amène une autre famille · achète dans une autre ligne"></svg></figure>
+      <div class="tw"><table>
+<thead><tr><th>Se confirme si</th><th>Se mesure avec</th></tr></thead>
+<tbody>
+<tr><td>Les familles qui vérifient reviennent plus que celles qui ne le font pas</td><td>Coopérants actifs à 24 mois, en séparant ceux qui ont consulté de ceux qui ne l’ont pas fait</td></tr>
+<tr><td>Les familles en amènent d’autres</td><td>% de nouveaux coopérants qui arrivent par un autre</td></tr>
+<tr><td>Les familles achètent dans plus d’une ligne</td><td>Coopérants dans plus d’une ligne, quand s’ouvrira la seconde</td></tr>
+</tbody></table></div>
+      </div>
+      <p><b>L’échelle que pose le fondateur,</b> déplacer au moins : ● Bijoux : 730 clients coopératifs durant les (24) premiers mois, puis 300 par an (500 fr./client coopératif). ● Cinemateca : 5 000 billets par an (17 fr./billet). ● Pistaches : 250 associés par an (500 fr./an/associé).</p>
+      <p class="note">C’est le mycélium appliqué au commerce : les lignes échangent clients et confiance. Le message de recommandation suit le flux du point 9 : on recommande le produit et le décompte transparent, jamais « votre achat sauve ».</p></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b9">
+    <div class="bh"><span class="n">9 ·</span><h3>La ligne et la phrase</h3></div>
+    <div class="bc">
+      <div class="chain" role="img" aria-label="Préproduire, postproduire, vendre, vérifier, distribuer, sauver">
+        <div><b>PRÉPRODUIRE</b></div><div><b>POSTPRODUIRE</b></div><div><b>VENDRE</b></div><div><b>VÉRIFIER</b></div><div><b>DISTRIBUER</b></div><div><b>SAUVER</b></div>
+      </div>
+      <p class="st">Chaîne fermée, décompte transparent.</p>
+      <p class="note">La ligne ordonne les décisions internes. L’acheteur vérifie le processus : il n’achète pas par bienfaisance. <b>Elle n’est jamais utilisée envers l’acheteur comme cause et effet.</b></p>
+    </div>
+  </article>
+
+  <article class="blk" id="b10">
+    <div class="bh"><span class="n">10 ·</span><h3>Activités qui la différencient</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Activité</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Achète l’intrant à l’origine, avec document</td></tr>
+<tr><td class="i">2</td><td>Produit, transforme et vend dans une seule chaîne</td></tr>
+<tr><td class="i">3</td><td>Produit par commandes regroupées dans le mois, non sur stock</td></tr>
+<tr><td class="i">4</td><td>Publie la répartition de chaque vente</td></tr>
+<tr><td class="i">5</td><td>Sépare les comptes : un par ligne, un par fonds, un pour l’exploitation, un pour les amortissements</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b11">
+    <div class="bh"><span class="n">11 ·</span><h3>Avantage de fond</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>De qui</th><th>Avantage</th><th class="c-rumbo">CAP</th></tr></thead>
+<tbody>
+<tr><td>Du fondateur</td><th>Connaît les deux mondes</th><td class="c-rumbo">Le faire passer dans le système</td></tr>
+<tr><td>Du fondateur</td><th>Son réseau de personnes</th><td class="c-rumbo">Construire une niche propre : le réseau du fondateur biaise</td></tr>
+<tr><td>Du système</td><th>Un moteur aux racines dans trois secteurs distincts</th><td class="c-rumbo">Il tient même si l’un fait défaut</td></tr>
+<tr><td>Du système</td><th>Produire à l’origine</th><td class="c-rumbo">On l’utilise. <b>On ne le communique pas comme prix bas</b></td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b12">
+    <div class="bh"><span class="n">12 ·</span><h3>Vocabulaire</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>On dit</th><th>On ne dit jamais</th></tr></thead>
+<tbody>
+<tr><td>Capitalisme distributif</td><td>Économie distributive</td></tr>
+<tr><td>Résultat distribuable</td><td>Bénéfice</td></tr>
+<tr><td>Distribution progressive du capital</td><td>Distribution progressive de la propriété</td></tr>
+<tr><td>Décompte transparent</td><td>Décompte ouvert</td></tr>
+<tr><td>Code du client coopératif</td><td>Numéro du coopérant</td></tr>
+<tr><td>Produits, quand on parle de toutes les lignes</td><td>Bijoux ou spectacles</td></tr>
+<tr><td>Vérifié</td><td>Blockchain</td></tr>
+<tr><td>Finalité</td><td>Mission et vision, comme déclaration</td></tr>
+<tr><td>_</td><td>Biopolitique · géopolitique</td></tr>
+<tr><td>—</td><td>La main-d’œuvre la moins chère</td></tr>
+</tbody></table></div>
+      <h4>Du mycélium</h4>
+      <div class="tw"><table>
+<thead><tr><th>On dit</th><th>On ne dit jamais</th></tr></thead>
+<tbody>
+<tr><td>Réseau sans commandement unifié mais centralisé</td><td>Réseau sans centre</td></tr>
+<tr><td>Échange</td><td>Distribue avec générosité</td></tr>
+<tr><td>S’adapte : explore, renforce l’utile et recycle le reste</td><td>Est indestructible</td></tr>
+<tr><td>Ne fructifie pas avant d’avoir réuni des réserves</td><td>—</td></tr>
+</tbody></table></div>
+      <p class="note"><b>La métaphore décrit le commerce et l’écosystème entre les lignes. Jamais le sauvetage :</b> celui qui est secouru ne rend rien.</p>
+      <p><span class="pend">Interprétation et traduction en allemand du projet : Miselia Joyas pro Miselia Humanitaria : Miselia Schmuck für Miselia Humanitaria.</span></p>
+      <p>C’est clair, élégant et cela permet à Miselia Humanitaria de fonctionner comme nom propre, sans besoin de le traduire.</p>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p3">
+  <div class="ph"><h2>III · PRIORITÉS</h2></div>
+
+  <article class="blk">
+    <div class="bh"><span class="n">06 · 13 · 14 · 15</span><h3>Du grand objectif au trimestre</h3></div>
+    <div class="bc">
+      <div class="funnel">
+        <a href="#b6"><span class="lab">Vingt ans</span><b>Une communauté de familles dans les cantons germanophones de Suisse</b></a><a href="#b13"><span class="lab">De trois à cinq ans</span><b>Le projet en marche et consolidé fin 2029</b></a><a href="#b14"><span class="lab">L’année</span><b>Rendre rentable la première ligne</b></a><a href="#b15"><span class="lab">Le trimestre</span><b>Ouvrir la prévente de Bijoux</b></a>
+      </div>
+      <ol class="tl">
+        <li><b>Janvier – mars 2027</b>Prévente de Bijoux, le trimestre</li><li><b>24 premiers mois</b>730 à 1 000 clients coopératifs</li><li><b>Premier trimestre 2029</b>Cinemateca des Productions</li><li><b>Fin 2029</b>Le projet en marche et consolidé</li><li><b>2047</b>Grand objectif à vingt ans</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="blk" id="b13">
+    <div class="bh"><span class="n">13 ·</span><h3>De trois à cinq ans</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Objectif</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Le projet en marche et consolidé fin 2029</td></tr>
+<tr><td class="i">2</td><td>Miselia Joyas à l’équilibre : 730-1000 clients coopératifs (associés) et 300 ventes annuelles de maintien (modèle 500 fr.).</td></tr>
+<tr><td class="i">3</td><td>Une deuxième ligne rentable : pistaches ou Cinemateca</td></tr>
+<tr><td class="i">4</td><td>L’équipe de sauvetage formée, certifiée et dotée d’une expérience de terrain</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b14">
+    <div class="bh"><span class="n">14 ·</span><h3>L’année</h3></div>
+    <div class="bc">
+      <p class="st s">Priorité unique : rendre rentable la première ligne.</p>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Initiative</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Ouvrir la prévente de Bijoux</td></tr>
+<tr><td class="i">2</td><td>Signer les contrats avant de vendre le premier bijou et se faire certifier en Colombie comme exportateur</td></tr>
+<tr><td class="i">3</td><td>Publier la première clôture mensuelle</td></tr>
+<tr><td class="i">4</td><td>Utiliser le poinçon de responsabilité (Edelmetallkontrolle – MSA, enregistré depuis 2024) et faire connaître le contrat d’achat et la clause de garantie</td></tr>
+<tr><td class="i">5</td><td>Publier le premier rapport annuel dans un journal local</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b15">
+    <div class="bh"><span class="n">15 ·</span><h3>Le trimestre · janvier - mars 2027</h3></div>
+    <div class="bc">
+      <p class="st s">Priorité unique : ouvrir la prévente de Bijoux.</p>
+      <p><b>Roche :</b> ce qui doit être terminé durant le trimestre pour que la priorité soit atteinte. Si l’une fait défaut, la prévente n’ouvre pas.</p>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Roche</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Identité de marque approuvée et outils physiques et numériques de vente prêts</td></tr>
+<tr><td class="i">2</td><td>Grand livre de la Miselia Transparency Chain en service : ce qui est noté de chaque vente et qui le voit</td></tr>
+<tr><td class="i">3</td><td>Contrat du client coopératif rédigé</td></tr>
+<tr><td class="i">4</td><td>Échantillons à Zurich, pour que l’acheteur voie ce qu’il achète</td></tr>
+</tbody></table></div>
+      <div class="unit"><div class="ttl"><h4>Cohorte fondatrice ·</h4><span class="tag p">PROPOSITION</span></div>
+      <p>La prévente s’ouvre avec une <b>cohorte fondatrice</b> : les premiers clients coopératifs, numérotés par ordre d’entrée. Le point 5 dit que les <i>coopérants initiaux</i> (730-1000) deviennent actionnaires. La proposition est que ces clients coopératifs initiaux soient ceux de cette cohorte.</p>
+      <div class="cohort" role="img" aria-label="Clients coopératifs numérotés par ordre d’entrée ; la clôture de la cohorte reste à décider">
+        <i>001</i><i>002</i><i>003</i><i>004</i><i>005</i><i class="x">…</i><span class="cut">Où s’arrête-t-elle ?</span><i class="o">&nbsp;&nbsp;&nbsp;</i><i class="o">&nbsp;&nbsp;&nbsp;</i><i class="o">&nbsp;&nbsp;&nbsp;</i>
+      </div>
+      <div class="tw"><table>
+<thead><tr><th>Pour qui</th><th>Ce qu’il gagne</th></tr></thead>
+<tbody>
+<tr><th>Le client coopératif</th><td>Il entre en premier et est enregistré parmi ceux qui ont construit le projet</td></tr>
+<tr><th>Miselia</th><td>La prévente gagne une raison d’acheter maintenant et pas plus tard</td></tr>
+</tbody></table></div>
+      <p><span class="pend">La cohorte se clôt : par quantité (1000 personnes physiques ou morales).</span></p></div>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p4">
+  <div class="ph"><h2>IV · MESURE</h2></div>
+
+  <article class="blk" id="b16">
+    <div class="bh"><span class="n">16 ·</span><h3>Indicateurs</h3></div>
+    <div class="bc">
+      <p class="st s">Chiffre critique du trimestre : commandes fermes du mois.</p>
+      <div class="cap">
+        <p>On produit à mois échu. La capacité maximale de (a) production de l’atelier (2 joailliers Seniors) et (b) vente d’Alfonso en Suisse, est :</p>
+        <ol class="nl punto">
+          <li>Set I de chaîne, pendentif et clous d’oreilles de Salamandra, collection animaux alpins. (fille) : 10 unités/mois</li>
+          <li>Chaîne et pendentif Quebrantahuesos (garçon) : 10 unités/mois</li>
+          <li>Collection I - Créoles or et argent (15) modèles (femme) : 30 paires/mois</li>
+          <li>Bijoux personnalisés (investissement en matériaux : or et émeraudes, avec des avantages par incom fixe pour Miselia 500 fr.) : 10 bijoux/mois ou (66 bijoux, à défaut).</li>
+          <li>Collection I. Botones Banqueros : 4 bijoux/mois</li>
+          <li>Articles personnalisables : 2/mois</li>
+          <li>Expansion vers l’Union européenne, cas : Espagne, Grèce, Allemagne et Autriche : (1) cas réussi tous les (12) mois</li>
+          <li>Franchise Miselia Joyas, pour le monde : Atelier de joaillerie avec joailliers propres (2), ligne de matériaux et d’intrants, juridique etc. Prêt à exporter ; avec production, qualité et traçabilité prouvées : (1) tous les (12) mois.</li>
+        </ol>
+        <div class="g" id="cap" role="img" aria-label="Soixante-six bijoux par mois"></div>
+        <p class="lab soft"><span class="dot" style="background:var(--ink);border-radius:0"></span>66 bijoux par mois (à défaut)</p>
+      </div>
+      <div class="unit"><div class="ttl"><h4>L’indicateur ·</h4><span class="tag p">PROPOSITION</span></div>
+      <ul class="tree">
+        <li><b>FRANCS EXÉCUTÉS ET VÉRIFIÉS</b>
+          <ul>
+            <li>Francs qui arrivent au Fonds<span class="f">= commandes fermes × apport fixe par unité</span>
+              <ul>
+                <li>Commandes fermes du mois ....... chiffre critique
+                  <ul><li>Coopérants actifs</li><li>Capacité : 66 bijoux par mois</li></ul>
+                </li>
+                <li>Apport fixe par unité ......... <span class="pend"></span></li>
+              </ul>
+            </li>
+            <li>Francs que l’on peut prouver
+              <ul><li>Coûts avec document justificatif</li><li>Jour de publication de la clôture</li><li>Signature d’un tiers</li></ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <p class="note">CE QUI FAIT BOUGER L’INDICATEUR, C’EST LE flux du système.</p>
+      <figure class="gfx led">
+        <div class="gsub">
+          <p class="gh">6. Flux que le système doit supporter</p>
+          <ol class="lflow">
+            <li>Créer la référence du produit et enregistrer le PDF source avec hash, version et date de chargement.</li>
+            <li>Créer une version de coût individuel et une autre version de gros ; toutes deux restent séparées.</li>
+            <li>Lorsqu’il existe une offre de fabrication réelle, joindre le devis du fournisseur et remplacer l’estimation uniquement par une nouvelle version, sans effacer la précédente.</li>
+            <li>À l’approbation d’une commande de 15 unités, créer la commande, les 15 pièces individuelles et le budget de lot.</li>
+            <li>Enregistrer la facture de fabrication et de transport lorsqu’elles existent ; ne pas convertir une estimation en coût réel sans document.</li>
+            <li>Enregistrer la facture de vente, la TVA applicable, le paiement reçu, les retours et le rapprochement bancaire.</li>
+            <li>Calculer le résultat avec une règle approuvée et afficher chaque coût inclus/exclu.</li>
+            <li>Après clôture et approbation, enregistrer les affectations aux fonds ; ensuite, enregistrer séparément le transfert, la réception et la dépense finale.</li>
+          </ol>
+        </div>
+        <div class="gsub">
+          <p class="gh">7. Champs minimaux de chaque mouvement</p>
+          <div class="ents-w"><table class="ents">
+            <thead><tr><th>Champ</th><th>Usage</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="fld">ledger_id</span></th><td>ID unique et inaltérable de l’enregistrement.</td></tr>
+              <tr><th scope="row"><span class="fld">event_type</span></th><td><div class="chips">
+<span class="chip">PRODUCT_MASTER</span>
+<span class="chip">COST_ESTIMATE</span>
+<span class="chip">COST_ACTUAL</span>
+<span class="chip">SALE</span>
+<span class="chip">PAYMENT</span>
+<span class="chip">REFUND</span>
+<span class="chip">TAX</span>
+<span class="chip">TRANSFER</span>
+<span class="chip">ALLOCATION</span>
+<span class="chip">EXPENSE</span>
+<span class="etc">etc.</span>
+</div></td></tr>
+              <tr><th scope="row"><span class="fld">source_reference</span></th><td>PDF, contrat, facture, reçu, relevé ou document d’origine.</td></tr>
+              <tr><th scope="row"><span class="fld">entity_id</span></th><td>Produit, pièce, commande, fournisseur, coopérant, projet ou compte associé.</td></tr>
+              <tr><th scope="row"><span class="fld">amount_original</span><span class="sl">/</span><span class="fld">currency</span></th><td>Montant et devise d’origine.</td></tr>
+              <tr><th scope="row"><span class="fld">amount_chf</span><span class="sl">/</span><span class="fld">fx_rate</span><span class="sl">/</span><span class="fld">fx_date</span></th><td>Équivalent en CHF seulement s’il y a lieu, avec le taux et la source du change.</td></tr>
+              <tr><th scope="row"><span class="fld">status</span></th><td><div class="chips">
+<span class="chip">DRAFT</span>
+<span class="chip">ESTIMATE</span>
+<span class="chip">SUBMITTED</span>
+<span class="chip">REVIEWED</span>
+<span class="chip">APPROVED</span>
+<span class="chip">EXECUTED</span>
+<span class="chip">RECONCILED</span>
+<span class="chip">REVERSED</span>
+</div></td></tr>
+              <tr><th scope="row"><span class="fld">occurred_at</span><span class="sl">/</span><span class="fld">recorded_at</span></th><td>Date de l’opération et date d’enregistrement, séparées.</td></tr>
+              <tr><th scope="row"><span class="fld">created_by</span><span class="sl">/</span><span class="fld">approved_by</span></th><td>Auteur et approbateur, avec séparation des fonctions.</td></tr>
+              <tr><th scope="row"><span class="fld">supersedes</span><span class="sl">/</span><span class="fld">correction_reason</span></th><td>Référence à la version antérieure et motif de la correction.</td></tr>
+              <tr><th scope="row"><span class="fld">evidence_uri</span><span class="sl">/</span><span class="fld">evidence_hash</span></th><td>Localisation du document et empreinte d’intégrité lorsqu’elle sera mise en œuvre.</td></tr>
+              <tr><th scope="row"><span class="fld">policy_version</span></th><td>Version de la règle économique utilisée dans le calcul.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <figcaption>Image du fondateur · « Flux que le système doit supporter » (8 étapes) et « Champs minimaux de chaque mouvement » (tableau des champs du registre).<br>Ospina, 15.01.2026. Dans : “Miselia Ledger: Estudió de caso” (Étude de cas).</figcaption>
+      </figure></div>
+      <div class="tw"><table>
+        <thead><tr><th>Indicateur</th><th>Type</th><th><span class="dot" style="background:var(--s-red)"></span></th><th><span class="dot" style="background:var(--s-yellow)"></span></th><th><span class="dot" style="background:var(--s-green)"></span></th><th><span class="dot" style="background:var(--s-blue)"></span></th></tr></thead>
+        <tbody>
+          <tr><th>Francs exécutés et vérifiés</th><td>Résultat</td><td><span class="pend"></span></td><td><span class="pend"></span></td><td><span class="pend"></span></td><td><span class="pend"></span></td></tr>
+          <tr><td>Coopérants actifs, à 24 mois</td><td>Effort</td><td>Moins de 400</td><td>400 à 729</td><td><b>730</b></td><td>1 000</td></tr>
+          <tr><td>Coûts avec document justificatif</td><td>Effort</td><td>Moins de 95 %</td><td>95 à 99 %</td><td><b>100 %</b></td><td>—</td></tr>
+          <tr><td>Jour de publication de la clôture</td><td>Effort</td><td>Après le 35</td><td>31 à 35</td><td><b>Jusqu’au 30</b></td><td>—</td></tr>
+          <tr><td>Approbations passant par le fondateur</td><td>Effort</td><td>Augmente</td><td>Identique</td><td><b>Baisse</b></td><td>—</td></tr>
+          <tr><td>Personnes retrouvées et sauvées</td><td>Se rapporte</td><td colspan="4">Sans code couleur</td></tr>
+        </tbody>
+      </table></div>
+      <p><span class="dot" style="background:var(--s-red)"></span> inquiétant · <span class="dot" style="background:var(--s-yellow)"></span> alerte · <span class="dot" style="background:var(--s-green)"></span> objectif · <span class="dot" style="background:var(--s-blue)"></span> dépasse l’objectif</p>
+      <p><b>L’objectif tient dans la capacité maximale.</b> Avec 66 pièces par mois (de revenu net distribuable : 500 fr.), sur 24 mois cela donne 1500 clients coopératifs, dépassant largement l’objectif maximal de 1000 personnes physiques ou morales.</p>
+      <div class="gauge">
+        <label class="lab" for="rng">Coopérants actifs, à 24 mois · déplacez le curseur</label>
+        <div class="read"><span class="big" id="gn">730</span><span class="lab" id="gs"></span></div>
+        <div class="bar"><i style="width:36.36%;background:var(--s-red)"></i><i style="width:30%;background:var(--s-yellow)"></i><i style="width:24.55%;background:var(--s-green)"></i><i style="width:9.09%;background:var(--s-blue)"></i><span class="mk" id="gm"></span></div>
+        <div class="tk"><span style="left:0;transform:none">0</span><span style="left:36.36%">400</span><span style="left:66.36%">730</span><span style="left:90.91%">1 000</span></div>
+        <input id="rng" type="range" min="0" max="1100" step="10" value="730">
+      </div>
+      <h4>Un franc compte lorsqu’il remplit les trois conditions.</h4>
+      <ol class="nl punto">
+        <li>Il est sorti du Fonds vers un fournisseur ou une destination</li>
+        <li>Il a facture, fournisseur, date et, s’il s’agit d’un équipement, numéro de série</li>
+        <li>Il a été signé par quelqu’un qui n’est pas Miselia</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="blk" id="b17">
+    <div class="bh"><span class="n">17 ·</span><h3>Responsables</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>Fonction</th><th class="c-hoy">AUJOURD’HUI</th><th class="c-rumbo">CAP</th></tr></thead>
+<tbody>
+<tr><th>Direction générale</th><td class="c-hoy">Le fondateur</td><td class="c-rumbo">Le fondateur, jusqu’à son retrait</td></tr>
+<tr><th>Vente</th><td class="c-hoy">Le fondateur, avec la présentation du projet</td><td class="c-rumbo">Une équipe</td></tr>
+<tr><th>Approuver les transferts</th><td class="c-hoy">Le fondateur</td><td class="c-rumbo"><span class="pend"></span></td></tr>
+<tr><th>Enregistrer chaque opération avec son justificatif</th><td class="c-hoy">Miselia Transparency Chain (MTC)</td><td class="c-rumbo">Le système miselique</td></tr>
+<tr><th>Préparer la comptabilité</th><td class="c-hoy">Un comptable en Colombie et un en Suisse</td><td class="c-rumbo">Identique</td></tr>
+<tr><th>Exécuter les paiements</th><td class="c-hoy">La banque</td><td class="c-rumbo">Identique</td></tr>
+<tr><th>Auditer</th><td class="c-hoy"><span class="pend">comité d’éthique désigné au cas par cas</span></td><td class="c-rumbo">Un tiers indépendant, chaque année</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b18">
+    <div class="bh"><span class="n">18 ·</span><h3>Rythme</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>Chaque</th><th>Se révise</th></tr></thead>
+<tbody>
+<tr><th>Mois</th><td>La clôture : rapprocher, calculer, transférer, publier</td></tr>
+<tr><th>Trimestre</th><td>La priorité, les roches et le chiffre critique</td></tr>
+<tr><th>Année</th><td>Les objectifs, les valeurs et le rapport annuel, publié dans un journal de Zurich</td></tr>
+</tbody></table></div>
+      <p class="note"><b>Aucun objectif, valeur ou promesse ne change sans être consigné dans le registre.</b></p>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p5">
+  <div class="ph"><h2>V · HOLDING</h2></div>
+
+  <article class="blk" id="b19">
+    <div class="bh"><span class="n">19 ·</span><h3>Lignes</h3><p class="hint">Touchez une ligne pour voir sa fiche.</p></div>
+    <div class="bc">
+      <div class="sys">
+        <div class="col" id="lines"></div>
+        <span class="ar" aria-hidden="true">→</span>
+        <div class="mid">Résultat distribuable</div>
+        <span class="ar" aria-hidden="true">→</span>
+        <div class="end"><span class="lab soft">Miselia Humanitaria</span><b>Fonds humanitaire</b><b>Unité de sauvetage · la mission</b></div>
+      </div>
+      <div class="ficha" id="ficha" aria-live="polite"></div>
+      <div class="tw"><table>
+<thead><tr><th>Ligne</th><th>Rôle</th><th>État</th></tr></thead>
+<tbody>
+<tr><th>Bijoux</th><td>Moteur</td><td>Prévente dès le premier trimestre 2027</td></tr>
+<tr><th>Productions</th><td>Moteur</td><td>Cinemateca début 2029</td></tr>
+<tr><th>Agricole</th><td>Moteur</td><td>Marque de pistaches</td></tr>
+<tr><th>Métaux (exploitation en Colombie-Recyclage)</th><td>Légitimateur</td><td>À mettre en œuvre</td></tr>
+<tr><th>Matériaux</th><td>Légitimateur</td><td>Emballage Bijoux (en expérimentation)</td></tr>
+<tr><th>Unité de sauvetage</th><td><b>La mission</b></td><td>Conçue et chiffrée. L’équipe se forme et se certifie durant les trois premières années</td></tr>
+</tbody></table></div>
+      <p class="st s">D’abord une ligne rentable. Ensuite, la suivante.</p>
+      <p class="note"><b>Chaque ligne opère sur un système mesurable.</b> Il enregistre chaque opération avec son justificatif et mesure le parcours du client coopératif. C’est ce qui rend possible la chaîne de transparence de Miselia, et ce qui permet de faire croître économiquement la ligne.</p>
+      <p><b>L’unité de sauvetage</b> conserve sa taille (trinôme) et se spécialise de plus en plus. Elle a sa base en Suisse et une autonomie de sept jours sur le terrain par Mission de sauvetage, avec (5) missions par an en projection. Sur le terrain (Colombie et Suisse), elle doit créer une base de 14 volontaires experts (pompiers) dans les deux pays, et un réseau de coopérants spécialisés de 60 personnes (Croix-Rouge ou Defensa Civil colombienne). Toujours en apprentissage continu et interconnectée avec l’Usar-Miselia1.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b20">
+    <div class="bh"><span class="n">20 ·</span><h3>Comptes et répartition</h3></div>
+    <div class="bc">
+      <p class="st s">Rien n’est distribuable avant d’avoir clôturé et rapproché revenus, impôts, coûts, obligations et amortissements.</p>
+      <div class="form">
+        <div><span></span><span>REVENUS BRUTS</span></div>
+        <div><span>−</span><span>TVA et impôts indirects</span></div>
+        <div><span>−</span><span>coûts directs du produit ou de l’événement</span></div>
+        <div><span>−</span><span>production, exportation et importation</span></div>
+        <div><span>−</span><span>commercialisation attribuable</span></div>
+        <div><span>−</span><span>exploitation attribuable</span></div>
+        <div><span>−</span><span>retours et annulations</span></div>
+        <div><span>=</span><span>RÉSULTAT DISTRIBUABLE → Miselia Humanitaria</span></div>
+      </div>
+      <p><b>L’apport est fixe par unité vendue.</b> Il ne croît pas avec le montant de l’achat et n’est pas échelonné : le mycélium recherche l’expansion, non l’accumulation.</p>
+      <p><b>Miselia Humanitaria</b> est une organisation indépendante, avec son propre compte bancaire. Elle reçoit l’apport directement de chaque ligne.</p>
+      <h4>Ex. Ligne Bijoux</h4>
+      <div class="tw"><table>
+<thead><tr><th>Compte</th><th>Pour quoi</th></tr></thead>
+<tbody>
+<tr><th>A. Miselia GmbH</th><td>Ventes de Bijoux. Paiement des impôts, coûts, obligations et amortissements</td></tr>
+<tr><th>B. MiseliaHumanitaria – Modèle Verein</th><td>Fonds humanitaire. Montant distribuable sur un compte bancaire fermé jusqu’aux 730 clients coopératifs. Fonds des Missions Usar.<br><span class="soft">VEREIN : organisation créée par des personnes qui s’unissent pour poursuivre un objectif commun, par exemple culturel, humanitaire, sportif, éducatif ou d’intérêt public.</span></td></tr>
+<tr><th>C. USAR-Miselia1</th><td>Unité de sauvetage. Uniquement création, machines, équipement et exploitation</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b21">
+    <div class="bh"><span class="n">21 ·</span><h3>Gouvernance</h3></div>
+    <div class="bc">
+      <dl class="kv">
+<div class="c-hoy"><dt><span class="tag">AUJOURD’HUI</span></dt><dd>L’entreprise Miselia GmbH naît privée, tout comme la marque de bijoux, de pistaches ou la Cinemateca. Le fondateur assume tout le risque, toute la dette, toute la responsabilité et, par conséquent, toute décision.</dd></div>
+<div class="c-rumbo"><dt><span class="tag r">CAP</span></dt><dd>Lorsque le système atteint l’équilibre, la marque commence à être durable en tant que modèle socio-capitaliste. Chaque marque a un point d’équilibre distinct. Les clients coopératifs initiaux (jusqu’à 1000) sont la cohorte fondatrice, pour le cas de Miselia Joyas. Tout l’argent collecté est destiné à être utilisé par l’intermédiaire de l’USAR-Miselia1, un système collégial décide de la destination du fonds (catastrophe).</dd></div>
+</dl>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Règle</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td><b>Personne ne contrôle toute la chaîne.</b> Le système fonctionne même si celui qui l’a créé n’est pas là</td></tr>
+<tr><td class="i">2</td><td>Trois niveaux d’information : public, coopérant et auditeur</td></tr>
+<tr><td class="i">3</td><td>Audit indépendant chaque année, même si la loi ne l’exige pas</td></tr>
+<tr><td class="i">4</td><td>Rémunérations et parties liées, visibles</td></tr>
+<tr><td class="i">5</td><td><b>Aucune ligne d’activité parmi les trois exposées ne finance d’activités politiques</b></td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+</section>
+
+<footer><span><b>Miselia Humanitaria</b> · Manifeste</span><span>Approuvée par le fondateur · <span class="num">2026-10-19</span> · version 5</span></footer>
+</main>
+</div>
+
+<script>
+(function(){
+  /* vista HOY / RUMBO */
+  var segs=document.querySelectorAll(".seg button");
+  segs.forEach(function(b){b.addEventListener("click",function(){
+    document.body.setAttribute("data-view",b.dataset.v);
+    segs.forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+  });});
+
+  /* pendientes */
+  var pb=document.getElementById("pbtn");
+  pb.textContent="En suspens · {n}".replace("{n}",document.querySelectorAll("main .pend, main .tag.p").length);
+  pb.addEventListener("click",function(){
+    var on=document.body.classList.toggle("showp");
+    pb.setAttribute("aria-pressed",on);
+    if(on){var f=document.querySelector("main .pend, main .tag.p");if(f)f.scrollIntoView({block:"center"});}
+  });
+
+  /* circuito entre líneas */
+  var lp=document.getElementById("loop");
+  if(lp){
+    var NS="http://www.w3.org/2000/svg";
+    var E=function(t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+    var cx=310,cy=205,R=158,ang=[-90,-18,54,126,198];
+    var N=[["VENTE"], ["RÉPARTITION", "PUBLIÉE"], ["LA FAMILLE", "LE VÉRIFIE"], ["FAIT", "CONFIANCE"], ["revient · amène une", "autre famille · achète", "dans une autre ligne"]];
+    var pt=function(a){var r=a*Math.PI/180;return [cx+R*Math.cos(r),cy+R*Math.sin(r)];};
+    var defs=E("defs",{}),mk=E("marker",{id:"la",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"8",markerHeight:"8",orient:"auto"});
+    mk.appendChild(E("path",{d:"M0,0L10,5L0,10z",style:"fill:var(--ink)"}));defs.appendChild(mk);lp.appendChild(defs);
+    for(var j=0;j<5;j++){
+      var a1=ang[j]+24,a2=(j===4?270:ang[j+1])-24,p1=pt(a1),p2=pt(a2);
+      lp.appendChild(E("path",{d:"M"+p1+" A"+R+" "+R+" 0 0 1 "+p2,style:"fill:none;stroke:var(--ink);stroke-width:1.6","marker-end":"url(#la)"}));
+    }
+    N.forEach(function(ls,j){
+      var c=pt(ang[j]),w=0;ls.forEach(function(l){w=Math.max(w,l.length*8.6);});w+=28;c[0]=Math.min(Math.max(c[0],62+w/2),518-w/2);
+      var h=ls.length*19+18,aha=(j===2);
+      lp.appendChild(E("rect",{x:c[0]-w/2,y:c[1]-h/2,width:w,height:h,style:"fill:var(--paper);stroke:"+(aha?"var(--red)":"var(--ink)")+";stroke-width:"+(aha?2.5:1.5)}));
+      ls.forEach(function(l,k){lp.appendChild(E("text",{"class":"v",x:c[0],y:c[1]-h/2+24+k*19,style:"font-size:15px"},l));});
+    });
+  }
+
+  /* capacidad */
+  var cap=document.getElementById("cap");
+  for(var i=0;i<66;i++){var s=document.createElement("i");cap.appendChild(s);}
+
+  /* semáforo */
+  var r=document.getElementById("rng");
+  function gauge(){
+    var v=+r.value,t,c;
+    if(v<400){t="Inquiétant";c="var(--s-red)";}
+    else if(v<730){t="Alerte";c="var(--s-yellow)";}
+    else if(v<1000){t="Objectif";c="var(--s-green)";}
+    else{t="Dépasse l’objectif";c="var(--s-blue)";}
+    document.getElementById("gn").textContent=v;
+    var s=document.getElementById("gs");s.textContent=t;s.style.color=c;
+    document.getElementById("gm").style.left="calc("+(v/1100*100)+"% - 2px)";
+  }
+  r.addEventListener("input",gauge);gauge();
+
+  /* ficha por línea: cruza los bloques 8, 19 y 20 */
+  var L=[{"n": "Bijoux", "p": "Moteur", "e": "Prévente dès le premier trimestre 2027", "c": "A · Miselia GmbH", "t": [["Qui", "Familles, individus et entreprises"], ["Où", "Zurich et son agglomération"], ["Quoi", "Joaillerie d’or et d’émeraude colombiens"], ["Comment", "Présentation du projet, en face à face"]]}, {"n": "Productions", "p": "Moteur", "e": "Cinemateca début 2029", "c": "", "t": [["Qui", "Familles : enfants et adultes à la fois"], ["Où", "Zurich, puis jusqu’où la capacité opérationnelle le permet"], ["Quoi", "Spectacles expérientiels : théâtre, avec des histoires parallèles en stop motion en lever de rideau"], ["Comment", "Billetterie et ateliers"]]}, {"n": "Agricole", "p": "Moteur", "e": "Marque de pistaches", "c": "", "t": [["Qui", "Familles, par abonnement annuel"], ["Où", "Toute la Suisse, par secteurs"], ["Quoi", "Pistache produite en Espagne et transformée en Suisse : elle est torréfiée, salée, emballée et commercialisée"], ["Comment", "Adhésion annuelle, après avoir goûté le produit"]]}, {"n": "Métaux (exploitation en Colombie-Recyclage)", "p": "Légitimateur", "e": "À mettre en œuvre", "c": "", "t": [], "off": 1}, {"n": "Matériaux", "p": "Légitimateur", "e": "Emballage Bijoux (en expérimentation)", "c": "", "t": [], "off": 1}];
+  var host=document.getElementById("lines"),fi=document.getElementById("ficha");
+  function row(dl,k,v){var d=document.createElement("div"),a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=v;d.appendChild(a);d.appendChild(b);dl.appendChild(d);}
+  function show(i){
+    var x=L[i];fi.textContent="";
+    var h=document.createElement("h5");h.textContent=x.n;fi.appendChild(h);
+    var dl=document.createElement("dl");dl.className="kv";
+    row(dl,"Rôle",x.p);row(dl,"État",x.e);
+    x.t.forEach(function(p){row(dl,p[0],p[1]);});
+    if(x.c)row(dl,"Compte",x.c);
+    fi.appendChild(dl);
+    Array.prototype.forEach.call(host.children,function(b,j){b.setAttribute("aria-pressed",j===i);});
+  }
+  L.forEach(function(x,i){
+    var b=document.createElement("button");if(x.off)b.className="off";
+    var s=document.createElement("span");s.className="lab";s.textContent=x.p;
+    var t=document.createElement("b");t.textContent=x.n;
+    b.appendChild(s);b.appendChild(t);
+    b.addEventListener("click",function(){show(i);});
+    host.appendChild(b);
+  });
+  show(0);
+
+  /* navegación: parte activa */
+  if("IntersectionObserver" in window){
+    var links={};document.querySelectorAll("nav.top a").forEach(function(a){links[a.getAttribute("href").slice(1)]=a;});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){for(var k in links)links[k].classList.toggle("on",k===e.target.id);}
+    });},{rootMargin:"-30% 0px -60% 0px"});
+    ["p1","p2","p3","p4","p5"].forEach(function(id){io.observe(document.getElementById(id));});
+  }
+})();
+</script>
+<script>
+(function(){
+  var dt=document.getElementById("idioma");if(!dt)return;
+  Array.prototype.forEach.call(dt.querySelectorAll("a.id-i"),function(a){
+    var h=a.getAttribute("href");
+    a.addEventListener("click",function(){a.setAttribute("href",h+location.search+location.hash);});
+  });
+  document.addEventListener("click",function(e){if(dt.open&&!dt.contains(e.target))dt.open=false;});
+  dt.addEventListener("keydown",function(e){if(e.key==="Escape"&&dt.open){e.stopPropagation();dt.open=false;dt.querySelector("summary").focus();}});
+})();
+</script>
+</body>

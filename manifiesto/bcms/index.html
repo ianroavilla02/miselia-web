@@ -1,0 +1,1141 @@
+<html lang="sh">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="es" href="https://miseliaschmuck.com/manifiesto/">
+<link rel="alternate" hreflang="de-CH" href="https://miseliaschmuck.com/manifiesto/de/">
+<link rel="alternate" hreflang="fr" href="https://miseliaschmuck.com/manifiesto/fr/">
+<link rel="alternate" hreflang="it" href="https://miseliaschmuck.com/manifiesto/it/">
+<link rel="alternate" hreflang="en" href="https://miseliaschmuck.com/manifiesto/en/">
+<link rel="alternate" hreflang="sh" href="https://miseliaschmuck.com/manifiesto/bcms/">
+<title>Manifest Miselia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --ground:#E4E4E2; --paper:#FFFFFF; --ink:#0A0A0A; --soft:#5A5A5A; --line:#D2D2CF; --tint:#F3F3F1;
+  --red:#D7141A; --on-red:#FFFFFF;
+  --s-red:#D7141A; --s-yellow:#E0A800; --s-green:#15803D; --s-blue:#1D4ED8;
+  --f:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#050505; --paper:#111111; --ink:#F4F4F2; --soft:#A3A3A0; --line:#2C2C2C; --tint:#1A1A1A;
+    --red:#FF4A4F; --on-red:#0A0A0A;
+    --s-red:#FF4A4F; --s-yellow:#F2C230; --s-green:#4ADE80; --s-blue:#7AA7FF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#050505; --paper:#111111; --ink:#F4F4F2; --soft:#A3A3A0; --line:#2C2C2C; --tint:#1A1A1A;
+  --red:#FF4A4F; --on-red:#0A0A0A;
+  --s-red:#FF4A4F; --s-yellow:#F2C230; --s-green:#4ADE80; --s-blue:#7AA7FF;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.sheet{max-width:1080px;margin:0 auto;background:var(--paper)}
+.pad{padding-inline:clamp(16px,5vw,64px)}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.03em;line-height:1}
+.lab{font-size:.72rem;font-weight:700;letter-spacing:.06em}
+.soft{color:var(--soft)}
+.plus{color:var(--red);font-weight:800;margin-right:.12em}
+.num{font-variant-numeric:tabular-nums}
+
+/* nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--ink)}
+nav.top .in{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:10px}
+nav.top .brand{font-weight:800;letter-spacing:-.02em;margin-right:auto}
+nav.top a{color:var(--soft);text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}
+nav.top a:hover,nav.top a:focus-visible,nav.top a.on{color:var(--ink);border-color:var(--red);outline:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button,.pbtn{font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--ink);border:0;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.pbtn{border:1px solid var(--red);color:var(--red)}
+.pbtn[aria-pressed="true"]{background:var(--red);color:var(--on-red)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* portada */
+.cover{display:grid;gap:clamp(40px,8vw,96px);padding-block:clamp(32px,6vw,64px) 0}
+.cover .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;border-top:1px solid var(--ink);padding-top:12px;position:relative}
+.cover .meta::after{content:"";position:absolute;right:0;top:-5px;width:96px;height:9px;background:var(--ink)}
+.cover .meta p{font-size:.8rem;line-height:1.35}
+.cover h1{font-size:clamp(3.2rem,13vw,8.5rem);font-weight:800;letter-spacing:-.05em}
+.cover .sub{font-size:clamp(1.1rem,2.4vw,1.5rem);font-weight:700;margin-top:14px;letter-spacing:-.02em}
+.cover .intro{max-width:54ch;margin-top:10px;color:var(--soft)}
+.band{background:var(--red);color:var(--on-red);padding-block:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 40px}
+.band h2{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.band dl{display:grid;gap:6px;font-size:.92rem}
+.band dl div{display:grid;grid-template-columns:96px 1fr;gap:10px}
+.band dt{font-weight:800}
+.band .sq{display:inline-block;width:.85em;height:.85em;border:2px solid currentColor;vertical-align:-1px}
+.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--ink)}
+.index a{display:grid;gap:4px;padding:20px 16px 22px 0;color:inherit;text-decoration:none;border-top:6px solid transparent}
+.index a:hover,.index a:focus-visible{border-top-color:var(--red);outline:none}
+.index b{font-size:1.3rem;font-weight:800;letter-spacing:-.03em}
+
+/* partes y bloques */
+section.part{padding-block:clamp(48px,8vw,96px) 0}
+.ph{display:grid;gap:6px;margin-bottom:28px}
+.ph::before{content:"";width:72px;height:9px;background:var(--ink);margin-bottom:10px}
+.ph h2{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;letter-spacing:-.045em}
+.ph .q{font-size:1.05rem;color:var(--soft)}
+.blk{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px 40px;padding-block:28px;border-top:1px solid var(--ink)}
+.bh{display:grid;gap:4px;align-content:start}
+.bh .n{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--red)}
+.bh h3{font-size:1.15rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.bh p{font-size:.85rem;color:var(--soft)}
+.bc{display:grid;gap:22px;min-width:0}
+.bc>p{max-width:64ch}
+.st{font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;text-wrap:balance;max-width:24ch}
+.st.s{font-size:clamp(1.15rem,2.4vw,1.5rem);max-width:36ch}
+.note{border-left:4px solid var(--red);padding-left:14px;font-weight:600;max-width:60ch}
+h4{font-size:.72rem;font-weight:700;letter-spacing:.06em;margin-bottom:-10px}
+@media (max-width:760px){.blk{grid-template-columns:1fr}}
+
+/* clave · valor */
+.kv{display:grid;border-bottom:1px solid var(--line)}
+.kv>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 20px;padding:10px 0;border-top:1px solid var(--line)}
+.kv dt{font-weight:700}
+@media (max-width:560px){.kv>div{grid-template-columns:1fr}}
+
+/* tablas */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+.tw table{min-width:540px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+thead th{font-size:.72rem;font-weight:700;letter-spacing:.06em;border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody th{font-weight:700}
+td.i,th.i{width:2.4em;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+ol.nl{list-style:none;padding:0;display:grid;border-bottom:1px solid var(--line);counter-reset:n}
+ol.nl li{counter-increment:n;display:grid;grid-template-columns:2.4em 1fr;padding:10px 0;border-top:1px solid var(--line)}
+ol.nl.punto li::before{content:counter(n) "."}
+ol.nl li::before{content:counter(n);color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* pendientes y vista */
+.pend{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.pend::before{content:"";width:.8em;height:.8em;border:2px solid var(--red);flex:none}
+body.showp .pend{background:var(--red);color:var(--on-red);padding:1px 8px 1px 6px}
+body.showp .pend::before{border-color:var(--on-red)}
+body[data-view="hoy"] .c-rumbo,body[data-view="rumbo"] .c-hoy{display:none}
+.tag{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.06em;padding:1px 6px;border:1px solid var(--ink);margin-right:8px;vertical-align:2px}
+.tag.r{background:var(--ink);color:var(--paper)}
+
+/* gráficos */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border:1px solid var(--ink)}
+.trio>div{padding:16px;display:grid;gap:6px;align-content:start;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 -1px -1px 0}
+.trio b{font-size:1.2rem;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:c}
+.chain div{counter-increment:c;padding:14px 12px 18px;border-top:9px solid var(--ink);display:block;position:relative}
+.chain div:last-child{border-top-color:var(--red)}
+
+.chain b{font-size:clamp(.78rem,1.5vw,1.05rem);font-weight:800;letter-spacing:-.03em}
+.chain div:not(:last-child)::after{content:" →";font-weight:700}
+@media (max-width:560px){.chain{grid-template-columns:1fr 1fr}}
+.circ svg{display:block;width:100%;min-width:500px;max-width:620px;height:auto}
+.circ circle{fill:none;stroke:var(--ink);stroke-width:1.5}
+.circ circle.r{stroke:var(--red);stroke-width:2.5}
+.circ text{font-family:var(--f);fill:var(--ink);text-anchor:middle}
+.circ .k{font-size:12px;font-weight:700;letter-spacing:.06em;fill:var(--soft)}
+.circ .v{font-size:17px;font-weight:700}
+.funnel{display:grid;gap:4px}
+.funnel a{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:14px 16px;background:var(--tint);color:inherit;text-decoration:none;border-left:9px solid var(--ink)}
+.funnel a:nth-child(2){margin-left:6%}.funnel a:nth-child(3){margin-left:12%}
+.funnel a:nth-child(4){margin-left:18%;background:var(--red);color:var(--on-red);border-left-color:var(--ink)}
+.funnel a:hover,.funnel a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.funnel b{font-weight:800;letter-spacing:-.02em}
+@media (max-width:560px){.funnel a{grid-template-columns:1fr;margin-left:0!important}}
+ol.tl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+ol.tl li{padding:14px 12px 0 0;display:grid;gap:4px;align-content:start;position:relative;font-size:.9rem}
+ol.tl li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;background:var(--ink)}
+ol.tl li:last-child::before{background:var(--red)}
+ol.tl b{font-size:1.05rem;font-weight:800;letter-spacing:-.02em}
+@media (max-width:700px){ol.tl{grid-template-columns:1fr;border-top:0;border-left:2px solid var(--ink)}ol.tl li{padding:0 0 18px 18px}ol.tl li::before{top:4px;left:-7px}}
+.cap{display:grid;gap:10px}
+.cap .g{display:grid;grid-template-columns:repeat(auto-fill,22px);gap:4px}
+.cap .g i{height:22px;background:var(--ink)}
+.cap .g i.d{background:var(--red)}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:6px}
+.gauge{border:1px solid var(--ink);padding:18px;display:grid;gap:12px}
+.gauge .read{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.gauge .big{font-size:3.4rem;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:18px;display:flex}
+.bar i{height:100%}
+.bar .mk{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);outline:2px solid var(--paper)}
+.tk{position:relative;height:1.2em;font-size:.75rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.tk span{position:absolute;transform:translateX(-50%)}
+input[type=range]{width:100%;accent-color:var(--red)}
+.sys{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.sys .col{display:grid;gap:6px}
+.sys button{font:inherit;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.sys button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sys button.off{border-style:dashed;color:var(--soft)}
+.sys button.off[aria-pressed="true"]{color:var(--paper)}
+.sys button b{font-weight:800;letter-spacing:-.02em}
+.sys .mid{border:1px solid var(--ink);padding:12px;font-weight:800;letter-spacing:-.02em;text-align:center;background:var(--tint)}
+.sys .end{border:2px solid var(--red);padding:12px;display:grid;gap:8px}
+.sys .ar{font-weight:700;font-size:1.3rem}
+@media (max-width:700px){.sys{grid-template-columns:1fr}.sys .ar{transform:rotate(90deg);justify-self:center}}
+.ficha{background:var(--tint);padding:16px;display:grid;gap:10px}
+.ficha h5{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.03em}
+.ficha .kv>div{grid-template-columns:110px minmax(0,1fr);padding:7px 0}
+.form{border:1px solid var(--ink)}
+.form div{display:grid;grid-template-columns:1.4em 1fr;padding:9px 14px;border-bottom:1px solid var(--line)}
+.form div:first-child{font-weight:800}
+.form div:last-child{border-bottom:0;background:var(--ink);color:var(--paper);font-weight:800}
+.form span:first-child{color:var(--red);font-weight:700}
+.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border:1px solid var(--ink)}
+.acc div{padding:14px;display:grid;gap:4px;align-content:start;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 -1px -1px 0}
+.acc b{font-size:2.6rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+.acc div:last-child b{color:var(--red)}
+main table a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.tag.p{border-color:var(--red);color:var(--red)}
+body.showp .tag.p{background:var(--red);color:var(--on-red)}
+.ttl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:-10px}
+.ttl h4{margin:0}
+.unit,.duo{display:grid;gap:22px;min-width:0}
+.unit .ttl{margin-bottom:-10px}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.journey div{border-top:9px solid var(--ink);padding:10px 8px 12px 0;display:grid;gap:6px;align-content:start;font-size:.86rem}
+.journey div.aha{border-top-color:var(--red)}
+.journey div.aha .lab{color:var(--red)}
+.journey b{font-size:1.05rem;font-weight:800;letter-spacing:-.02em}
+.journey .m{color:var(--soft);font-size:.8rem;border-top:1px solid var(--line);padding-top:6px}
+@media (max-width:760px){.journey{grid-template-columns:1fr 1fr}}
+.cohort{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch}
+.cohort i{font-style:normal;font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--paper);padding:10px 8px}
+.cohort i.o{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.cohort i.x{background:transparent;color:var(--ink);padding-inline:4px}
+.cohort .cut{border:2px dashed var(--red);color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:8px 10px;display:flex;align-items:center}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:7px;padding-left:20px;border-left:1px solid var(--ink)}
+.tree li{position:relative;padding:5px 0}
+.tree ul>li::before{content:"";position:absolute;left:-20px;top:1.05em;width:14px;border-top:1px solid var(--ink)}
+.tree>li>b{font-size:1.25rem;font-weight:800;letter-spacing:-.025em}
+.tree>li>b::before{content:"";display:inline-block;width:.6em;height:.6em;background:var(--red);margin-right:8px;vertical-align:1px}
+.tree .f{color:var(--soft);font-size:.88rem;display:block}
+.tree .tag{margin:0 0 0 8px}
+/* apuntes del fundador, redibujados como gráficos (mismas palabras, sin capturas) */
+.gfx{display:grid;gap:14px;min-width:0;container-type:inline-size}
+.gfx>figcaption{font-size:.8rem;color:var(--soft);max-width:64ch}
+.gfx.led{gap:28px}
+.gsub{display:grid;gap:14px;min-width:0}
+.gh{font-size:1.15rem;font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.gh::before{content:"";display:inline-block;width:.6em;height:.6em;background:var(--red);margin-right:8px;vertical-align:1px}
+.mtc{border-top:9px solid var(--ink);background:var(--tint);padding:18px 20px 16px;display:grid;gap:16px}
+.mtc blockquote{margin:0;border-left:4px solid var(--red);padding-left:14px;font-size:clamp(1.1rem,3.4cqi,1.5rem);font-weight:700;letter-spacing:-.025em;line-height:1.2;text-wrap:balance;max-width:36ch}
+.mtc .mt{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
+.mtc .mf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;border-top:1px solid var(--line);padding-top:10px;font-size:.9rem}
+.mtc .mf b{font-weight:700}
+.mtc .mf i{color:var(--soft)}
+.mchain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;counter-reset:m}
+.mchain li{counter-increment:m;position:relative;border-top:9px solid var(--ink);padding:10px 18px 4px 0;display:grid;gap:4px;align-content:start;min-width:0}
+.mchain li:last-child{border-top-color:var(--red)}
+.mchain li::before{content:counter(m,decimal-leading-zero);color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.mchain b{font-size:1rem;font-weight:800;letter-spacing:-.02em;line-height:1.12;overflow-wrap:break-word}
+.mchain li:not(:last-child)::after{content:"→";position:absolute;right:4px;top:9px;font-weight:700;font-size:1.15rem;line-height:1}
+.mchain li:nth-child(2n):not(:last-child)::after{content:none}
+@container (min-width:380px){
+  .mchain{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mchain b{font-size:1.05rem}
+  .mchain li:nth-child(2n):not(:last-child)::after{content:"→"}
+  .mchain li:nth-child(3n):not(:last-child)::after{content:none}
+}
+@container (min-width:680px){
+  .mchain{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .mchain b{font-size:.95rem}
+  .mchain li:nth-child(3n):not(:last-child)::after{content:"→"}
+  .mchain li:nth-child(5n):not(:last-child)::after{content:none}
+}
+.lflow{list-style:none;margin:0 0 0 12px;padding:0;display:grid;counter-reset:l}
+.lflow li{counter-increment:l;position:relative;border-left:2px solid var(--ink);padding:2px 0 16px 24px;font-size:.94rem;line-height:1.4;max-width:64ch}
+.lflow li:last-child{padding-bottom:0;border-left-color:transparent}
+.lflow li::before{content:counter(l);position:absolute;left:-13px;top:0;width:24px;height:24px;background:var(--ink);color:var(--paper);font-size:.78rem;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.lflow li:last-child::before{background:var(--red);color:var(--on-red)}
+.ents-w{border:1px solid var(--ink)}
+.ents{border-collapse:collapse;width:100%}
+.ents thead th{background:var(--ink);color:var(--paper);border-bottom:0;padding:9px 14px}
+.ents tbody th,.ents td{padding:11px 14px;border-bottom:1px solid var(--line)}
+.ents tbody tr:last-child>*{border-bottom:0}
+.ents tbody th{white-space:normal;width:38%}
+.fld{display:inline-block;font-weight:700;overflow-wrap:anywhere}
+.sl{color:var(--red);font-weight:800;margin:0 .3em}
+.chips{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center}
+.chip{font-size:.68rem;font-weight:800;letter-spacing:.06em;line-height:1.3;padding:2px 6px;border:1px solid var(--ink)}
+.etc{color:var(--soft)}
+@container (max-width:479px){.ents thead th,.ents tbody th,.ents td{padding:9px 10px}.ents tbody th{width:45%}.fld{font-size:.84rem}.sl{margin:0 .2em}}
+@page{size:A4;margin:15mm 14mm}
+@media print{
+  :root{--ground:#fff;--paper:#fff;--ink:#0A0A0A;--soft:#5A5A5A;--line:#D2D2CF;--tint:#F3F3F1;--red:#D7141A;--on-red:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:10pt;background:#fff}
+  nav.top,.gauge,#ficha,.bh .hint{display:none!important}
+  .sheet{max-width:none}
+  .pad{padding-inline:0}
+  .cover{min-height:132mm;align-content:space-between;padding-top:0}
+  .cover h1{font-size:68pt}
+  .band{padding:7mm 8mm;margin-top:8mm!important}
+  .index{break-after:page;break-inside:avoid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .index a{padding-block:10px 12px;break-inside:avoid}
+  .index b{font-size:13pt}
+  .trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .index a{padding-right:8px}
+  section.part{padding-top:0}
+  .ph{margin:12mm 0 5mm;break-after:avoid;break-inside:avoid}
+  #p1 .ph{margin-top:0}
+  .ph::before{margin-bottom:6px}
+  .journey{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .journey,.tree,.cohort{break-inside:avoid}
+  .ph h2{font-size:30pt}
+  .blk{display:block;padding-block:5mm}
+  .blk::after{content:"";display:block;clear:both}
+  .bh{float:left;width:40mm;display:block}
+  .bh>*{display:block}
+  .bc{display:block;margin-left:46mm}
+  .bc>*+*,.unit>*+*{margin-top:5mm}
+  .unit{display:block}
+  .unit .ttl{margin-bottom:0}
+  #b1,#b2,#b3,#b6,#b7,#b9,#b10,#b11,#b13,#b14,#b17,#b18,#b21{break-inside:avoid}
+  #p4{break-before:page}
+  h4,.ttl{margin-bottom:0}
+  .ttl+*,h4+*{margin-top:2mm!important}
+  .st{font-size:20pt}.st.s{font-size:13pt}
+  .bh,.trio,.chain,.funnel,.tl,.form,.acc,.sys,.cap,.note,.circ,.tw,.kv,ol.nl,.bc>div,.bc>p,.unit>p,.st{break-inside:avoid}
+  h4,.ttl,.ttl+p,.bc>p:has(+.circ),.bc>p:has(+.journey),.bc>p:has(+.cohort){break-after:avoid}
+  .journey+.note,.cohort+.kv,.tree+.note{break-before:avoid}
+  .tw{overflow:visible}.tw table{min-width:0}
+  table{font-size:9pt}
+  th,td{padding-block:7px}
+  ol.nl li,.kv>div{padding-block:7px}
+  .duo{grid-template-columns:78mm minmax(0,1fr)!important}
+  .duo .circ svg{max-width:78mm!important}
+  .kv>div{grid-template-columns:42mm minmax(0,1fr)}
+  .chain{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .chain div{padding:12px 2px 12px 0}
+  .chain b{font-size:6.8pt;letter-spacing:-.01em}
+  .funnel a{grid-template-columns:34mm minmax(0,1fr)}
+  .funnel a:nth-child(2){margin-left:6%!important}.funnel a:nth-child(3){margin-left:12%!important}.funnel a:nth-child(4){margin-left:18%!important}
+  ol.tl{grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-left:0}
+  ol.tl li{padding:14px 12px 0 0;font-size:8.5pt}
+  ol.tl li::before{top:-7px;left:0}
+  .sys{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+  .sys .ar{transform:none}
+  .sys button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .circ svg{min-width:0;max-width:96mm}
+  .duo{display:grid;grid-template-columns:72mm minmax(0,1fr);gap:6mm;align-items:center;break-inside:avoid}
+  .duo>*{margin:0!important}
+  .duo .circ svg{max-width:72mm}
+  #b6 .bc{display:grid;grid-template-columns:minmax(0,1fr) 72mm;gap:4mm 6mm;align-items:start}
+  #b6 .bc>*{margin-top:0}
+  #b6 .bc>ol,#b6 .bc>p{grid-column:1}
+  #b6 .bc>figure{grid-column:2;grid-row:1 / span 2;margin:0}
+  #b6 .circ svg{max-width:72mm}
+  .sys button{padding:6px 10px}.sys .mid,.sys .end{padding:8px}
+  .form div{padding-block:6px}
+  .acc div{padding:9px 12px}.acc b{font-size:22pt}
+  #b20{break-inside:avoid}
+  .gfx,.gsub,.mtc{break-inside:avoid}
+  .gfx.led{break-inside:auto}
+  .gfx>figcaption{break-before:avoid}
+  .bc>p:has(+.gfx){break-after:avoid}
+  .gfx{gap:3mm}
+  .gfx.led{gap:7mm}
+  .gsub{gap:3mm}
+  .mtc{padding:4mm 5mm 3.5mm;gap:3mm}
+  .mtc blockquote{font-size:12pt}
+  .gh{font-size:11pt}
+  .mchain{grid-template-columns:repeat(5,minmax(0,1fr));gap:4mm 0}
+  .mchain li{padding-right:3.5mm}
+  .mchain b{font-size:8.5pt}
+  .mchain li:nth-child(3n):not(:last-child)::after{content:"→"}
+  .mchain li:nth-child(5n):not(:last-child)::after{content:none}
+  .lflow li{font-size:9pt;padding-bottom:3.2mm;break-inside:avoid}
+  .ents tbody th,.ents td{padding:5px 8px}
+  .ents thead th{padding:6px 8px}
+  .ents tr{break-inside:avoid}
+  .chip{font-size:6.5pt;padding:1px 4px}
+  .cover{min-height:0;gap:10mm}
+  .cover .intro{font-size:9pt;max-width:none}
+  .acc{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #b12 .bc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm 8mm;align-items:start}
+  #b12 .bc>*{margin:0!important}
+  #b12 .bc>.tw:first-child{grid-column:1;grid-row:1 / span 2}
+  #b12 .bc>h4{grid-column:2;grid-row:1;padding-top:7px}
+  #b12 .bc>h4+.tw{grid-column:2;grid-row:2}
+  #b12 .bc>.note,#b12 .bc>p{grid-column:1 / -1}
+  #b12{break-inside:avoid}
+  footer{display:none!important}
+}
+footer{margin-top:clamp(48px,8vw,96px);border-top:9px solid var(--ink);padding-block:20px 56px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:.8rem}
+</style>
+<style>
+/* selector de idioma (mismo patrón compacto que /historia/: bandera o sigla, y una lista) */
+.idioma{position:relative}
+.idioma>summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid var(--ink);cursor:pointer;list-style:none;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.idioma>summary::-webkit-details-marker{display:none}
+.idioma>summary::marker{content:""}
+.idioma>summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.idioma .fl{line-height:1;transition:transform .2s}
+.idioma[open] .fl{transform:rotate(180deg)}
+.idioma .bd{display:block;flex:none;border-radius:2px}
+.idioma .id-k{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:3px 4px 2px;border:1px solid currentColor;font-size:.78em;letter-spacing:.06em;opacity:.8}
+.idioma .id-l{position:absolute;right:0;top:calc(100% + 6px);z-index:10;list-style:none;margin:0;display:flex;flex-direction:column;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:6px;background:var(--paper);border:1px solid var(--ink)}
+nav.top .idioma a.id-i,.idioma span.id-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--soft);border-bottom:0}
+nav.top .idioma a.id-i:hover,nav.top .idioma a.id-i:focus-visible{color:var(--ink);outline:2px solid var(--red);outline-offset:-2px}
+.idioma span.id-i[aria-current]{color:var(--ink)}
+.idioma span.id-i[aria-current]::after{content:"✓";margin-left:auto;padding-left:10px}
+.idioma .id-i>:first-child{width:40px;flex:none;display:inline-flex;justify-content:center}
+.idioma .id-n{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:700px){.idioma{position:static;order:-1}nav.top .brand{order:-2}.idioma>summary{min-height:44px}.idioma .id-l{left:16px;right:16px;width:auto;max-width:none}}
+</style>
+<style>
+/* palabras largas de los idiomas traducidos */
+@media screen and (min-width:561px){.chain{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.chain b{font-size:clamp(.82rem,1.7vw,1.05rem)}}
+.chain b,ol.tl li,.funnel b,.trio b,.mchain b,.band dd,.kv dd{overflow-wrap:anywhere;hyphens:auto}
+ol.tl li{min-width:0}
+</style>
+<style>
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/intertight/v9/NGSwv5HMAFg6IuGlBNMjxLsI8ah8QA.woff2) format("woff2");unicode-range:U+0110-0111}
+</style>
+
+<body data-view="ambos">
+<nav class="top"><div class="in pad">
+  <span class="brand"><span class="plus">+</span>Miselia</span>
+  <a class="lab" href="#p1">I Vizija</a>
+  <a class="lab" href="#p2">II Strategija</a>
+  <a class="lab" href="#p3">III Prioriteti</a>
+  <a class="lab" href="#p4">IV Mjerenje</a>
+  <a class="lab" href="#p5">V Holding</a>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Koji registar prikazati">
+      <button data-v="hoy" aria-pressed="false">Danas</button>
+      <button data-v="rumbo" aria-pressed="false">Smjer</button>
+      <button data-v="ambos" aria-pressed="true">Oboje</button>
+    </div>
+    <button class="pbtn" id="pbtn" aria-pressed="false">Otvoreno</button>
+  </div>
+  <details class="idioma" id="idioma"><summary aria-label="Jezik: bosanski · crnogorski · hrvatski · srpski" title="Jezik: bosanski · crnogorski · hrvatski · srpski"><span class="cd">BCMS</span><span class="fl" aria-hidden="true">▾</span></summary><ul class="id-l" aria-label="Jezik"><li><a class="id-i" href="../" hreflang="es" lang="es" title="Promijeniti jezik u španski"><svg class="bd" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false"><rect width="18" height="6" fill="#FCD116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#CE1126"/></svg><span class="id-n">Español</span></a></li><li><a class="id-i" href="../de/" hreflang="de-CH" lang="de" title="Promijeniti jezik u njemački"><svg class="bd" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="#DA291C"/><path fill="#fff" d="M4.9 2.25h2.2v2.65h2.65v2.2H7.1v2.65H4.9V7.1H2.25V4.9H4.9z"/></svg><span class="id-n">Deutsch</span></a></li><li><a class="id-i" href="../fr/" hreflang="fr" lang="fr" title="Promijeniti jezik u francuski"><span class="id-k" aria-hidden="true">FR</span><span class="id-n">Français</span></a></li><li><a class="id-i" href="../it/" hreflang="it" lang="it" title="Promijeniti jezik u italijanski"><span class="id-k" aria-hidden="true">IT</span><span class="id-n">Italiano</span></a></li><li><a class="id-i" href="../en/" hreflang="en" lang="en" title="Promijeniti jezik u engleski"><span class="id-k" aria-hidden="true">EN</span><span class="id-n">English</span></a></li><li><span class="id-i" aria-current="true" lang="sh" title="bosanski · crnogorski · hrvatski · srpski (trenutni jezik)"><span class="id-k" aria-hidden="true">BCMS</span><span class="id-n">bosanski · crnogorski · hrvatski · srpski</span></span></li></ul></details>
+</div></nav>
+
+<div class="sheet">
+
+<header class="cover pad">
+  <div class="meta">
+    <p><b>Miselia Humanitaria</b><br>Manifest</p>
+    <p><b>Status</b><br>Odobrio osnivač</p>
+    <p><b>Datum</b><br><span class="num">2026-10-19</span> · verzija 5</p>
+  </div>
+  <div>
+    <h1><span class="plus">+</span>Manifest</h1>
+    <p class="sub">Manifest Universo Miselia. Težišni projekt: Miselia Joyas y Metales, pro Miselia Humanitaria.</p>
+    <p class="intro">Isporuka, drugi ciklus: pisane ispravke i volja CEO-a Ospine · Završna odobrena verzija NIJE izmjenjiva · 19.10.2026</p>
+    <p class="intro">Ovaj dokument kaže zašto Miselia postoji kao svemir koji jeste, kamo ide i kako se mjeri, za konkretan slučaj Miselia Joyas pro Miselia Humanitaria. To je osnova prema kojoj će se provjeravati svaka odluka o marki, proizvodu i upravljanju; svojstvena operacionalizaciji miselijskog pojma distributivnog kapitalizma za sektor nakita i metala, između Kolumbije i Švicarske.</p>
+    <p class="intro">Temelji se na ranijim studijama, akademskim pojmovima i filozofskim stavovima koje je Alfonso Ospina razvijao u posljednjih 12 godina rada. Izrađen je na osnovu onboarding sastanaka od 5. augusta do 15. septembra 2026. (dubinski intervjui); dokumenata koje je osnivač dostavio od 27. jula do danas; i usmenih osnivačevih pregleda pri prvom čitanju, na programskim sastancima 28. i 29. septembra 2026, s Ian Roa V iz G*S.</p>
+  </div>
+</header>
+<div class="band pad" style="margin-top:clamp(40px,8vw,96px)">
+  <div>
+    <p>To je živ interni dokument, koji smije mijenjati samo CEO Alfonso Ospina Montes do horizontalizacije Miselije kao pravnog subjekta. Cilj i načela Miselije se ne pomiču. Svaka metodološka promjena ili promjena metode odobrava se u strogom postupku nadzora i usklađivanja s konceptima/praksom osnivača Ospine, kao jedinog tvorca i financijera ovog svemira.</p>
+  </div>
+  <div>
+    <h2>Kako čitati</h2>
+    <dl>
+      <div><dt>DANAS</dt><dd>Ono što je već istina i može se pokazati</dd></div>
+      <div><dt>SMJER</dt><dd>Kamo ide</dd></div>
+      <div><dt>PRIJEDLOG</dt><dd>Ono što G*S predlaže. Osnivač ga odobrava ako ostane uključen u manifest u njegovoj završnoj odobrenoj verziji koja NIJE izmjenjiva, predstavljenoj izvođaču u pisanom obliku, putem e-pošte za obavijesti, u PDF-u.</dd></div>
+      <div><dt>HIPOTEZE/ VARIJABLE</dt><dd>Ono u što se vjeruje i što se provjerava podacima</dd></div>
+      <div><dt><span class="sq"></span></dt><dd>Neriješena odluka osnivača</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="pad" style="margin-top:28px;break-after:page">
+  <div class="tw"><table>
+    <thead><tr><th>Dio</th><th>Odgovara na</th></tr></thead>
+    <tbody>
+      <tr><th><a href="#p1">I · Vizija</a></th><td>Zašto postoji</td></tr>
+      <tr><th><a href="#p2">II · Strategija</a></th><td>Po čemu se razlikuje</td></tr>
+      <tr><th><a href="#p3">III · Prioriteti</a></th><td>Što ide prvo</td></tr>
+      <tr><th><a href="#p4">IV · Mjerenje</a></th><td>Kako se zna da ide dobro</td></tr>
+      <tr><th><a href="#p5">V · Holding</a></th><td>Kako je uređen</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<main class="pad">
+
+<section class="part" id="p1">
+  <div class="ph"><h2>I · VIZIJA</h2></div>
+
+  <article class="blk" id="b1">
+    <div class="bh"><span class="n">1 ·</span><h3>Razlog postojanja</h3></div>
+    <div class="bc">
+      <p class="st">Ljudi pronađeni i spašeni živi.</p>
+      <p>Izvještava se uvijek, i kad je rezultat nula. Nema broja ni roka.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b2">
+    <div class="bh"><span class="n">2 ·</span><h3>Svrha</h3></div>
+    <div class="bc">
+      <p class="st">Pokazati da se humanitarna pomoć može održavati profitabilnim poduzećima, bez ovisnosti o milosrđu.</p>
+      <div class="trio"><div><span class="lab soft">Pokretač</span><b>Distributivni kapitalizam iz pojmova Miselije.</b></div><div><span class="lab soft">Misija</span><b>Spašavanje</b></div><div><span class="lab soft">Mehanizam</span><b>Progresivna raspodjela kapitala i znanja</b></div></div>
+      <p class="st s">Kapital nije konačni cilj. On je alat.</p>
+      <dl class="kv">
+<div><dt>Protiv čega</dt><dd>Pomoć koja ovisi o subvencijama i donacijama, i sistem koji traži povjerenje bez dokaza</dd></div>
+<div><dt>Pravilo</dt><dd>To je struktura, nikad osoba ni strukovno udruženje. Ne želi se osnovati nevladina organizacija: želi se stvoriti bogatstvo pa ga zatim preraspodijeliti</dd></div>
+<div><dt>Isto mjerilo</dt><dd>Miselia se mjeri kriterijem koji primjenjuje na druge</dd></div>
+<div><dt>Ime</dt><dd>Micelij: mreža bez jedinstvenog zapovjedništva (ali centralizirana), koja razmjenjuje, prilagođava se i nosi resurse tamo gdje nedostaju</dd></div>
+</dl>
+    </div>
+  </article>
+
+  <article class="blk" id="b3">
+    <div class="bh"><span class="n">3 ·</span><h3>Kome služi</h3></div>
+    <div class="bc">
+      <dl class="kv">
+<div><dt>Kriterij</dt><dd>Onaj kome treba pomoć i ne može je zatražiti</dd></div>
+<div><dt>Doseg</dt><dd>Sa sjedištem u Švicarskoj. Djeluje u Švicarskoj i u Kolumbiji. Intervencija u svijetu prema uspjehu modela.</dd></div>
+<div><dt>Pred čime</dt><dd>Katastrofe koje ostavljaju srušene građevine i nestale ljude</dd></div>
+</dl>
+      <p class="note"><b>Pravilo nepristranosti.</b> Pomoć se dodjeljuje prema neposrednoj potrebi.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b4">
+    <div class="bh"><span class="n">4 ·</span><h3>Vrijednosti</h3><p>Pet. To su pravila igre: odgovaraju na pitanje: treba li ili ne treba? Nastaju iz Miselia Transparency Chain, osnivačevog modela transparentnosti.</p></div>
+    <div class="bc">
+      <figure class="gfx">
+        <div class="mtc">
+          <p class="gh"><span class="mt">Miselia Transparency Chain (MTC):</span></p>
+          <blockquote>„Poslovni sistem u kojem kooperant može pratiti ekonomski put svog sudjelovanja od stjecanja do humanitarnog učinka.“</blockquote>
+          <div class="mf"><b>Isporuka: Glavni dokument: 40 stranica.</b><i>Autor: Alfonso Ospina M (CEO Miselia)</i></div>
+        </div>
+        <figcaption>Slika osnivača · Citat definicije Miselia Transparency Chain (MTC) kao poslovnog sistema u kojem se prati ekonomski put sudjelovanja, s „Isporuka: Glavni dokument: 40 stranica“ i potpisom Alfonso Ospina M.</figcaption>
+      </figure>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Vrijednost</th><th>U praksi</th><th>Narušeno kada</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><th>Provjeriti prije nego što se tvrdi</th><td>Svaki broj ima izvor, datum i dokument. Ako je procjena, to se kaže</td><td>Pojavi se broj bez potkrepe</td></tr>
+<tr><td class="i">2</td><th>Razdvojiti funkcije</th><td>Jedan priprema, drugi odobrava, banka izvršava. Između banke i osnivača uvijek postoji posrednik, s ugovorom o nalogu ili ugovorom o pružanju samostalnih usluga</td><td>Ista osoba priprema i odobrava</td></tr>
+<tr><td class="i">3</td><th>Zatvoriti jednu fazu prije nego što se otvori sljedeća</th><td>Ne uvećava se ono što nije doseglo tačku pokrića</td><td>Otvori se front dok prethodni nije završen</td></tr>
+<tr><td class="i">4</td><th>Prodavati, ne moliti</th><td>Kvalitetan proizvod, po tržišnoj cijeni</td><td>Prodajna poruka traži pomoć</td></tr>
+<tr><td class="i">5</td><th>Pružati alate kroz dijagnoze i praktično znanje.</th><td>Onome koji prima pomoć rješava se problem</td><td>Preda se dijagnoza bez sredstava da se riješi</td></tr>
+</tbody></table></div>
+      <h4>Kako ostaju živi</h4>
+      <div class="tw"><table>
+<thead><tr><th>Gdje</th><th>Pravilo</th></tr></thead>
+<tbody>
+<tr><th>Pri zapošljavanju</th><td>Zapošljava se polako. Prvo vrijednosti, zatim zanat</td></tr>
+<tr><th>Iz dana u dan</th><td>Očekuje se da svako poboljša nalog, a ne samo da ga izvrši</td></tr>
+<tr><th>Pred greškom</th><td>Greška se ispravlja. Ponovljena isprika, ne</td></tr>
+<tr><th>Pri odlučivanju</th><td>DANAS odlučuje osnivač, do horizontalizacije pravne osobe Miselije. SMJER: odlučuje kolegijalno tijelo: svaki direktor ekonomskog sektora (u ovom slučaju: nakit i metali: Santiago Ospina)</td></tr>
+<tr><th>Pri nagrađivanju</th><td>Onaj koji pomaže u izgradnji projekta uvijek je dobro nagrađen</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b5">
+    <div class="bh"><span class="n">5 ·</span><h3>Obećanje</h3><p>Tri. Svako se mjeri.</p></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Obećanje</th><th class="c-hoy">DANAS</th><th class="c-rumbo">SMJER</th><th>Mjeri se</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><th>Vidi se kamo je otišao novac</th><td class="c-hoy">Miselia Transparency Chain je osmišljen i strukturiran. Pred puštanjem u rad s Data Ledgerom</td><td class="c-rumbo">Uvid u stvarnom vremenu. Zaključak i objava svakog mjeseca</td><td>Potpuni Miselia Transparency Chain. Između ostalog: objavljeno odredište svakog franka i potpis treće strane</td></tr>
+<tr><td class="i">2</td><th>Visok kvalitet, po tržišnoj cijeni</th><td class="c-hoy">Cijena je provjerena. Registrirana marka. Pisana garancija od pet godina na nakit, sastavljena</td><td class="c-rumbo">Kvalitet, dokazan reklamacijama po garanciji</td><td>Cijena u odnosu na tržište · reklamacije po garanciji</td></tr>
+<tr><td class="i">3</td><th>Raspodjela sredstava od svake prodaje je javna</th><td class="c-hoy">Formula Miselia Transparency Chain je napisana</td><td class="c-rumbo">Formula potpisana u ugovoru svakog kooperanta i objavljena u novinama</td><td>Objavljena raspodjela odgovara ugovoru</td></tr>
+</tbody></table></div>
+      <h4>Što kooperant dobiva</h4>
+      <dl class="kv">
+<div><dt>Prije kupovine</dt><dd>Potpisuje ugovor koji ga obavještava o proizvodu, cijeni, troškovima, raspodjeli i odredištu sredstava</dd></div>
+<div><dt>Pri kupovini</dt><dd>Vlastiti kod, koji ga prati kroz cijeli odnos s Miselijom</dd></div>
+<div><dt>Poslije</dt><dd>Vidi svoju kupovinu, svoj proizvod, sljedivost svoje serije i svoj doprinos</dd></div>
+<div><dt>S vremenom</dt><dd>Početni kupci / kooperanti postaju dioničari. Ne zato što su unijeli novac: zato što grade kapitalistički projekt (1000 fizičkih ili pravnih osoba, u prvih (24) mjeseca poslovanja, uz doprinos od 500 neto franaka putem kupovina u nekim od naših proizvodnih linija Nakita u Švicarskoj). To je stvaran udio u vrijednosti nove marke Miselia Joyas y Metales (MSA) nakon horizontalizacije, koja se po navršetku dvadeset godina punog poslovanja mora procijeniti i raspodijeliti među istih 1000 početnih partnera.</dd></div>
+</dl>
+      <dl class="kv">
+<div><dt>Garancija</dt><dd>Na nakit, pisana garancija od pet godina. Obećanja ostaju u ugovoru zadružnog kupca, a garancija vrijedi za nedostatke materijala i izrade.</dd></div>
+<div><dt>Ne obećava se</dt><dd>Da kupovina nekoga spašava · broj spašenih</dd></div>
+</dl>
+      <p><span class="pend"><span><i>Kooperant</i> je naziv koji zvuči kao nevladina organizacija. <i>Zadružni kupac</i> je pojam koji treba koristiti.</span></span></p>
+      <p><b>Lanac transparentnosti zadružnog kupca: Miselia Ledger Data Model ·</b><br>Numerirani put (koji treba slijediti doslovno), o metodologijama i metodama, osnovama, etapama, oblicima mjerenja i standardizirljivim postupcima opisanima u skraćenom dokumentu „Sistema Cerrado de trazabilidad económica: Miselia Transparency Chain (MTC)“ („Zatvoreni sistem ekonomske sljedivosti: Miselia Transparency Chain (MTC)“). Ospina, 2023. Dostavljeno izvođaču Roa 22.09.2026. putem službenog WhatsAppa Miselia-G*S.</p>
+      <figure class="gfx">
+        <div class="gsub">
+          <p class="gh">LANAC TRANSPARENTNOSTI</p>
+          <ol class="mchain"><li><b>KOOPERANT</b></li><li><b>PROIZVOD/<wbr>DOGAĐAJ</b></li><li><b>PRIHOD</b></li><li><b>TROŠKOVI</b></li><li><b>MARŽA</b></li><li><b>FOND MISELIA</b></li><li><b>HUMANITARNI PROJEKT</b></li><li><b>USAR-MISELIA 1</b></li><li><b>PROVJERLJIV REZULTAT</b></li></ol>
+        </div>
+        <figcaption>Slika osnivača · „Lanac transparentnosti“: KOOPERANT → PROIZVOD/DOGAĐAJ → PRIHOD → TROŠKOVI → MARŽA → FOND MISELIA → HUMANITARNI PROJEKT → USAR-MISELIA 1 → PROVJERLJIV REZULTAT.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blk" id="b6">
+    <div class="bh"><span class="n">6 ·</span><h3>Veliki cilj · za dvadeset godina</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Što postoji 2047.</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Marka Nakita prepoznata u Švicarskoj</td></tr>
+<tr><td class="i">2</td><td><b>Zajednica porodica u njemačkojezičnim kantonima Švicarske</b></td></tr>
+<tr><td class="i">3</td><td>Spasilačka jedinica sposobna za međunarodno djelovanje</td></tr>
+<tr><td class="i">4</td><td>Dokaziv model miselijskog distributivnog kapitalizma izvan sektora Nakita i Metala</td></tr>
+<tr><td class="i">5</td><td>Kapital akumuliran tokom 20 godina predstavljen u marki, raspodijeljen među onima koji su omogućili projekt (prvih 1000 fizičkih ili pravnih osoba). Tako i sa svakom markom u svakom ekonomskom sektoru u kojem Miselia ima projekciju: Cinemateca (kinoteka) StopMotion i marka pistacija.</td></tr>
+</tbody></table></div>
+      <p>Nakon navršenih dvadeset godina marka se prodaje, a njezin kapital dijeli među povijesnim partnerima.</p>
+      <figure class="tw circ">
+<svg viewBox="55 0 510 445" role="img" aria-label="Tri kruga: što oduševljava, u čemu može biti najbolja i kako se množi">
+<circle cx="215" cy="160" r="150"/><circle cx="405" cy="160" r="150"/><circle class="r" cx="310" cy="285" r="150"/>
+<text class="k" x="150" y="107">Što oduševljava</text>
+<text class="v" x="150" y="135">Premošćivati</text>
+<text class="v" x="150" y="157">jazove</text>
+<text class="k" x="462" y="92">U čemu može</text>
+<text class="k" x="462" y="108">biti najbolja</text>
+<text class="v" x="462" y="128">Transparentan</text>
+<text class="v" x="462" y="150">obračun, komad</text>
+<text class="v" x="462" y="172">po komad</text>
+<text class="k" x="310" y="320">Kako se množi</text>
+<text class="v" x="310" y="348">Svaka profitabilna</text>
+<text class="v" x="310" y="370">linija dodaje</text>
+<text class="v" x="310" y="392">porodice kooperante</text>
+</svg>
+      </figure>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p2">
+  <div class="ph"><h2>II · STRATEGIJA</h2></div>
+
+  <article class="blk" id="b7">
+    <div class="bh"><span class="n">7 ·</span><h3>Vlastita riječ</h3></div>
+    <div class="bc">
+      <p class="st" style="font-size:clamp(2.4rem,8vw,5rem)">Provjerljivo.</p>
+      <p>To je riječ koju Miselia želi da tržište veže uz njezino ime.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b8">
+    <div class="bh"><span class="n">8 ·</span><h3>Teren</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th></th><th>Nakit</th><th>Produkcije</th><th>Poljoprivreda</th></tr></thead>
+<tbody>
+<tr><th>Ko</th><td>Porodice, pojedinci i poduzeća</td><td>Porodice: djeca i odrasli zajedno</td><td>Porodice, uz godišnju pretplatu</td></tr>
+<tr><th>Gdje</th><td>Zürich i njegova aglomeracija</td><td>Zürich, a poslije koliko dopušta operativni kapacitet</td><td>Cijela Švicarska, po sektorima</td></tr>
+<tr><th>Što</th><td>Nakit od kolumbijskog zlata i smaragda</td><td>Iskustvene predstave: pozorište, s paralelnim pričama u stop-motionu kao predvorjem</td><td>Pistacije uzgojene u Španiji i prerađene u Švicarskoj: prže se, soli, pakiraju i stavljaju na tržište</td></tr>
+<tr><th>Kako</th><td>Predstavljanje projekta, licem u lice</td><td>Blagajna i radionice</td><td>Godišnje članstvo, nakon probe proizvoda</td></tr>
+<tr><th>Kada</th><td>U TOKU</td><td>Prvi kvartal 2029.</td><td>Čim CEO odluči da je dobar trenutak</td></tr>
+</tbody></table></div>
+      <p class="note"><b>Kako se proizvodi:</b> Vlastita radionica otplaćena za (24 mjeseca), vrijedna 100 miliona pezosa, u Medellínu/Bogotá, Kolumbija. S kapacitetom za 2 senior zlatara i proizvodnjom od 66 komada/garnitura nakita mjesečno.</p>
+      <p class="note"><b>Kako se prodaje.</b> Prodaje se 1 na 1 preko CEO-a Ospine. Prodaje se projekt, a ne proizvod. Prodaju otvara predstavljanje projekta, prilagođeno i prenošeno prema vrsti pristupljenog kupca. Proizvodi se po porudžbini, po isteku mjeseca.</p>
+      <div class="unit"><div class="ttl"><h4>Kako se množi ·</h4><span class="tag p">HIPOTEZA</span></div>
+      <p>Sve tri linije prodaju istima: <b>porodicama u Švicarskoj</b>. To omogućuje krug u kojem svaka prodaja priprema sljedeću.</p>
+      <div class="duo"><figure class="tw circ"><svg id="loop" viewBox="50 15 480 362" role="img" aria-label="PRODAJA → OBJAVLJENA RASPODJELA → PORODICA TO PROVJERI → POVJERUJE; vraća se · dovodi drugu porodicu · kupuje u drugoj liniji"></svg></figure>
+      <div class="tw"><table>
+<thead><tr><th>Potvrđuje se ako</th><th>Mjeri se</th></tr></thead>
+<tbody>
+<tr><td>Porodice koje provjeravaju vraćaju se češće od onih koje ne provjeravaju</td><td>Aktivni kooperanti nakon 24 mjeseca, razdvajajući one koji su pregledali od onih koji nisu</td></tr>
+<tr><td>Porodice dovode druge</td><td>% novih kooperanata koji dolaze preko drugog</td></tr>
+<tr><td>Porodice kupuju u više od jedne linije</td><td>Kooperanti u više od jedne linije, kad se otvori druga</td></tr>
+</tbody></table></div>
+      </div>
+      <p><b>Razmjer koji osnivač predlaže,</b> pokrenuti najmanje: ● Nakit: 730 zadružnih kupaca u prvih (24) mjeseca, a poslije 300 godišnje (500 franaka/zadružni kupac). ● Cinemateca: 5.000 ulaznica godišnje (17 franaka/ulaznica). ● Pistacije: 250 partnera godišnje (500 franaka/godina/partner).</p>
+      <p class="note">To je micelij primijenjen na trgovinu: linije razmjenjuju kupce i povjerenje. Poruka preporuke slijedi tok iz tačke 9: preporučuje se proizvod i transparentan obračun, nikad „Vaša kupovina spašava“.</p></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b9">
+    <div class="bh"><span class="n">9 ·</span><h3>Linija i rečenica</h3></div>
+    <div class="bc">
+      <div class="chain" role="img" aria-label="Preproducirati, postproducirati, prodati, provjeriti, raspodijeliti, spasiti">
+        <div><b>PREPRODUKCIJA</b></div><div><b>POSTPRODUKCIJA</b></div><div><b>PRODAJA</b></div><div><b>PROVJERA</b></div><div><b>RASPODJELA</b></div><div><b>SPAŠAVANJE</b></div>
+      </div>
+      <p class="st">Zatvoren lanac, transparentan obračun.</p>
+      <p class="note">Linija uređuje unutarnje odluke. Kupac provjerava postupak: ne kupuje iz milosrđa. <b>Nikad se ne koristi prema kupcu kao uzrok i posljedica.</b></p>
+    </div>
+  </article>
+
+  <article class="blk" id="b10">
+    <div class="bh"><span class="n">10 ·</span><h3>Djelatnosti po kojima se razlikuje</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Djelatnost</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Sirovinu kupuje na izvoru, uz dokument</td></tr>
+<tr><td class="i">2</td><td>Proizvodi, prerađuje i prodaje u jednom lancu</td></tr>
+<tr><td class="i">3</td><td>Proizvodi prema porudžbinama prikupljenim u mjesecu, a ne za zalihu</td></tr>
+<tr><td class="i">4</td><td>Objavljuje raspodjelu svake prodaje</td></tr>
+<tr><td class="i">5</td><td>Razdvaja račune: jedan po liniji, jedan po fondu, jedan za poslovanje, jedan za amortizacije</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b11">
+    <div class="bh"><span class="n">11 ·</span><h3>Temeljna prednost</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>Čija</th><th>Prednost</th><th class="c-rumbo">SMJER</th></tr></thead>
+<tbody>
+<tr><td>Osnivačeva</td><th>Poznaje oba svijeta</th><td class="c-rumbo">Prenijeti je na sistem</td></tr>
+<tr><td>Osnivačeva</td><th>Njegova mreža ljudi</th><td class="c-rumbo">Izgraditi vlastitu nišu: osnivačeva mreža iskrivljuje</td></tr>
+<tr><td>Sistema</td><th>Pogon s korijenima u tri različita sektora</th><td class="c-rumbo">Drži se i ako jedan zakaže</td></tr>
+<tr><td>Sistema</td><th>Proizvoditi na izvoru</th><td class="c-rumbo">Koristi se. <b>Ne priopćava se kao niska cijena</b></td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b12">
+    <div class="bh"><span class="n">12 ·</span><h3>Rječnik</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>Kaže se</th><th>Nikad se ne kaže</th></tr></thead>
+<tbody>
+<tr><td>Distributivni kapitalizam</td><td>Distributivna ekonomija</td></tr>
+<tr><td>Raspodjeljivi rezultat</td><td>Dobit</td></tr>
+<tr><td>Progresivna raspodjela kapitala</td><td>Progresivna raspodjela vlasništva</td></tr>
+<tr><td>Transparentan obračun</td><td>Otvoren račun</td></tr>
+<tr><td>Kod zadružnog kupca</td><td>Broj kooperanta</td></tr>
+<tr><td>Proizvodi, kad se govori o svim linijama</td><td>Nakit ili predstave</td></tr>
+<tr><td>Provjereno</td><td>Blockchain</td></tr>
+<tr><td>Svrha</td><td>Misija i vizija, kao izjava</td></tr>
+<tr><td>_</td><td>Biopolitika · geopolitika</td></tr>
+<tr><td>—</td><td>Najjeftinija radna snaga</td></tr>
+</tbody></table></div>
+      <h4>O miceliju</h4>
+      <div class="tw"><table>
+<thead><tr><th>Kaže se</th><th>Nikad se ne kaže</th></tr></thead>
+<tbody>
+<tr><td>Mreža bez jedinstvenog zapovjedništva, ali centralizirana</td><td>Mreža bez središta</td></tr>
+<tr><td>Razmjenjuje</td><td>Dijeli velikodušno</td></tr>
+<tr><td>Prilagođava se: istražuje, jača korisno i reciklira ostalo</td><td>Neuništiv je</td></tr>
+<tr><td>Ne plodonosi dok ne skupi zalihe</td><td>—</td></tr>
+</tbody></table></div>
+      <p class="note"><b>Metafora opisuje trgovinu i ekosistem među linijama. Nikad spašavanje:</b> onaj koji je spašen ništa ne vraća.</p>
+      <p><span class="pend">Tumačenje i prijevod projekta na njemački: Miselia Joyas pro Miselia Humanitaria: Miselia Schmuck für Miselia Humanitaria.</span></p>
+      <p>Jasno je, elegantno i omogućuje da Miselia Humanitaria funkcionira kao vlastito ime, bez potrebe za prevođenjem.</p>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p3">
+  <div class="ph"><h2>III · PRIORITETI</h2></div>
+
+  <article class="blk">
+    <div class="bh"><span class="n">06 · 13 · 14 · 15</span><h3>Od velikog cilja do kvartala</h3></div>
+    <div class="bc">
+      <div class="funnel">
+        <a href="#b6"><span class="lab">Dvadeset godina</span><b>Zajednica porodica u njemačkojezičnim kantonima Švicarske</b></a><a href="#b13"><span class="lab">Tri do pet godina</span><b>Projekt pokrenut i konsolidiran do kraja 2029.</b></a><a href="#b14"><span class="lab">Godina</span><b>Učiniti prvu liniju profitabilnom</b></a><a href="#b15"><span class="lab">Kvartal</span><b>Otvoriti pretprodaju Nakita</b></a>
+      </div>
+      <ol class="tl">
+        <li><b>Januar – mart 2027.</b>Pretprodaja Nakita, kvartal</li><li><b>Prva 24 mjeseca</b>730 do 1.000 zadružnih kupaca</li><li><b>Prvi kvartal 2029.</b>Cinemateca Produkcija</li><li><b>Kraj 2029.</b>Projekt pokrenut i konsolidiran</li><li><b>2047</b>Veliki cilj za dvadeset godina</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="blk" id="b13">
+    <div class="bh"><span class="n">13 ·</span><h3>Tri do pet godina</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Cilj</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Projekt pokrenut i konsolidiran do kraja 2029.</td></tr>
+<tr><td class="i">2</td><td>Miselia Joyas u ravnoteži: 730-1000 zadružnih kupaca (partnera) i 300 godišnjih prodaja za održavanje (model 500 fr).</td></tr>
+<tr><td class="i">3</td><td>Druga profitabilna linija: pistacije ili Cinemateca</td></tr>
+<tr><td class="i">4</td><td>Spasilački tim osposobljen, certificiran i s iskustvom na terenu</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b14">
+    <div class="bh"><span class="n">14 ·</span><h3>Godina</h3></div>
+    <div class="bc">
+      <p class="st s">Jedini prioritet: učiniti prvu liniju profitabilnom.</p>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Inicijativa</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Otvoriti pretprodaju Nakita</td></tr>
+<tr><td class="i">2</td><td>Potpisati ugovore prije prodaje prvog komada nakita i certificirati se u Kolumbiji kao izvoznik</td></tr>
+<tr><td class="i">3</td><td>Objaviti prvi mjesečni zaključak</td></tr>
+<tr><td class="i">4</td><td>Koristiti žig odgovornosti (Edelmetallkontrolle – MSA, registriran od 2024.) i upoznati javnost s ugovorom o kupoprodaji i klauzulom o garanciji</td></tr>
+<tr><td class="i">5</td><td>Objaviti prvi godišnji izvještaj u lokalnim novinama</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b15">
+    <div class="bh"><span class="n">15 ·</span><h3>Kvartal · januar - mart 2027.</h3></div>
+    <div class="bc">
+      <p class="st s">Jedini prioritet: otvoriti pretprodaju Nakita.</p>
+      <p><b>Stijena:</b> ono što mora biti završeno u kvartalu da bi se prioritet ispunio. Ako jedna nedostaje, pretprodaja se ne otvara.</p>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Stijena</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td>Identitet marke odobren i fizički i digitalni prodajni alati pripremljeni</td></tr>
+<tr><td class="i">2</td><td>Glavna knjiga Miselia Transparency Chain u radu: što se bilježi o svakoj prodaji i ko to vidi</td></tr>
+<tr><td class="i">3</td><td>Ugovor sa zadružnim kupcem sastavljen</td></tr>
+<tr><td class="i">4</td><td>Uzorci u Zürichu, da kupac vidi što kupuje</td></tr>
+</tbody></table></div>
+      <div class="unit"><div class="ttl"><h4>Osnivačka kohorta ·</h4><span class="tag p">PRIJEDLOG</span></div>
+      <p>Pretprodaja se otvara s <b>osnivačkom kohortom</b>: prvim zadružnim kupcima, numeriranim redom ulaska. Tačka 5 kaže da <i>početni kooperanti</i> (730-1000) postaju dioničari. Prijedlog je da ti početni zadružni kupci budu oni iz ove kohorte.</p>
+      <div class="cohort" role="img" aria-label="Zadružni kupci numerirani redom ulaska; zatvaranje kohorte tek treba odlučiti">
+        <i>001</i><i>002</i><i>003</i><i>004</i><i>005</i><i class="x">…</i><span class="cut">Gdje se zatvara?</span><i class="o">&nbsp;&nbsp;&nbsp;</i><i class="o">&nbsp;&nbsp;&nbsp;</i><i class="o">&nbsp;&nbsp;&nbsp;</i>
+      </div>
+      <div class="tw"><table>
+<thead><tr><th>Za koga</th><th>Što dobiva</th></tr></thead>
+<tbody>
+<tr><th>Zadružni kupac</th><td>Ulazi prvi i upisan je među one koji su izgradili projekt</td></tr>
+<tr><th>Miselia</th><td>Pretprodaja dobiva razlog za kupovinu sada, a ne poslije</td></tr>
+</tbody></table></div>
+      <p><span class="pend">Kohorta se zatvara: po broju (1000 fizičkih ili pravnih osoba).</span></p></div>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p4">
+  <div class="ph"><h2>IV · MJERENJE</h2></div>
+
+  <article class="blk" id="b16">
+    <div class="bh"><span class="n">16 ·</span><h3>Pokazatelji</h3></div>
+    <div class="bc">
+      <p class="st s">Kritični broj kvartala: čvrste porudžbine mjeseca.</p>
+      <div class="cap">
+        <p>Proizvodi se po isteku mjeseca. Maksimalni kapacitet (a) proizvodnje radionice (2 senior zlatara) i (b) prodaje Alfonsa u Švicarskoj iznosi:</p>
+        <ol class="nl punto">
+          <li>Set I lančića, privjeska i naušnica na vijak Salamandra, kolekcija alpskih životinja. (djevojčica): 10 komada/mjesec</li>
+          <li>Lančić i privjesak Quebrantahuesos (dječak) : 10 komada/mjesec</li>
+          <li>Kolekcija I - Naušnice kolutići zlato i srebro (15) dizajna (žena): 30 pari/mjesec</li>
+          <li>Nakit po mjeri (ulaganje u materijale: zlato i smaragdi, s prednostima za fiksni incom za Miseliju 500 fr): 10 komada nakita/mjesec ili (66 komada nakita, alternativno).</li>
+          <li>Kolekcija I. Botones Banqueros: 4 komada nakita/mjesec</li>
+          <li>Predmeti po želji: 2/mjesec</li>
+          <li>Širenje u Evropsku uniju, slučajevi: Španija, Grčka, Njemačka i Austrija: (1) uspješan slučaj svakih (12) mjeseci</li>
+          <li>Franšiza Miselia Joyas, za svijet: Zlatarska radionica s vlastitim zlatarima (2), linija materijala i potrepština, pravni poslovi itd. Spremno za izvoz; s dokazanom proizvodnjom, kvalitetom i sljedivošću: (1) svakih (12) mjeseci.</li>
+        </ol>
+        <div class="g" id="cap" role="img" aria-label="Šezdeset šest komada nakita mjesečno"></div>
+        <p class="lab soft"><span class="dot" style="background:var(--ink);border-radius:0"></span>66 komada nakita mjesečno (alternativno)</p>
+      </div>
+      <div class="unit"><div class="ttl"><h4>Pokazatelj ·</h4><span class="tag p">PRIJEDLOG</span></div>
+      <ul class="tree">
+        <li><b>IZVRŠENI I PROVJERENI FRANCI</b>
+          <ul>
+            <li>Franci koji stižu u Fond<span class="f">= čvrste porudžbine × fiksni doprinos po jedinici</span>
+              <ul>
+                <li>Čvrste porudžbine mjeseca ....... kritični broj
+                  <ul><li>Aktivni kooperanti</li><li>Kapacitet: 66 komada nakita mjesečno</li></ul>
+                </li>
+                <li>Fiksni doprinos po jedinici ......... <span class="pend"></span></li>
+              </ul>
+            </li>
+            <li>Franci koji se mogu dokazati
+              <ul><li>Troškovi s potkrepljujućim dokumentom</li><li>Dan objave zaključka</li><li>Potpis treće strane</li></ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <p class="note">ONO ŠTO POKREĆE POKAZATELJ JE tok sistema.</p>
+      <figure class="gfx led">
+        <div class="gsub">
+          <p class="gh">6. Tok koji sistem mora podržavati</p>
+          <ol class="lflow">
+            <li>Kreirati referencu proizvoda i spremiti izvorni PDF s hashem, verzijom i datumom učitavanja.</li>
+            <li>Kreirati verziju pojedinačnog troška i drugu veleprodajnu verziju; obje ostaju odvojene.</li>
+            <li>Kad postoji stvarna ponuda za izradu, priložiti predračun dobavljača i zamijeniti procjenu samo novom verzijom, bez brisanja prethodne.</li>
+            <li>Pri odobrenju porudžbine od 15 komada kreirati porudžbinu, 15 pojedinačnih komada i proračun serije.</li>
+            <li>Evidentirati račun za izradu i prijevoz kad postoje; ne pretvarati procjenu u stvarni trošak bez dokumenta.</li>
+            <li>Evidentirati račun za prodaju, primjenjivi PDV, primljenu uplatu, povrate i bankovno usklađivanje.</li>
+            <li>Izračunati rezultat prema odobrenom pravilu i prikazati svaki uključeni/isključeni trošak.</li>
+            <li>Nakon zaključka i odobrenja evidentirati dodjele fondovima; zatim zasebno evidentirati prijenos, primitak i konačni izdatak.</li>
+          </ol>
+        </div>
+        <div class="gsub">
+          <p class="gh">7. Minimalna polja svakog kretanja</p>
+          <div class="ents-w"><table class="ents">
+            <thead><tr><th>Polje</th><th>Namjena</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="fld">ledger_id</span></th><td>Jedinstveni i nepromjenjivi ID zapisa.</td></tr>
+              <tr><th scope="row"><span class="fld">event_type</span></th><td><div class="chips">
+<span class="chip">PRODUCT_MASTER</span>
+<span class="chip">COST_ESTIMATE</span>
+<span class="chip">COST_ACTUAL</span>
+<span class="chip">SALE</span>
+<span class="chip">PAYMENT</span>
+<span class="chip">REFUND</span>
+<span class="chip">TAX</span>
+<span class="chip">TRANSFER</span>
+<span class="chip">ALLOCATION</span>
+<span class="chip">EXPENSE</span>
+<span class="etc">itd.</span>
+</div></td></tr>
+              <tr><th scope="row"><span class="fld">source_reference</span></th><td>PDF, ugovor, račun, potvrda, izvod ili izvorni dokument.</td></tr>
+              <tr><th scope="row"><span class="fld">entity_id</span></th><td>Proizvod, komad, porudžbina, dobavljač, kooperant, projekt ili povezani račun.</td></tr>
+              <tr><th scope="row"><span class="fld">amount_original</span><span class="sl">/</span><span class="fld">currency</span></th><td>Izvorni iznos i valuta.</td></tr>
+              <tr><th scope="row"><span class="fld">amount_chf</span><span class="sl">/</span><span class="fld">fx_rate</span><span class="sl">/</span><span class="fld">fx_date</span></th><td>Protuvrijednost u CHF samo kad je primjenjivo, s kursom i izvorom kursa.</td></tr>
+              <tr><th scope="row"><span class="fld">status</span></th><td><div class="chips">
+<span class="chip">DRAFT</span>
+<span class="chip">ESTIMATE</span>
+<span class="chip">SUBMITTED</span>
+<span class="chip">REVIEWED</span>
+<span class="chip">APPROVED</span>
+<span class="chip">EXECUTED</span>
+<span class="chip">RECONCILED</span>
+<span class="chip">REVERSED</span>
+</div></td></tr>
+              <tr><th scope="row"><span class="fld">occurred_at</span><span class="sl">/</span><span class="fld">recorded_at</span></th><td>Datum transakcije i datum evidentiranja, odvojeno.</td></tr>
+              <tr><th scope="row"><span class="fld">created_by</span><span class="sl">/</span><span class="fld">approved_by</span></th><td>Autor i odobravatelj, uz razdvajanje funkcija.</td></tr>
+              <tr><th scope="row"><span class="fld">supersedes</span><span class="sl">/</span><span class="fld">correction_reason</span></th><td>Referenca na prethodnu verziju i razlog ispravka.</td></tr>
+              <tr><th scope="row"><span class="fld">evidence_uri</span><span class="sl">/</span><span class="fld">evidence_hash</span></th><td>Lokacija dokumenta i otisak cjelovitosti kad se uvede.</td></tr>
+              <tr><th scope="row"><span class="fld">policy_version</span></th><td>Verzija ekonomskog pravila korištenog u izračunu.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <figcaption>Slika osnivača · „Tok koji sistem mora podržavati“ (8 koraka) i „Minimalna polja svakog kretanja“ (tablica polja zapisa).<br>Ospina, 15.01.2026. U: “Miselia Ledger: Estudió de caso” (Studija slučaja).</figcaption>
+      </figure></div>
+      <div class="tw"><table>
+        <thead><tr><th>Pokazatelj</th><th>Vrsta</th><th><span class="dot" style="background:var(--s-red)"></span></th><th><span class="dot" style="background:var(--s-yellow)"></span></th><th><span class="dot" style="background:var(--s-green)"></span></th><th><span class="dot" style="background:var(--s-blue)"></span></th></tr></thead>
+        <tbody>
+          <tr><th>Izvršeni i provjereni franci</th><td>Rezultat</td><td><span class="pend"></span></td><td><span class="pend"></span></td><td><span class="pend"></span></td><td><span class="pend"></span></td></tr>
+          <tr><td>Aktivni kooperanti, nakon 24 mjeseca</td><td>Napor</td><td>Manje od 400</td><td>400 do 729</td><td><b>730</b></td><td>1.000</td></tr>
+          <tr><td>Troškovi s potkrepljujućim dokumentom</td><td>Napor</td><td>Manje od 95 %</td><td>95 do 99 %</td><td><b>100 %</b></td><td>—</td></tr>
+          <tr><td>Dan objave zaključka</td><td>Napor</td><td>Poslije 35.</td><td>31 do 35</td><td><b>Do 30.</b></td><td>—</td></tr>
+          <tr><td>Odobrenja koja prolaze kroz osnivača</td><td>Napor</td><td>Raste</td><td>Isto</td><td><b>Pada</b></td><td>—</td></tr>
+          <tr><td>Ljudi pronađeni i spašeni</td><td>Izvještava se</td><td colspan="4">Bez semafora</td></tr>
+        </tbody>
+      </table></div>
+      <p><span class="dot" style="background:var(--s-red)"></span> zabrinjava · <span class="dot" style="background:var(--s-yellow)"></span> upozorenje · <span class="dot" style="background:var(--s-green)"></span> cilj · <span class="dot" style="background:var(--s-blue)"></span> premašuje cilj</p>
+      <p><b>Cilj stane u maksimalni kapacitet.</b> S 66 komada mjesečno (neto raspodjeljivog prihoda: 500 fr), za 24 mjeseca to daje 1500 zadružnih kupaca, što daleko premašuje maksimalni cilj od 1000 fizičkih ili pravnih osoba.</p>
+      <div class="gauge">
+        <label class="lab" for="rng">Aktivni kooperanti, nakon 24 mjeseca · pomjerite klizač</label>
+        <div class="read"><span class="big" id="gn">730</span><span class="lab" id="gs"></span></div>
+        <div class="bar"><i style="width:36.36%;background:var(--s-red)"></i><i style="width:30%;background:var(--s-yellow)"></i><i style="width:24.55%;background:var(--s-green)"></i><i style="width:9.09%;background:var(--s-blue)"></i><span class="mk" id="gm"></span></div>
+        <div class="tk"><span style="left:0;transform:none">0</span><span style="left:36.36%">400</span><span style="left:66.36%">730</span><span style="left:90.91%">1.000</span></div>
+        <input id="rng" type="range" min="0" max="1100" step="10" value="730">
+      </div>
+      <h4>Franak se računa kad ispuni sva tri uvjeta.</h4>
+      <ol class="nl punto">
+        <li>Izašao je iz Fonda prema dobavljaču ili odredištu</li>
+        <li>Ima račun, dobavljača, datum i, ako je oprema, serijski broj</li>
+        <li>Potpisala ga je osoba koja nije Miselia</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="blk" id="b17">
+    <div class="bh"><span class="n">17 ·</span><h3>Odgovorni</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>Funkcija</th><th class="c-hoy">DANAS</th><th class="c-rumbo">SMJER</th></tr></thead>
+<tbody>
+<tr><th>Opće rukovođenje</th><td class="c-hoy">Osnivač</td><td class="c-rumbo">Osnivač, do svog povlačenja</td></tr>
+<tr><th>Prodaja</th><td class="c-hoy">Osnivač, uz predstavljanje projekta</td><td class="c-rumbo">Tim</td></tr>
+<tr><th>Odobravanje prijenosa</th><td class="c-hoy">Osnivač</td><td class="c-rumbo"><span class="pend"></span></td></tr>
+<tr><th>Evidentirati svaku operaciju s njezinom potkrepom</th><td class="c-hoy">Miselia Transparency Chain (MTC)</td><td class="c-rumbo">Miselijski sistem</td></tr>
+<tr><th>Pripremati računovodstvo</th><td class="c-hoy">Računovođa u Kolumbiji i jedan u Švicarskoj</td><td class="c-rumbo">Isto</td></tr>
+<tr><th>Izvršavati plaćanja</th><td class="c-hoy">Banka</td><td class="c-rumbo">Isto</td></tr>
+<tr><th>Revidirati</th><td class="c-hoy"><span class="pend">odbor za etiku imenovan od slučaja do slučaja</span></td><td class="c-rumbo">Nezavisna treća strana, svake godine</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b18">
+    <div class="bh"><span class="n">18 ·</span><h3>Ritam</h3></div>
+    <div class="bc">
+      <div class="tw"><table>
+<thead><tr><th>Svakog</th><th>Pregledava se</th></tr></thead>
+<tbody>
+<tr><th>Mjeseca</th><td>Zaključak: uskladiti, izračunati, prenijeti, objaviti</td></tr>
+<tr><th>Kvartala</th><td>Prioritet, stijene i kritični broj</td></tr>
+<tr><th>Godine</th><td>Ciljevi, vrijednosti i godišnji izvještaj, objavljen u novinama u Zürichu</td></tr>
+</tbody></table></div>
+      <p class="note"><b>Nijedan cilj, vrijednost ili obećanje ne mijenja se a da nije zabilježen u evidenciji.</b></p>
+    </div>
+  </article>
+
+</section>
+
+<section class="part" id="p5">
+  <div class="ph"><h2>V · HOLDING</h2></div>
+
+  <article class="blk" id="b19">
+    <div class="bh"><span class="n">19 ·</span><h3>Linije</h3><p class="hint">Dodirnite liniju da vidite njezinu karticu.</p></div>
+    <div class="bc">
+      <div class="sys">
+        <div class="col" id="lines"></div>
+        <span class="ar" aria-hidden="true">→</span>
+        <div class="mid">Raspodjeljivi rezultat</div>
+        <span class="ar" aria-hidden="true">→</span>
+        <div class="end"><span class="lab soft">Miselia Humanitaria</span><b>Humanitarni fond</b><b>Spasilačka jedinica · misija</b></div>
+      </div>
+      <div class="ficha" id="ficha" aria-live="polite"></div>
+      <div class="tw"><table>
+<thead><tr><th>Linija</th><th>Uloga</th><th>Status</th></tr></thead>
+<tbody>
+<tr><th>Nakit</th><td>Pokretač</td><td>Pretprodaja od prvog kvartala 2027.</td></tr>
+<tr><th>Produkcije</th><td>Pokretač</td><td>Cinemateca početkom 2029.</td></tr>
+<tr><th>Poljoprivreda</th><td>Pokretač</td><td>Marka Pistacija</td></tr>
+<tr><th>Metali (poslovanje u Kolumbiji-Recikliranje)</th><td>Legitimator</td><td>Predstoji primjena</td></tr>
+<tr><th>Materijali</th><td>Legitimator</td><td>Ambalaža za Nakit (u ispitivanju)</td></tr>
+<tr><th>Spasilačka jedinica</th><td><b>Misija</b></td><td>Osmišljena i troškovno obračunata. Tim se osposobljava i certificira u prve tri godine</td></tr>
+</tbody></table></div>
+      <p class="st s">Prvo jedna profitabilna linija. Zatim sljedeća.</p>
+      <p class="note"><b>Svaka linija radi na mjerljivom sistemu.</b> Evidentira svaku operaciju s njezinom potkrepom i mjeri put zadružnog kupca. To je ono što omogućuje lanac transparentnosti Miselije, i ono što dopušta da linija ekonomski raste.</p>
+      <p><b>Spasilačka jedinica</b> zadržava svoju veličinu (trojac) i sve se više specijalizira. Ima sjedište u Švicarskoj i autonomiju od sedam dana na terenu po Misiji spašavanja, uz planiranih (5) misija godišnje. Na terenu (Kolumbija i Švicarska) treba stvoriti bazu od 14 stručnih volontera (vatrogasaca) u obje zemlje i mrežu specijaliziranih kooperanata od 60 ljudi (Crveni krst ili kolumbijska Defensa Civil). Uvijek u stalnom učenju i povezana s Usar-Miselia1.</p>
+    </div>
+  </article>
+
+  <article class="blk" id="b20">
+    <div class="bh"><span class="n">20 ·</span><h3>Računi i raspodjela</h3></div>
+    <div class="bc">
+      <p class="st s">Ništa nije raspodjeljivo dok se ne zatvore i ne usklade prihodi, porezi, troškovi, obaveze i amortizacije.</p>
+      <div class="form">
+        <div><span></span><span>BRUTO PRIHODI</span></div>
+        <div><span>−</span><span>PDV i indirektni porezi</span></div>
+        <div><span>−</span><span>izravni troškovi proizvoda ili događaja</span></div>
+        <div><span>−</span><span>proizvodnja, izvoz i uvoz</span></div>
+        <div><span>−</span><span>pripisivi marketing</span></div>
+        <div><span>−</span><span>pripisivo poslovanje</span></div>
+        <div><span>−</span><span>povrati i storna</span></div>
+        <div><span>=</span><span>RASPODJELJIVI REZULTAT → Miselia Humanitaria</span></div>
+      </div>
+      <p><b>Doprinos je fiksan po jedinici koja se prodaje.</b> Ne raste s iznosom kupovine i nije stupnjevan: micelij traži širenje, a ne akumulaciju.</p>
+      <p><b>Miselia Humanitaria</b> je nezavisna organizacija, s vlastitim bankovnim računom. Doprinos prima izravno od svake linije.</p>
+      <h4>Npr. linija Nakit</h4>
+      <div class="tw"><table>
+<thead><tr><th>Račun</th><th>Čemu služi</th></tr></thead>
+<tbody>
+<tr><th>A. Miselia GmbH</th><td>Prodaja Nakita. Plaćanje poreza, troškova, obaveza i amortizacija</td></tr>
+<tr><th>B. MiseliaHumanitaria – Model Verein</th><td>Humanitarni fond. Raspodjeljivi iznos na zatvorenom bankovnom računu do 730 zadružnih kupaca. Fond Misija Usar.<br><span class="soft">VEREIN: organizacija koju osnivaju osobe koje se udružuju radi ostvarenja zajedničkog cilja, primjerice kulturnog, humanitarnog, sportskog, obrazovnog ili od javnog interesa.</span></td></tr>
+<tr><th>C. USAR-Miselia1</th><td>Spasilačka jedinica. Samo osnivanje, strojevi, oprema i poslovanje</td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+  <article class="blk" id="b21">
+    <div class="bh"><span class="n">21 ·</span><h3>Upravljanje</h3></div>
+    <div class="bc">
+      <dl class="kv">
+<div class="c-hoy"><dt><span class="tag">DANAS</span></dt><dd>Poduzeće Miselia GmbH nastaje kao privatno, kao i marka nakita, pistacija ili Cinemateca. Osnivač preuzima sav rizik, sav dug, svu odgovornost i stoga svaku odluku.</dd></div>
+<div class="c-rumbo"><dt><span class="tag r">SMJER</span></dt><dd>Kad sistem dosegne ravnotežu, marka počinje biti održiva kao društveno-kapitalistički model. Svaka marka ima drugačiju tačku pokrića. Početni zadružni kupci (do 1000) su osnivačka kohorta, u slučaju marke Miselia Joyas. Sav prikupljeni novac namijenjen je korištenju preko USAR-Miselia1; kolegijalni sistem odlučuje o odredištu fonda (katastrofa).</dd></div>
+</dl>
+      <div class="tw"><table>
+<thead><tr><th class="i">#</th><th>Pravilo</th></tr></thead>
+<tbody>
+<tr><td class="i">1</td><td><b>Nijedna osoba ne kontrolira cijeli lanac.</b> Sistem radi i ako onoga koji ga je stvorio nema</td></tr>
+<tr><td class="i">2</td><td>Tri razine informacija: javna, kooperant i revizor</td></tr>
+<tr><td class="i">3</td><td>Nezavisna revizija svake godine, iako je zakon ne zahtijeva</td></tr>
+<tr><td class="i">4</td><td>Naknade i povezane strane, na uvid</td></tr>
+<tr><td class="i">5</td><td><b>Nijedna od tri izložene poslovne linije ne financira političke aktivnosti</b></td></tr>
+</tbody></table></div>
+    </div>
+  </article>
+
+</section>
+
+<footer><span><b>Miselia Humanitaria</b> · Manifest</span><span>Odobrio osnivač · <span class="num">2026-10-19</span> · verzija 5</span></footer>
+</main>
+</div>
+
+<script>
+(function(){
+  /* vista HOY / RUMBO */
+  var segs=document.querySelectorAll(".seg button");
+  segs.forEach(function(b){b.addEventListener("click",function(){
+    document.body.setAttribute("data-view",b.dataset.v);
+    segs.forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+  });});
+
+  /* pendientes */
+  var pb=document.getElementById("pbtn");
+  pb.textContent="Otvoreno · {n}".replace("{n}",document.querySelectorAll("main .pend, main .tag.p").length);
+  pb.addEventListener("click",function(){
+    var on=document.body.classList.toggle("showp");
+    pb.setAttribute("aria-pressed",on);
+    if(on){var f=document.querySelector("main .pend, main .tag.p");if(f)f.scrollIntoView({block:"center"});}
+  });
+
+  /* circuito entre líneas */
+  var lp=document.getElementById("loop");
+  if(lp){
+    var NS="http://www.w3.org/2000/svg";
+    var E=function(t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+    var cx=310,cy=205,R=158,ang=[-90,-18,54,126,198];
+    var N=[["PRODAJA"], ["OBJAVLJENA", "RASPODJELA"], ["PORODICA TO", "PROVJERI"], ["POVJERUJE"], ["vraća se · dovodi", "drugu porodicu ·", "kupuje u drugoj liniji"]];
+    var pt=function(a){var r=a*Math.PI/180;return [cx+R*Math.cos(r),cy+R*Math.sin(r)];};
+    var defs=E("defs",{}),mk=E("marker",{id:"la",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"8",markerHeight:"8",orient:"auto"});
+    mk.appendChild(E("path",{d:"M0,0L10,5L0,10z",style:"fill:var(--ink)"}));defs.appendChild(mk);lp.appendChild(defs);
+    for(var j=0;j<5;j++){
+      var a1=ang[j]+24,a2=(j===4?270:ang[j+1])-24,p1=pt(a1),p2=pt(a2);
+      lp.appendChild(E("path",{d:"M"+p1+" A"+R+" "+R+" 0 0 1 "+p2,style:"fill:none;stroke:var(--ink);stroke-width:1.6","marker-end":"url(#la)"}));
+    }
+    N.forEach(function(ls,j){
+      var c=pt(ang[j]),w=0;ls.forEach(function(l){w=Math.max(w,l.length*8.6);});w+=28;c[0]=Math.min(Math.max(c[0],62+w/2),518-w/2);
+      var h=ls.length*19+18,aha=(j===2);
+      lp.appendChild(E("rect",{x:c[0]-w/2,y:c[1]-h/2,width:w,height:h,style:"fill:var(--paper);stroke:"+(aha?"var(--red)":"var(--ink)")+";stroke-width:"+(aha?2.5:1.5)}));
+      ls.forEach(function(l,k){lp.appendChild(E("text",{"class":"v",x:c[0],y:c[1]-h/2+24+k*19,style:"font-size:15px"},l));});
+    });
+  }
+
+  /* capacidad */
+  var cap=document.getElementById("cap");
+  for(var i=0;i<66;i++){var s=document.createElement("i");cap.appendChild(s);}
+
+  /* semáforo */
+  var r=document.getElementById("rng");
+  function gauge(){
+    var v=+r.value,t,c;
+    if(v<400){t="Zabrinjava";c="var(--s-red)";}
+    else if(v<730){t="Upozorenje";c="var(--s-yellow)";}
+    else if(v<1000){t="Cilj";c="var(--s-green)";}
+    else{t="Premašuje cilj";c="var(--s-blue)";}
+    document.getElementById("gn").textContent=v;
+    var s=document.getElementById("gs");s.textContent=t;s.style.color=c;
+    document.getElementById("gm").style.left="calc("+(v/1100*100)+"% - 2px)";
+  }
+  r.addEventListener("input",gauge);gauge();
+
+  /* ficha por línea: cruza los bloques 8, 19 y 20 */
+  var L=[{"n": "Nakit", "p": "Pokretač", "e": "Pretprodaja od prvog kvartala 2027.", "c": "A · Miselia GmbH", "t": [["Ko", "Porodice, pojedinci i poduzeća"], ["Gdje", "Zürich i njegova aglomeracija"], ["Što", "Nakit od kolumbijskog zlata i smaragda"], ["Kako", "Predstavljanje projekta, licem u lice"]]}, {"n": "Produkcije", "p": "Pokretač", "e": "Cinemateca početkom 2029.", "c": "", "t": [["Ko", "Porodice: djeca i odrasli zajedno"], ["Gdje", "Zürich, a poslije koliko dopušta operativni kapacitet"], ["Što", "Iskustvene predstave: pozorište, s paralelnim pričama u stop-motionu kao predvorjem"], ["Kako", "Blagajna i radionice"]]}, {"n": "Poljoprivreda", "p": "Pokretač", "e": "Marka Pistacija", "c": "", "t": [["Ko", "Porodice, uz godišnju pretplatu"], ["Gdje", "Cijela Švicarska, po sektorima"], ["Što", "Pistacije uzgojene u Španiji i prerađene u Švicarskoj: prže se, soli, pakiraju i stavljaju na tržište"], ["Kako", "Godišnje članstvo, nakon probe proizvoda"]]}, {"n": "Metali (poslovanje u Kolumbiji-Recikliranje)", "p": "Legitimator", "e": "Predstoji primjena", "c": "", "t": [], "off": 1}, {"n": "Materijali", "p": "Legitimator", "e": "Ambalaža za Nakit (u ispitivanju)", "c": "", "t": [], "off": 1}];
+  var host=document.getElementById("lines"),fi=document.getElementById("ficha");
+  function row(dl,k,v){var d=document.createElement("div"),a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=v;d.appendChild(a);d.appendChild(b);dl.appendChild(d);}
+  function show(i){
+    var x=L[i];fi.textContent="";
+    var h=document.createElement("h5");h.textContent=x.n;fi.appendChild(h);
+    var dl=document.createElement("dl");dl.className="kv";
+    row(dl,"Uloga",x.p);row(dl,"Status",x.e);
+    x.t.forEach(function(p){row(dl,p[0],p[1]);});
+    if(x.c)row(dl,"Račun",x.c);
+    fi.appendChild(dl);
+    Array.prototype.forEach.call(host.children,function(b,j){b.setAttribute("aria-pressed",j===i);});
+  }
+  L.forEach(function(x,i){
+    var b=document.createElement("button");if(x.off)b.className="off";
+    var s=document.createElement("span");s.className="lab";s.textContent=x.p;
+    var t=document.createElement("b");t.textContent=x.n;
+    b.appendChild(s);b.appendChild(t);
+    b.addEventListener("click",function(){show(i);});
+    host.appendChild(b);
+  });
+  show(0);
+
+  /* navegación: parte activa */
+  if("IntersectionObserver" in window){
+    var links={};document.querySelectorAll("nav.top a").forEach(function(a){links[a.getAttribute("href").slice(1)]=a;});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){for(var k in links)links[k].classList.toggle("on",k===e.target.id);}
+    });},{rootMargin:"-30% 0px -60% 0px"});
+    ["p1","p2","p3","p4","p5"].forEach(function(id){io.observe(document.getElementById(id));});
+  }
+})();
+</script>
+<script>
+(function(){
+  var dt=document.getElementById("idioma");if(!dt)return;
+  Array.prototype.forEach.call(dt.querySelectorAll("a.id-i"),function(a){
+    var h=a.getAttribute("href");
+    a.addEventListener("click",function(){a.setAttribute("href",h+location.search+location.hash);});
+  });
+  document.addEventListener("click",function(e){if(dt.open&&!dt.contains(e.target))dt.open=false;});
+  dt.addEventListener("keydown",function(e){if(e.key==="Escape"&&dt.open){e.stopPropagation();dt.open=false;dt.querySelector("summary").focus();}});
+})();
+</script>
+</body>
