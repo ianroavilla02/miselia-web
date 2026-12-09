@@ -217,8 +217,12 @@
     var fmt = document.body.getAttribute('data-formato'), R = D.fuerSprache(root.Dokumente.slots[fmt], LANG), TF = T.formate[fmt];
     var params = new URLSearchParams(location.search);
     var modusLeer = params.get('leer') === '1';
+    var nurLesen = params.get('modus') === 'lesen';                                  // vista previa de la biblioteca: la hoja sola, de solo lectura (nada se guarda, no se gasta ningún número)
+    var autoDruck = !nurLesen && !modusLeer && params.get('drucken') === '1';        // «Descargar PDF» de la biblioteca: el mismo flujo de «PDF erstellen», al abrir
+    var druckZurueck = false;                                                        // tras imprimir desde la biblioteca, se vuelve a ella
     var themaStart = (params.get('ansicht') === 'hell' && R.hell) ? 'hell' : 'original';       // la versión clara solo existe en los idiomas que la traen (de)
-    var persistieren = !modusLeer;
+    var persistieren = !modusLeer && !nurLesen;
+    if (nurLesen) document.body.classList.add('fm-lesen');
     var form, doc = $('#doc'), vorschau = $('#vorschau'), aside = $('#formular');
     var statusEl, hinweisEl, bannerEl, ueberEl, offenEl, letzteFelder = [], pruefTimer = null;
     var offen = {};                              // campos sin resolver (ambiguos o con error): no entran al documento, y por eso no se imprime hasta resolverlos
@@ -1277,6 +1281,7 @@
     window.addEventListener('afterprint', function () {
       if (!druckLaeuft) return;
       druckLaeuft = false; setThema(themaStart); document.title = titelOriginal;
+      if (druckZurueck) location.href = bib();
     });
 
     /* ---------- vista previa: escala (celular) ---------- */
@@ -1576,7 +1581,7 @@
       // clic en un campo de la hoja = ir a su campo del formulario (en su paso y con el bloque plegado abierto) y escribir ahí
       doc.addEventListener('click', function (e) {
         var t = e.target.closest && e.target.closest('[data-slot]');
-        if (!t || (e.target.closest && e.target.closest('a')) || String(window.getSelection && window.getSelection() || '') !== '') return;
+        if (nurLesen || !t || (e.target.closest && e.target.closest('a')) || String(window.getSelection && window.getSelection() || '') !== '') return;
         var key = keyVon(t); if (!$('[data-feld="' + key + '"]', form)) return;
         document.body.classList.remove('vorschau-offen');
         zeigeUndFokus(key);
@@ -1616,8 +1621,20 @@
       if (!persistieren) meldungStatus(T.app.status.leerVorlage, false);
       else meldungStatus(T.app.status.ungespeichert, false);
       sicherungAnzeigen();
-      var fertig = function () { requestAnimationFrame(function () { pruefen(); document.documentElement.setAttribute('data-bereit', '1'); }); };
+      if (nurLesen) $$('a', doc).forEach(function (x) { x.setAttribute('tabindex', '-1'); });          // la vista previa no es un formulario: sus enlaces no entran al orden de tabulación
+      var fertig = function () { requestAnimationFrame(function () {
+        pruefen(); document.documentElement.setAttribute('data-bereit', '1');
+        if (autoDruck && recId) autoDrucken();
+      }); };
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fertig); else fertig();
+    }
+
+    // «Descargar PDF» de la biblioteca: abre el editor con el documento y corre el mismo flujo de «PDF erstellen» (revisiones duras, avisos, diálogo de impresión).
+    // Si algo no cabe o falta, el aviso lo dice y se queda aquí para corregirlo; si se imprime, al terminar se vuelve a la biblioteca.
+    function autoDrucken() {
+      try { history.replaceState(null, '', '?id=' + encodeURIComponent(recId) + hashSchritt()); } catch (x) { /* nada */ }      // recargar no vuelve a imprimir
+      druckZurueck = true;
+      drucken('original').then(function (r) { if (r !== 'gedruckt') druckZurueck = false; });
     }
 
     // Imágenes recordadas (p. ej. la foto de la tarjeta del maestro): viven en IndexedDB, nunca en localStorage
@@ -1631,11 +1648,12 @@
       return liste.filter(function (d) { return d.id !== recId; }).map(function (d) { return d.daten[R.nummerSlot]; }).filter(Boolean);
     }
     function laden() {
-      var opening = persistieren ? root.Speicher.oeffnen() : Promise.resolve(null);
+      var opening = (persistieren || nurLesen) ? root.Speicher.oeffnen() : Promise.resolve(null);
       return opening.then(function (st) {
         store = st;
         if (!st) return { rec: null, liste: [] };
         var wanted = params.get('id');
+        if (nurLesen) return Promise.all([wanted ? st.hole(wanted) : Promise.resolve(null), st.liste(fmt), bilderErinnert(st)]).then(function (r) { return { rec: r[0], liste: r[1], bilder: r[2], wanted: wanted }; });    // solo lee: nada de migraciones ni rescate
         return migrationV1(st, root.Dokumente.slots, [fmt]).then(function (mig) {
           return rettungEinspielen(st, root.Dokumente.slots, [fmt]).then(function () { return mig; });
         }).then(function (mig) {
