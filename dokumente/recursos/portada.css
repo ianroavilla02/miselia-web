@@ -63,7 +63,8 @@ a.dok:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
 .bib-doc-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .bib-badge{font:var(--bib-f-badge);letter-spacing:.2em;text-transform:uppercase;color:var(--a-akzent-text-auf-bg);border:1px solid var(--a-line-stark);border-radius:999px;padding:5px 10px}
 .bib-doc-titel{display:inline-flex;align-items:center;min-height:44px;font:var(--bib-f-titel);color:var(--a-fg);text-decoration:none;overflow-wrap:anywhere}
-.bib-doc-titel:hover{text-decoration:underline}
+.bib-doc-titel{text-decoration:underline;text-decoration-color:var(--a-line);text-decoration-thickness:1px;text-underline-offset:5px}   /* se nota que es un enlace (abre el editor), también en celular */
+.bib-doc-titel:hover{text-decoration-color:var(--a-fg)}
 .bib-doc-titel:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
 .bib-doc-zeit{font:var(--bib-f-meta);color:var(--a-mute)}
 .bib-warn{font:var(--bib-f-aviso);color:var(--a-warn)}
@@ -71,8 +72,8 @@ a.dok:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
 .bib-aktionen{display:flex;flex-wrap:wrap;gap:4px 16px}
 .bib-fuss{margin-top:28px;padding-top:12px;border-top:1px solid var(--a-line)}
 .bib-fuss .privat{margin-top:10px;max-width:64ch}
-.bib-fuss .fm-link{color:var(--a-mute)}
-.bib-fuss .fm-link:hover{color:var(--a-fg)}
+html:root .bib-fuss .fm-link{color:var(--a-mute)}
+html:root .bib-fuss .fm-link:hover{color:var(--a-fg)}
 
 /* menú «Más» de cada documento */
 .bib-mehr{position:relative;display:inline-flex}
@@ -109,7 +110,7 @@ a.dok:focus-visible{outline:2px solid var(--a-fokus);outline-offset:2px}
 .bib-vs-kopf{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--a-line)}
 .bib-vs-titel{min-width:0;font:var(--bib-f-titel);overflow-wrap:anywhere}
 .bib-vs-akt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.bib-vs-zu{min-width:44px;padding:0;font-size:30px;font-weight:400;line-height:1}
+html:root .bib-vs-zu{min-width:44px;padding:0;font:300 28px/1 var(--bib-f-sans);letter-spacing:0}
 .bib-vs-rahmen{flex:1 1 auto;width:100%;min-height:0;border:0;background:var(--a-vorschau,var(--a-bg))}
 html.bib-vs-offen{overflow:hidden}
 @media (max-width:640px){

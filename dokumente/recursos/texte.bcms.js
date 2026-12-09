@@ -124,7 +124,7 @@
       listeTitel: 'Vaši dokumenti',
       leerTitel: 'Još nema dokumenata',
       leer: 'Odaberite format u odjeljku „Novi dokument“. Vaši dokumenti pojavit će se ovdje.',
-      pdfLaden: 'Preuzmi PDF',
+      pdfLaden: 'Preuzeti PDF',
       formate: {
         offerte: { wort: 'Ponuda', beschr: 'Ponuda za komad nakita, 3 stranice' },
         rechnung: { wort: 'Račun', beschr: 'Račun, 1 stranica' },

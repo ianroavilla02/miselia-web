@@ -334,4 +334,7 @@ html:root .fm-btn.bz-modo[aria-pressed=true]{background:var(--a-akzent-fondo,var
   html:root body.fm-lesen .zurueck{display:none}
   html:root body.fm-lesen .vorschau{display:block;position:static;overflow:visible;padding:16px 12px 24px}
   html:root body.fm-lesen .doc [data-slot]{cursor:default}
+  /* la vista previa es el PDF: los campos vacíos no muestran su texto guía (como en la impresión; offerte.css y rechnung.css lo ocultan solo @media print) */
+  html:root body.fm-lesen:not(.leer):not(.hell) .doc .f:empty::before{visibility:hidden}
+  html:root body.fm-lesen[data-formato=rechnung]:not(.leer):not(.hell) .doc .f:empty{background:none;border-bottom-color:transparent}
 }

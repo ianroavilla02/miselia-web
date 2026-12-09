@@ -219,6 +219,7 @@
     var modusLeer = params.get('leer') === '1';
     var nurLesen = params.get('modus') === 'lesen';                                  // vista previa de la biblioteca: la hoja sola, de solo lectura (nada se guarda, no se gasta ningún número)
     var autoDruck = !nurLesen && !modusLeer && params.get('drucken') === '1';        // «Descargar PDF» de la biblioteca: el mismo flujo de «PDF erstellen», al abrir
+    var zurueckLang = N.PUBLICADOS.indexOf(params.get('zurueck')) >= 0 ? params.get('zurueck') : LANG;                // la biblioteca de origen (el documento puede estar en otro idioma)
     var druckZurueck = false;                                                        // tras imprimir desde la biblioteca, se vuelve a ella
     var themaStart = (params.get('ansicht') === 'hell' && R.hell) ? 'hell' : 'original';       // la versión clara solo existe en los idiomas que la traen (de)
     var persistieren = !modusLeer && !nurLesen;
@@ -1281,7 +1282,7 @@
     window.addEventListener('afterprint', function () {
       if (!druckLaeuft) return;
       druckLaeuft = false; setThema(themaStart); document.title = titelOriginal;
-      if (druckZurueck) location.href = bib();
+      if (druckZurueck) location.href = bibliothek(zurueckLang);
     });
 
     /* ---------- vista previa: escala (celular) ---------- */

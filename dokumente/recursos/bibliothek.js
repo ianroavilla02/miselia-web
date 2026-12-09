@@ -34,6 +34,7 @@
     if (teile.length) return teile.join(' – ');
     return R.titelSlots.length ? root.TEXTE[l].bib.ohneTitel : root.TEXTE[l].bib.formate[doc.formato].wort;
   }
+  function gross(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }          // «cerrar» -> «Cerrar» para el nombre accesible del botón ×
   function neuId() { return D.neuId(function () { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; }); }
   // Duplicar: número nuevo de la serie, fechas de hoy y la aceptación vacía (ver Daten.duplizieren); el número copiado sale de la serie enseguida
   function kopie(d) {
@@ -52,7 +53,7 @@
   /* ---------- enlaces de un documento ---------- */
   function editorUrl(d) { return pfad(d.formato, sp(d)) + '?id=' + encodeURIComponent(d.id); }
   function leseUrl(d) { return editorUrl(d) + '&modus=lesen'; }          // la hoja sola, sin formulario y sin guardar nada (formular.js)
-  function pdfUrl(d) { return editorUrl(d) + '&drucken=1'; }             // el editor con el mismo flujo de «Crear PDF»: revisiones duras, aviso y diálogo de impresión
+  function pdfUrl(d) { return editorUrl(d) + '&drucken=1&zurueck=' + LANG; }             // el editor con el mismo flujo de «Crear PDF»: revisiones duras, aviso y diálogo de impresión
 
   /* ---------- menú «Más» de cada documento ---------- */
   var menueOffen = null, menueZaehler = 0;     // { knopf, panel }
@@ -102,7 +103,7 @@
   /* ---------- una fila de la lista ---------- */
   function zeile(d) {
     var R = REGL[sp(d)][d.formato], nr = R.nummerSlot ? d.daten[R.nummerSlot] : '', doppelt = nr && docs.some(function (o) { return o.id !== d.id && o.formato === d.formato && o.daten[R.nummerSlot] === nr; });
-    var TD = root.TEXTE[sp(d)], tit = titelKurz(d), ctx = TD.bib.formate[d.formato].wort + ' ' + tit;
+    var TD = root.TEXTE[sp(d)], wort = TD.bib.formate[d.formato].wort, tit = titelKurz(d), ctx = tit === wort ? wort : wort + ' ' + tit;
     var li = h('li', { class: 'bib-doc', 'data-id': d.id, 'data-formato': d.formato }, [
       h('div', { class: 'bib-doc-kopf' }, [
         h('span', { class: 'bib-badge', text: TD.bib.formate[d.formato].wort }),
@@ -146,8 +147,8 @@
   }
   function vorschauOeffnen(d, ausloeser) {
     vorschauSchliessen(false);
-    var tit = titelKurz(d), ctx = root.TEXTE[sp(d)].bib.formate[d.formato].wort + ' ' + tit, kopfText = T.app.vorschau + ' · ' + ctx;
-    var zu = h('button', { type: 'button', class: 'fm-btn klein bib-vs-zu', 'aria-label': T.akt.schliessen, title: T.akt.schliessen }, [h('span', { 'aria-hidden': 'true', text: '×' })]);
+    var wort = root.TEXTE[sp(d)].bib.formate[d.formato].wort, tit = titelKurz(d), ctx = tit === wort ? wort : wort + ' ' + tit, kopfText = T.app.vorschau + ' · ' + ctx;
+    var zu = h('button', { type: 'button', class: 'fm-btn klein bib-vs-zu', 'aria-label': gross(T.akt.schliessen), title: gross(T.akt.schliessen) }, [h('span', { 'aria-hidden': 'true', text: '×' })]);
     var offnen = h('a', { class: 'fm-btn klein', href: editorUrl(d), text: T.akt.oeffnen });
     var pdf = h('a', { class: 'fm-btn klein primaer', 'data-pdf': '1', href: pdfUrl(d), text: T.bib.pdfLaden });
     var rahmen = h('iframe', { class: 'bib-vs-rahmen', src: leseUrl(d), title: kopfText });
