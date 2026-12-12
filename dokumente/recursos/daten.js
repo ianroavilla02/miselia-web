@@ -87,6 +87,14 @@
   function veraltetNorm(x) { return String(x).toLowerCase().replace(/[\s\u00A0\u202F.\u00B0\u00BA]+/g, '').replace(/^(nr|no|n)(?=\d)/, 'n'); }
   function veraltet(s, v) { if (!s.veraltet || typeof v !== 'string') return false; var n = veraltetNorm(v); return s.veraltet.some(function (a) { var m = veraltetNorm(a); return m !== '' && n.indexOf(m) === 0; }); }
 
+  // `fest` (datos custodiados del emisor: razón social, número de empresa, dirección, correo y la firma de la casa): el valor es el `default` del idioma y nada más.
+  // No tiene campo en el formulario, no se recuerda en el navegador y, al abrir un documento guardado o importado, se vuelve a poner aunque el archivo traiga otro.
+  function festErzwingen(R, S) {
+    if (!R || !S) return S;
+    R.slots.forEach(function (s) { if (s.fest && typeof s.default === 'string') S[s.id] = s.default; });
+    return S;
+  }
+
   // ctx: {heute: ISO, nummern: [números ya usados en la serie], serien: contador guardado, merken: lo recordado de este formato (validado), leer: plantilla en blanco}
   function startwerte(R, ctx) {
     ctx = ctx || {};
@@ -233,6 +241,7 @@
   }
   // Al abrir un documento guardado: lo que no coincide con lo automático ya era a mano (también en copias importadas sin la clave interna).
   function laden(R, S) {
+    festErzwingen(R, S);
     var calc = R.rechnen(N, S);
     (R.ableitungen || []).forEach(function (a) {
       var cur = String(S[a.id] || '');
@@ -514,6 +523,7 @@
       var va = a && a.regel && a.regel.vorschlag, vh = s.regel && s.regel.vorschlag;
       if (va && vh) { var i = va.indexOf(v); if (i >= 0 && vh[i] !== undefined) out[s.id] = vh[i]; }
     });
+    festErzwingen(RN, out);                                                  // los datos custodiados del emisor son los del idioma nuevo
     // textos que el propio formulario calculó con números («CHF 2’010.66 (50 %)» ↔ «CHF 2.010,66 (50 %)»): si siguen siendo lo calculado, se recalculan en el idioma nuevo;
     // lo que la persona escribió a mano no se toca
     (RN.ableitungen || []).forEach(function (ab) {
@@ -592,7 +602,7 @@
       }
       if (eig(daten, s.id)) S[s.id] = anzeigeAusWert(s.typ, daten[s.id]);
     });
-    return S;
+    return festErzwingen(R, S);
   }
   // filas de posición usadas (para saber cuántas líneas mostrar en la Rechnung)
   function posAnzahl(R, S) {

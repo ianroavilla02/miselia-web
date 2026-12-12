@@ -14,10 +14,13 @@
     { id: 'datum', abschnitt: 'kopf', seite: 1, typ: 'd', default: '@heute', zwei: true },
     { id: 'faellig', abschnitt: 'kopf', seite: 1, typ: 'd', zwei: true, regel: { nichtVor: 'datum' } },
     // ---- Aussteller ----
-    { id: 'aussteller_firma', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'MISELIA GmbH' },
-    { id: 'aussteller_steuernr', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
-    { id: 'aussteller_adresse', abschnitt: 'aussteller', seite: 1, typ: 'a', miselia: true, merken: true, merkenEmisor: true },
-    { id: 'aussteller_email', abschnitt: 'aussteller', seite: 1, typ: 't', miselia: true, leerOhne: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
+    // Datos custodiados del emisor (fest): constantes por idioma, sin campo en el formulario, nunca recordados ni editables (ver daten.js · festErzwingen).
+    // La dirección es la misma en los seis idiomas; la razón social y el número de empresa los escribe cada idioma en `sprachen[lang].defaults`.
+    // merkenBewahren: lo que este navegador ya tenía guardado de la dirección («aussteller_adresse.ch/.co») se conserva tal cual, pero ya no se lee ni se escribe.
+    { id: 'aussteller_firma', abschnitt: 'aussteller', seite: 1, typ: 't', fest: true, default: 'MISELIA GmbH' },
+    { id: 'aussteller_steuernr', abschnitt: 'aussteller', seite: 1, typ: 't', fest: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
+    { id: 'aussteller_adresse', abschnitt: 'aussteller', seite: 1, typ: 'a', fest: true, merkenBewahren: true, merkenEmisor: true, default: 'Dorflindenstrasse 6, 8050 Zürich' },
+    { id: 'aussteller_email', abschnitt: 'aussteller', seite: 1, typ: 't', fest: true, leerOhne: true, default: 'miselia@miseliaschmuck.com', regel: { email: true } },
     // ---- Genossenschaftskunde ----
     { id: 'kunde_name', abschnitt: 'kunde', seite: 1, typ: 't', regel: { pflicht: true } },
     { id: 'kunde_ausweis', abschnitt: 'kunde', seite: 1, typ: 't' },
@@ -60,11 +63,11 @@
     // ---- Unterschrift ----
     { id: 'unterz_name', abschnitt: 'unterschrift', seite: 1, typ: 't', miselia: true, merken: true },
     FIRMA_STIL === 'lang'
-      ? { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_firma' } }
-      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, merkenEmisor: true, default: 'MISELIA GmbH', veraltet: ['Miselia Joyas'] },
+      ? { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, fest: true, regel: { gleichWie: 'aussteller_firma' } }
+      : { id: 'firma', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, fest: true, merkenBewahren: true, merkenEmisor: true, default: 'MISELIA GmbH' },
     FIRMA_STIL === 'lang'
-      ? { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, regel: { gleichWie: 'aussteller_steuernr' } }
-      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, miselia: true, merken: true, merkenEmisor: true, default: 'CHE-483.014.160', veraltet: ['Nr. 127', 'N°\u00A0127', 'N.\u00A0127', 'Br. 127'] },
+      ? { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, fest: true, regel: { gleichWie: 'aussteller_steuernr' } }
+      : { id: 'steuer_id', abschnitt: 'unterschrift', seite: 1, typ: 't', zwei: true, fest: true, merkenBewahren: true, merkenEmisor: true, default: 'CHE-483.014.160' },
     // ---- Claves internas (no se imprimen) ----
     { id: 'quelle', typ: 't', intern: true, regel: { id: true } },     // id de la Offerte de la que nació esta Rechnung (vacío si es suelta)
     { id: 'manuell', typ: 't', intern: true },                         // ids de los campos automáticos que la persona corrigió a mano
@@ -92,8 +95,8 @@
         'zwischensumme', { zwei: ['steuer_satz', 'waehrung'] }, 'steuer', 'total', 'total_worten'] },
       // Zahlungsangaben: si banco, IBAN o firmante no están guardados, tienen su propio paso (nurWenn); si ya están, viajan plegados
       // dentro de «Angaben von Miselia» de la revisión (daten.js: schritteFuer).
-      { id: 'zahlung', seite: 1, nurWenn: { fehlt: ['konto_inhaber', 'bank', 'iban', 'bic', 'aussteller_adresse', 'unterz_name'], sonst: { schritt: 'pruefen', falte: 'miselia' } },
-        items: [{ zwei: ['konto_inhaber', 'bank'] }, 'iban', 'bic', 'aussteller_adresse', 'unterz_name'] },
+      { id: 'zahlung', seite: 1, nurWenn: { fehlt: ['konto_inhaber', 'bank', 'iban', 'bic', 'unterz_name'], sonst: { schritt: 'pruefen', falte: 'miselia' } },
+        items: [{ zwei: ['konto_inhaber', 'bank'] }, 'iban', 'bic', 'unterz_name'] },
       { id: 'pruefen', seite: 1, pruefen: true, items: [
         { zusammenfassung: [
           { id: 'kunde', felder: ['kunde_name'], ziel: 'kunde_name' },
@@ -101,8 +104,8 @@
           { id: 'leistung', felder: ['pos1.leistung', 'zahlung'], ziel: 'pos1.leistung' },
           { id: 'preis', felder: ['total'], ziel: 'pos1.preis' },
           { id: 'konto', felder: ['iban', 'bank'], ziel: 'iban' }] },
-        { falte: 'miselia', pruefe: ['konto_inhaber', 'bank', 'iban', 'bic', 'aussteller_adresse', 'unterz_name'], standard: true,
-          items: ['hinweis', 'aussteller_firma', 'aussteller_steuernr', 'aussteller_email', 'referenz', 'firma', 'steuer_id'] },
+        { falte: 'miselia', pruefe: ['konto_inhaber', 'bank', 'iban', 'bic', 'unterz_name'], standard: true,
+          items: ['hinweis', 'referenz'] },
         { avisen: true }, { aktionen: true }] }
     ],
     ziele: { total: 'pos1.preis' },
@@ -146,11 +149,11 @@
       vorlage: null, hell: false,
       worte: { anzahlung: 'Anticipo', rest: 'Saldo', gesamt: 'Pago total' },
       defaults: {
-        firma: 'Miselia Joyas',
-        aussteller_firma: 'Alfonso Ospina Montes, titular del establecimiento de comercio Miselia Joyas',
-        aussteller_steuernr: 'Matrícula mercantil 1272951-2, Cámara de Comercio de Cali',
+        aussteller_firma: 'MISELIA GmbH',
+        aussteller_steuernr: 'Número de empresa CHE-483.014.160, sociedad de responsabilidad limitada',       // HIPÓTESIS de traducción: espejo del francés; revisar con hablante nativo
         frist: '30 días',
-        steuer_id: 'N.º 1272951-2'
+        firma: 'MISELIA GmbH',
+        steuer_id: 'CHE-483.014.160'
       },
       vorschlag: { zahlung: ['Anticipo', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] },
       // M13: quien emite la cuenta de cobro puede declarar que no es responsable de IVA. Entonces «Subtotal» e «Impuestos (si aplica)» salen del formulario, del documento y del PDF, el total es el

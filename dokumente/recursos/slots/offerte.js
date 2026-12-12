@@ -6,6 +6,7 @@
    regel:   pflicht (aviso al imprimir si falta) · nichtVor (fecha no anterior a otro slot) · min/max (porcentaje) · email · vorschlag (sugerencias)
             · gleichWie (vacío = copia de otro slot).
    merken:  el último valor escrito se recuerda en este navegador y es el valor inicial de los documentos nuevos.
+   fest:    dato custodiado del emisor (razón social, número de empresa, dirección, correo, firma de la casa): constante por idioma, sin campo en el formulario, nunca recordado y vuelto a poner al abrir o importar un documento (daten.js · festErzwingen).
    miselia: pertenece al bloque «Angaben von Miselia» (datos fijos o habituales de la casa; «Auf Standard zurücksetzen»).
    kopieLeer: queda vacío al duplicar el documento (la aceptación se firma de nuevo).
    intern:  clave que no se imprime (no existe en la plantilla): guarda un hecho del documento. No es parte del inventario del contrato.
@@ -68,8 +69,8 @@
     { id: 'mwst', abschnitt: 3, seite: 3, typ: 'c' },
     { id: 'total', abschnitt: 3, seite: 3, typ: 'c', regel: { pflicht: true }, gross: true },
     // ---- Annahme (Seite 3) ----
-    { id: 'aussteller_name', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'MISELIA GmbH' },
-    { id: 'aussteller_steuernr', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', miselia: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
+    { id: 'aussteller_name', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', fest: true, default: 'MISELIA GmbH' },
+    { id: 'aussteller_steuernr', abschnitt: 'annahme', gruppe: 'aussteller', seite: 3, typ: 't', fest: true, default: 'Firmennummer CHE-483.014.160, Gesellschaft mit beschränkter Haftung (GmbH)' },
     { id: 'annahme_name', abschnitt: 'annahme', gruppe: 'annahme', seite: 3, typ: 't', zwei: true, kopieLeer: true, regel: { gleichWie: 'fuer' } },
     { id: 'annahme_datum', abschnitt: 'annahme', gruppe: 'annahme', seite: 3, typ: 'd', zwei: true, kopieLeer: true },
     // ---- Claves internas (no se imprimen) ----
@@ -102,7 +103,7 @@
           { id: 'preis', felder: ['total'], ziel: 'b01' },
           { id: 'zahlung', felder: ['anzahlung', 'restbetrag'], ziel: 'anzahlung_pct' },
           { id: 'gemerkt', felder: ['mwst_satz', 'anzahlung_pct', 'zahlungsart'], ziel: 'mwst_satz' }] },
-        { falte: 'miselia', pruefe: ['kontakt', 'aussteller_name', 'aussteller_steuernr'], standard: true, items: ['kontakt', 'aussteller_name', 'aussteller_steuernr'] },
+        { falte: 'miselia', pruefe: ['kontakt'], standard: true, items: ['kontakt'] },
         { falte: 'annahme', items: [{ zwei: ['annahme_name', 'annahme_datum'] }, { note: 'annahme' }] },
         { avisen: true }, { aktionen: true }] }
     ],
@@ -134,8 +135,8 @@
       max: { fuer: 24 },       // «Cotización N.º OF-2026-9999 · para» ocupa más que el texto en alemán: con 26 caracteres el nombre ya no cabe (medido)
       defaults: {
         garantie: 'Garantía de 24 meses: fabricación, montaje, soldadura, engaste, cierres y acabados.',
-        aussteller_name: 'Alfonso Ospina Montes, titular del establecimiento de comercio Miselia Joyas',
-        aussteller_steuernr: 'Matrícula mercantil 1272951-2, Cámara de Comercio de Cali'
+        aussteller_name: 'MISELIA GmbH',
+        aussteller_steuernr: 'Número de empresa CHE-483.014.160, sociedad de responsabilidad limitada'       // HIPÓTESIS de traducción: espejo del francés; revisar con hablante nativo
       },
       vorschlag: { p02_linie: ['Colección', 'A su medida', 'Customizable', 'Pieza única'] }
     },
