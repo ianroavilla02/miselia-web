@@ -132,8 +132,8 @@
   html.anim.ok .h-moneda{opacity:var(--om,0);pointer-events:none}
   html.anim.ok .h-moneda:not(.lista){display:none}
 
-  .frase{position:relative;top:calc(-1.45*var(--u));z-index:3;display:grid;grid-template-columns:repeat(5,1fr);width:69.5%;max-width:1500px;
-         font:600 clamp(12px,1.075vw,21px)/1.2 var(--josefin);letter-spacing:.1em;text-transform:uppercase;color:#F1D08D;text-align:center;left:-1.1vw}
+  .frase{position:relative;top:calc(-1.45*var(--u));z-index:3;display:grid;grid-template-columns:1fr;gap:1em;width:69.5%;max-width:1500px;
+         font:600 clamp(12px,1.075vw,21px)/1.2 var(--josefin);letter-spacing:.04em;text-transform:uppercase;color:#F1D08D;text-align:center;left:-1.1vw}
   .frase .b{display:block}
   .frase .bm{display:block;overflow:hidden;padding:.3em 0}
   .frase .bi{display:block;white-space:nowrap}
@@ -601,10 +601,11 @@
   html.anim.ok .wm.in{clip-path:inset(0)}
   html.anim.ok .ben svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s var(--suave) calc(var(--d,0)*1ms + 400ms)}
   html.anim.ok .ben.in svg *{stroke-dashoffset:0}
-  html.anim.ok .frase .bi{transform:translateY(115%);transition:transform 1.5s var(--suave) calc(var(--i)*340ms + 600ms)}
+  html.anim.ok .frase .bi{transform:translateY(115%);transition:transform 1.5s var(--suave) calc(var(--i)*700ms + 600ms)}
   html.anim.ok.listo .frase .bi{transform:none}
   @media (max-width:900px){
-    .frase{grid-template-columns:1fr;width:auto;gap:.5em;font-size:clamp(17px,4.6vw,26px)}
+    .frase{grid-template-columns:1fr;gap:1em;left:0;width:auto;padding:0 22px;box-sizing:border-box;font-size:clamp(17px,4.6vw,26px)}
+    .frase .bi{white-space:normal;text-wrap:balance}
   }
   /* ===== Vista de celular, ronda 2026-12-04 (auditoría UX/UI). Solo pantallas de 980 px o menos o la versión liviana sin PDF: el escritorio no cambia. ===== */
   .cab .entrar{display:none}
@@ -712,11 +713,8 @@
   <section class="hero" id="hero" aria-label="La joya es el fruto, nosotros te enseñamos el origen.">
     <div class="h-frase" id="hFrase">
       <p class="frase" id="frase" aria-label="La joya es el fruto, nosotros te enseñamos el origen.">
-        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:0">La joya</span></span></span>
-        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:1">es el fruto</span></span></span>
-        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:2">nosotros</span></span></span>
-        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:3">te enseñamos</span></span></span>
-        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:4">el origen</span></span></span>
+        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:0">La joya es el fruto.</span></span></span>
+        <span class="b" aria-hidden="true"><span class="bm"><span class="bi" style="--i:1">Nosotros te enseñamos el origen.</span></span></span>
       </p>
     </div>
     <div class="h-moneda" id="hMoneda">
