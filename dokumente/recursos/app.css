@@ -11,8 +11,9 @@ body{margin:0}
 .app{display:grid;grid-template-columns:440px minmax(0,1fr);height:100vh;height:100dvh}
 .formular{position:relative;overflow-y:auto;overflow-x:hidden;background:var(--a-bg);color:var(--a-fg);font:var(--a-text);border-right:1px solid var(--a-line);min-width:0;display:flex;flex-direction:column;scroll-padding:64px 0 88px}
 .vorschau{overflow:auto;background:var(--a-vorschau);padding:24px 16px 56px;min-width:0}
-.doc{width:210mm;margin:0 auto;zoom:var(--zoom,1)}
-.doc .page{margin:0 0 8mm;box-shadow:0 0 0 .3mm var(--a-schatten-rand),0 3mm 12mm var(--a-schatten)}
+/* --k: factor con el que offerte.css y rechnung.css dibujan la hoja (x3) y que .doc compensa con zoom: asi la letra chica del documento queda por encima del tamaño mínimo de fuente del navegador y no se agranda. Sin --k (propuesta) vale 1 */
+.doc{width:calc(210mm*var(--k,1));margin:0 auto;zoom:calc(var(--zoom,1)/var(--k,1))}
+.doc .page{margin:0 0 calc(8mm*var(--k,1));box-shadow:0 0 0 calc(.3mm*var(--k,1)) var(--a-schatten-rand),0 calc(3mm*var(--k,1)) calc(12mm*var(--k,1)) var(--a-schatten)}
 .doc .page:last-of-type{margin-bottom:0}
 .zurueck,.fm-vorschau-btn{display:none}
 
@@ -134,7 +135,7 @@ input[type=date]{color-scheme:var(--a-schema)}
   body.bz-mess .vorschau{display:block;visibility:hidden;position:fixed;left:-300vw;top:0;width:100vw}      /* solo para medir la hoja sin mostrarla (marco de las imágenes) */
   body.vorschau-offen{overflow:hidden}
   .zurueck{display:inline-flex;align-items:center;min-height:44px;margin:0 0 8px;padding:0 16px;border-radius:999px;border:1px solid var(--a-line-stark);background:var(--a-bg);color:var(--a-fg);font:var(--a-btn);cursor:pointer}
-  .doc .page{margin-bottom:5mm}
+  .doc .page{margin-bottom:calc(5mm*var(--k,1))}
 }
 @media (max-width:400px){
   .fm-bar .fm-alle>span{display:none}
@@ -179,7 +180,7 @@ input[type=date]{color-scheme:var(--a-schema)}
 .fm-modal-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .fm-modal-knoepfe .fm-btn{flex:1 1 auto}
 @media print{.fm-modal,.fm-banner{display:none!important}}
-@media screen{.doc [data-aktiv]{outline:2px solid var(--a-fokus);outline-offset:2px}}
+@media screen{.doc [data-aktiv]{outline:calc(2px*var(--k,1)) solid var(--a-fokus);outline-offset:calc(2px*var(--k,1))}}
 @media screen{.doc [data-slot]{cursor:text}.doc a[data-slot],.doc [data-slot] a{cursor:pointer}.doc [data-slot][data-art=radio]{cursor:pointer}.doc [data-slot][data-art=foto],.doc [data-slot][data-art=bild],.doc [data-calc]{cursor:default}}   /* el cursor de texto solo donde se puede escribir: no en enlaces, opciones, imágenes ni cálculos */
 
 /* ---------- impresión: solo el documento, 1:1, A4 ---------- */
@@ -188,7 +189,7 @@ input[type=date]{color-scheme:var(--a-schema)}
   .app{display:block!important;height:auto!important}
   .formular,.zurueck{display:none!important}
   .vorschau{display:block!important;position:static!important;overflow:visible!important;padding:0!important;background:none!important;height:auto!important;inset:auto!important}
-  .doc{zoom:1!important;width:210mm;margin:0!important}
+  .doc{zoom:calc(1/var(--k,1))!important;width:calc(210mm*var(--k,1));margin:0!important}
   .doc .page{margin:0!important;box-shadow:none!important}
 }
 .fm-zaehler{margin:2px 0 0;font:var(--a-klein);color:var(--a-mute);text-align:right}
