@@ -312,7 +312,7 @@
           zwischensumme: { etikett: 'Subtotal', dok: '0.00' },
           steuer_satz: { etikett: 'VAT in %', platzhalter: '%' },
           waehrung: { etikett: 'Currency', platzhalter: 'CHF' },
-          steuer: { etikett: 'Tax (if any)', dok: '0.00' },
+          steuer: { etikett: 'VAT (if applicable)', dok: '0.00' },
           total: { etikett: 'Total', dok: '0.00' },
           total_worten: { etikett: 'Total in words', platzhalter: 'Total amount in words' },
           konto_inhaber: { etikett: 'Account holder', platzhalter: 'Name of the account holder' },

@@ -849,7 +849,7 @@
     var k = kundeFinden(ctx.kunden, S.kunde_name);
     if (k) kundeFuellen(RR, S, k);
     S.charge = SO.p08_fertigung || '';
-    var W = RR.worte || { anzahlung: 'Anzahlung', rest: 'Restzahlung', gesamt: 'Gesamtzahlung' };
+    var W = RR.worte || { anzahlung: 'Anfangsbetrag', rest: 'Restbetrag', gesamt: 'Gesamtzahlung' };
     S.zahlung = art === 'rest' ? W.rest : (art === 'gesamt' ? W.gesamt : W.anzahlung);
     S['pos1.leistung'] = SO.p01_name || '';
     S['pos1.menge'] = '1';

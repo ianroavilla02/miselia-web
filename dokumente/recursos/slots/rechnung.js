@@ -28,7 +28,7 @@
     { id: 'kunde_email', abschnitt: 'kunde', seite: 1, typ: 't', regel: { email: true } },
     // ---- Kaufvertrag ----
     { id: 'vertrag', abschnitt: 'vertrag', seite: 1, typ: 't' },
-    { id: 'zahlung', abschnitt: 'vertrag', seite: 1, typ: 's', regel: { vorschlag: ['Anzahlung', 'Restzahlung', 'Gesamtzahlung'] } },
+    { id: 'zahlung', abschnitt: 'vertrag', seite: 1, typ: 's', regel: { vorschlag: ['Anfangsbetrag', 'Restbetrag', 'Gesamtzahlung'] } },
     { id: 'design_datum', abschnitt: 'vertrag', seite: 1, typ: 'd', zwei: true },
     { id: 'charge', abschnitt: 'vertrag', seite: 1, typ: 't', zwei: true },
     // ---- Details ----
@@ -111,7 +111,7 @@
     ziele: { total: 'pos1.preis' },
     hell: true,
     vorlage: 'MISELIA - RECHNUNG (FORMATO A MANO) - DE.pdf',
-    worte: { anzahlung: 'Anzahlung', rest: 'Restzahlung', gesamt: 'Gesamtzahlung' },
+    worte: { anzahlung: 'Anfangsbetrag', rest: 'Restbetrag', gesamt: 'Gesamtzahlung' },
     maxPos: MAXPOS, grundPos: 4,
     slots: slots,
     manuellSlot: 'manuell',
@@ -161,7 +161,7 @@
     },
     fr: {
       vorlage: null, hell: false,
-      worte: { anzahlung: 'Acompte', rest: 'Solde', gesamt: 'Paiement intégral' },
+      worte: { anzahlung: 'Montant initial', rest: 'Solde', gesamt: 'Paiement intégral' },
       defaults: {
         aussteller_firma: 'MISELIA GmbH',
         aussteller_steuernr: 'Numéro d’entreprise CHE-483.014.160, société à responsabilité limitée',
@@ -169,11 +169,11 @@
         firma: 'MISELIA GmbH',
         steuer_id: 'CHE-483.014.160'
       },
-      vorschlag: { zahlung: ['Acompte', 'Solde', 'Paiement intégral'], frist: ['10\u00A0jours', '20\u00A0jours', '30\u00A0jours'] }
+      vorschlag: { zahlung: ['Montant initial', 'Solde', 'Paiement intégral'], frist: ['10\u00A0jours', '20\u00A0jours', '30\u00A0jours'] }
     },
     it: {
       vorlage: null, hell: false,
-      worte: { anzahlung: 'Acconto', rest: 'Saldo', gesamt: 'Pagamento totale' },
+      worte: { anzahlung: 'Importo iniziale', rest: 'Saldo', gesamt: 'Pagamento totale' },
       defaults: {
         aussteller_firma: 'MISELIA GmbH',
         aussteller_steuernr: 'Numero d’impresa CHE-483.014.160, società a garanzia limitata',
@@ -181,11 +181,11 @@
         firma: 'MISELIA GmbH',
         steuer_id: 'CHE-483.014.160'
       },
-      vorschlag: { zahlung: ['Acconto', 'Saldo', 'Pagamento totale'], frist: ['10\u00A0giorni', '20\u00A0giorni', '30\u00A0giorni'] }
+      vorschlag: { zahlung: ['Importo iniziale', 'Saldo', 'Pagamento totale'], frist: ['10\u00A0giorni', '20\u00A0giorni', '30\u00A0giorni'] }
     },
     en: {
       vorlage: null, hell: false,
-      worte: { anzahlung: 'Deposit', rest: 'Balance', gesamt: 'Full payment' },
+      worte: { anzahlung: 'Initial amount', rest: 'Balance', gesamt: 'Full payment' },
       defaults: {
         aussteller_firma: 'MISELIA GmbH',
         aussteller_steuernr: 'Company number CHE-483.014.160, limited liability company',
@@ -193,7 +193,7 @@
         firma: 'MISELIA GmbH',
         steuer_id: 'CHE-483.014.160'
       },
-      vorschlag: { zahlung: ['Deposit', 'Balance', 'Full payment'], frist: ['10\u00A0days', '20\u00A0days', '30\u00A0days'] }
+      vorschlag: { zahlung: ['Initial amount', 'Balance', 'Full payment'], frist: ['10\u00A0days', '20\u00A0days', '30\u00A0days'] }
     },
     bcms: {
       vorlage: null, hell: false,

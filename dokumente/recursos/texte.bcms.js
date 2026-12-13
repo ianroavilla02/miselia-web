@@ -98,7 +98,7 @@
       material: { zu: 'Materijali i mjere', auf: 'Materijali i mjere · zatvoriti' },
       weitere: { zu: 'dodatni podaci', auf: 'dodatni podaci · zatvoriti' },
       garantie: { zu: 'Garancija ✓ · promijeniti', zuFehlt: 'Garancija · potrebno dopuniti', auf: 'Garancija · zatvoriti' },
-      annahme: { zu: 'Prihvat (potpis)', auf: 'Prihvat (potpis) · zatvoriti' }
+      annahme: { zu: 'Prihvat ponude (potpis)', auf: 'Prihvat ponude (potpis) · zatvoriti' }
     },
     bz: {
       titel: 'Prilagodba isječka',
@@ -313,7 +313,7 @@
           zwischensumme: { etikett: 'Zbroj stavki', dok: '0,00' },
           steuer_satz: { etikett: 'PDV u %', platzhalter: '%' },
           waehrung: { etikett: 'Valuta', platzhalter: 'CHF' },
-          steuer: { etikett: 'Porez (ako je primjenjivo)', dok: '0,00' },
+          steuer: { etikett: 'PDV (ako je primjenjivo)', dok: '0,00' },
           total: { etikett: 'Ukupno', dok: '0,00' },
           total_worten: { etikett: 'Ukupno slovima', platzhalter: 'Ukupan iznos slovima' },
           konto_inhaber: { etikett: 'Vlasnik računa', platzhalter: 'Ime vlasnika računa' },

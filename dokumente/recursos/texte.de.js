@@ -127,7 +127,7 @@
       formate: {
         offerte: { wort: 'Offerte', beschr: 'Offerte für ein Schmuckstück, 3 Seiten' },
         rechnung: { wort: 'Rechnung', beschr: 'Rechnung, 1 Seite' },
-        vorschlag: { wort: 'Geschäftsvorschlag', beschr: 'Kontaktangaben und Goldschmied anpassen, 8 Seiten' }
+        vorschlag: { wort: 'Geschäftsvorschlag', beschr: 'Kontaktangaben und Angaben zum Goldschmied anpassen, 8 Seiten' }
       },
       ohneTitel: 'ohne Nummer',
       geaendert: 'Geändert {datum}',
@@ -173,7 +173,7 @@
       rechnungTitel: 'Rechnung aus dieser Offerte',
       rechnungText: 'Welche Zahlung soll die Rechnung verrechnen? Kundin oder Kunde, Schmuckstück, Charge und Steuersatz werden übernommen.',
       rechnungAnzahlung: 'Anfangsbetrag',
-      rechnungRest: 'Restzahlung',
+      rechnungRest: 'Restbetrag',
       rechnungGesamt: 'Gesamtzahlung',
       rechnungBruttoHinweis: 'Der Betrag enthält die MWST von {satz} %.',
       standardTitel: 'Auf Standard zurücksetzen',
@@ -301,7 +301,7 @@
           kunde_adresse: { etikett: 'Adresse', platzhalter: 'Adresse' },
           kunde_email: { etikett: 'E-Mail', platzhalter: 'E-Mail' },
           vertrag: { etikett: 'Kaufvertrag', platzhalter: 'Vertrags-Nr.' },
-          zahlung: { etikett: 'Welche Zahlung?', platzhalter: 'Anfangsbetrag, Restzahlung oder Gesamtzahlung' },
+          zahlung: { etikett: 'Welche Zahlung?', platzhalter: 'Anfangsbetrag, Restbetrag oder Gesamtzahlung' },
           design_datum: { etikett: 'Design angenommen am', platzhalter: '@datum' },
           charge: { etikett: 'Monat der Fertigung', platzhalter: 'Monat und Jahr' },
           pos1: { etikett: 'Position 1' }, pos2: { etikett: 'Position 2' }, pos3: { etikett: 'Position 3' },
@@ -312,7 +312,7 @@
           zwischensumme: { etikett: 'Zwischensumme', dok: '0.00' },
           steuer_satz: { etikett: 'MWST in %', platzhalter: '%' },
           waehrung: { etikett: 'Währung', platzhalter: 'CHF' },
-          steuer: { etikett: 'Steuern (ggf.)', dok: '0.00' },
+          steuer: { etikett: 'MWST (ggf.)', dok: '0.00' },
           total: { etikett: 'Total', dok: '0.00' },
           total_worten: { etikett: 'Total in Worten', platzhalter: 'Gesamtbetrag in Worten' },
           konto_inhaber: { etikett: 'Kontoinhaber/-in', platzhalter: 'Name Kontoinhaber/-in' },

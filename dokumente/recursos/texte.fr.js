@@ -314,7 +314,7 @@
           zwischensumme: { etikett: 'Sous-total', dok: '0.00' },
           steuer_satz: { etikett: 'TVA en\u00a0%', platzhalter: '%' },
           waehrung: { etikett: 'Monnaie', platzhalter: 'CHF' },
-          steuer: { etikett: 'Taxes (le cas échéant)', dok: '0.00' },
+          steuer: { etikett: 'TVA (le cas échéant)', dok: '0.00' },
           total: { etikett: 'Total', dok: '0.00' },
           total_worten: { etikett: 'Total en lettres', platzhalter: 'Montant total en lettres' },
           konto_inhaber: { etikett: 'Titulaire du compte', platzhalter: 'Titulaire du compte' },

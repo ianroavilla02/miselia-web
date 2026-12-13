@@ -312,7 +312,7 @@
           zwischensumme: { etikett: 'Subtotale', dok: '0.00' },
           steuer_satz: { etikett: 'IVA in\u00A0%', platzhalter: '%' },
           waehrung: { etikett: 'Valuta', platzhalter: 'CHF' },
-          steuer: { etikett: 'Imposte (se applicabili)', dok: '0.00' },
+          steuer: { etikett: 'IVA (se applicabile)', dok: '0.00' },
           total: { etikett: 'Totale', dok: '0.00' },
           total_worten: { etikett: 'Totale in lettere', platzhalter: 'Importo totale in lettere' },
           konto_inhaber: { etikett: 'Intestatario del conto', platzhalter: 'Intestatario del conto' },
