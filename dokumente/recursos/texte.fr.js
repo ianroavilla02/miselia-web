@@ -10,7 +10,7 @@
     lang: 'fr',
     datumPh: 'JJ.MM.AAAA',
     app: {
-      name: 'Miselia Joyas',
+      name: 'Miselia Schmuck',
       bibliothek: 'Documents',
       zurBibliothek: 'Tous les documents',
       privat: 'Les données restent enregistrées uniquement dans ce navigateur. Sauvegardez-les avec «\u00a0Exporter\u00a0».',
@@ -173,8 +173,8 @@
       blockText: 'Veuillez d’abord corriger les points suivants. Sinon, il manquera quelque chose à l’impression.',
       loeschen: 'Supprimer le document',
       rechnungTitel: 'Facture à partir de ce devis',
-      rechnungText: 'Quel paiement la facture doit-elle porter\u00a0? Le client, la pièce, le lot et le taux de TVA sont repris.',
-      rechnungAnzahlung: 'Acompte',
+      rechnungText: 'Quel paiement la facture doit-elle porter\u00a0? Le client, le bijou, le lot et le taux de TVA sont repris.',
+      rechnungAnzahlung: 'Montant initial',
       rechnungRest: 'Solde',
       rechnungGesamt: 'Paiement intégral',
       rechnungBruttoHinweis: 'Le montant comprend la TVA de {satz}\u00a0%.',
@@ -212,7 +212,7 @@
       negativ: '{feld}\u00a0: le montant est négatif.',
       zuGross: 'Un montant est trop grand\u00a0: la somme ne peut pas être calculée exactement.',
       nummerJahr: '{feld}\u00a0: l’année du numéro ne correspond pas à la date d’émission.',
-      zahlungSumme: 'L’acompte et le solde ne correspondent pas au total.',
+      zahlungSumme: 'Le montant initial et le solde ne correspondent pas au total.',
       meisterLeer: 'La carte «\u00a0Nos maîtres joailliers\u00a0» (page 4) est vide.'
     },
     // Name des Feldes in den Hinweisen, wo die Beschriftung des Formulars allein nicht lesbar ist
@@ -220,18 +220,18 @@
     formate: {
       offerte: {
         wort: 'Devis', titel: 'Devis', docLabel: 'Devis', vorschauLabel: 'Aperçu du devis',
-        abschnitte: { 1: 'Page 1 · Devis', 2: 'Page 2 · La pièce', 3: 'Page 3 · Votre décompte', annahme: 'Page 3 · Acceptation' },
+        abschnitte: { 1: 'Page 1 · Devis', 2: 'Page 2 · Le bijou', 3: 'Page 3 · Votre décompte', annahme: 'Page 3 · Acceptation' },
         gruppen: { entwurf: 'Le dessin', zahlung: 'Le paiement', aussteller: 'Émis par', annahme: 'Signature d’acceptation' },
         notizen: { bild: 'Croquis, rendu ou photographie', annahme: 'La signature d’acceptation est apposée à la main.' },
         schritte: {
           kunde: { titel: 'Client', hilfe: 'Pour qui est le devis\u00a0? Le numéro et les dates sont renseignés par le formulaire.' },
-          stueck: { titel: 'Pièce', hilfe: 'Le nom et la description suffisent. Les matériaux et les dimensions se trouvent en dessous, si vous souhaitez les indiquer.' },
+          stueck: { titel: 'Bijou', hilfe: 'Le nom et la description suffisent. Les matériaux et les dimensions se trouvent en dessous, si vous souhaitez les indiquer.' },
           preis: { titel: 'Prix', hilfe: 'Saisissez les coûts. Le formulaire calcule le total.' },
           pruefen: { titel: 'Vérifier', hilfe: 'Tout en un coup d’œil. Ensuite, créez le PDF.' }
         },
         chips: { nr: 'Devis n° {v}', ausgestellt: '{v}', gueltig: 'valable jusqu’au {v}' },
-        summe: { kunde: 'Client', beleg: 'Devis', stueck: 'Pièce', preis: 'Total', zahlung: 'Paiement', gemerkt: 'Repris' },
-        summeFmt: { total: 'CHF {v}', gueltig: 'valable jusqu’au {v}', mwst_satz: 'TVA {v}', anzahlung_pct: 'Acompte {v}', restbetrag: 'Solde\u00a0: {v}' },
+        summe: { kunde: 'Client', beleg: 'Devis', stueck: 'Bijou', preis: 'Total', zahlung: 'Paiement', gemerkt: 'Repris' },
+        summeFmt: { total: 'CHF {v}', gueltig: 'valable jusqu’au {v}', mwst_satz: 'TVA {v}', anzahlung_pct: 'Montant initial {v}', restbetrag: 'Solde\u00a0: {v}' },
         felder: {
           nr: { etikett: 'Devis n°', platzhalter: '———' },
           fuer: { etikett: 'Client', platzhalter: 'Nom' },
@@ -239,9 +239,9 @@
           gueltig: { etikett: 'Valable jusqu’au', platzhalter: '@datum' },
           kontakt: { etikett: 'Contact', platzhalter: 'E-mail et téléphone' },
           bild: { etikett: 'Image de référence', platzhalter: '' },
-          p01_name: { etikett: 'Nom de la pièce', platzhalter: 'Nom ou référence' },
+          p01_name: { etikett: 'Nom du bijou', platzhalter: 'Nom ou référence' },
           p02_linie: { etikett: 'Ligne', platzhalter: 'Collection, sur mesure, personnalisable ou pièce unique' },
-          p03_beschreibung: { etikett: 'Description', platzhalter: 'À quoi ressemble la pièce' },
+          p03_beschreibung: { etikett: 'Description', platzhalter: 'À quoi ressemble le bijou' },
           p04_gold: { etikett: 'Or 18 carats', platzhalter: 'Poids ou détail' },
           p05_silber: { etikett: 'Argent 925', platzhalter: 'Le cas échéant' },
           p06_smaragd: { etikett: 'Pierres précieuses', platzhalter: 'Carats · taille · certificat' },
@@ -250,8 +250,8 @@
           p09_uebergabe: { etikett: 'Livraison', platzhalter: 'Lieu de livraison' },
           entwurf_wert: { etikett: 'Valeur du dessin', platzhalter: 'De 30 à 40 CHF (min. 30)' },
           entwurf_abzug: { etikett: 'Déduit du prix', platzhalter: '' },
-          anzahlung_pct: { etikett: 'Acompte en\u00a0%', platzhalter: '%' },
-          anzahlung: { etikett: 'Acompte', platzhalter: 'Montant ou pourcentage' },
+          anzahlung_pct: { etikett: 'Montant initial en\u00a0%', platzhalter: '%' },
+          anzahlung: { etikett: 'Montant initial', platzhalter: 'Montant ou pourcentage' },
           restbetrag: { etikett: 'Solde', platzhalter: 'Montant et date' },
           zahlungsart: { etikett: 'Mode de paiement', platzhalter: 'Mode de paiement' },
           garantie: { etikett: 'Garantie', platzhalter: 'Durée, étendue et marche à suivre en cas de réclamation' },
@@ -259,8 +259,8 @@
           b02: { etikett: 'Pierres précieuses et autres matériaux', platzhalter: '0.00', dok: '' },
           b03: { etikett: 'Main-d’œuvre du maître joaillier', platzhalter: '0.00', dok: '' },
           b04: { etikett: 'Production, exportation et importation', platzhalter: '0.00', dok: '' },
-          b05: { etikett: 'Commercialisation', platzhalter: '0.00', dok: '' },
-          b06: { etikett: 'Opérations', platzhalter: '0.00', dok: '' },
+          b05: { etikett: 'Frais de commercialisation', platzhalter: '0.00', dok: '' },
+          b06: { etikett: 'Frais de fonctionnement', platzhalter: '0.00', dok: '' },
           b07: { etikett: 'Marge', platzhalter: '0.00', dok: '' },
           b08: { etikett: 'Contribution à Miselia Humanitaria', platzhalter: '0.00', dok: '' },
           zwischensumme: { etikett: 'Sous-total', dok: '' },
@@ -289,7 +289,7 @@
         summeFmt: { total: '{w} {v}', faellig: 'échéance le {v}', frist: 'délai {v}' },
         position: 'Ligne {n}',
         zeileTotal: 'Total',
-        leistungen: ['Devis et conception d’une pièce sur mesure', 'Pièce de collection · ', 'Bijou personnalisé · ', 'Article personnalisable · '],
+        leistungen: ['Devis et conception d’un bijou sur mesure', 'Bijou de collection · ', 'Bijou personnalisé · ', 'Article personnalisable · '],
         felder: {
           nummer: { etikett: 'Numéro', platzhalter: 'N° de facture' },
           datum: { etikett: 'Date d’émission', platzhalter: '@datum' },
@@ -303,7 +303,7 @@
           kunde_adresse: { etikett: 'Adresse', platzhalter: 'Adresse' },
           kunde_email: { etikett: 'E-mail', platzhalter: 'E-mail' },
           vertrag: { etikett: 'Contrat d’achat', platzhalter: 'N° du contrat' },
-          zahlung: { etikett: 'Quel paiement\u00a0?', platzhalter: 'Acompte, solde ou paiement intégral' },
+          zahlung: { etikett: 'Quel paiement\u00a0?', platzhalter: 'Montant initial, solde ou paiement intégral' },
           design_datum: { etikett: 'Design accepté le', platzhalter: '@datum' },
           charge: { etikett: 'Mois de la fabrication', platzhalter: 'Mois et année' },
           pos1: { etikett: 'Ligne 1' }, pos2: { etikett: 'Ligne 2' }, pos3: { etikett: 'Ligne 3' },
@@ -336,7 +336,7 @@
       },
       vorschlag: {
         wort: 'Proposition commerciale', titel: 'Proposition commerciale', docLabel: 'Proposition commerciale', vorschauLabel: 'Aperçu de la proposition commerciale',
-        docTitel: 'Miselia Joyas, Proposition commerciale',
+        docTitel: 'Miselia Schmuck, Proposition commerciale',
         abschnitte: { kontakt: 'Contact', meister: 'Page 4 · Maître joaillier' },
         gruppen: {},
         schritte: {
@@ -348,11 +348,11 @@
         notizen: { kontakt: 'Ces informations figurent en page 1 et en page 8.', meister: 'Carte «\u00a0Nos maîtres joailliers\u00a0» en page 4. Le nom, l’Instagram et l’e-mail sont aussi insérés sous forme de liens.' },
         felder: {
           telefon: { etikett: 'Téléphone', platzhalter: 'Téléphone' },
-          email: { etikett: 'Courriel', platzhalter: 'Courriel' },
+          email: { etikett: 'E-mail', platzhalter: 'E-mail' },
           web: { etikett: 'Web', platzhalter: 'Web' },
           meister_name: { etikett: 'Nom du maître joaillier', platzhalter: 'Nom' },
           meister_handle: { etikett: 'Instagram', platzhalter: '@nomdutilisateur' },
-          meister_email: { etikett: 'Courriel du maître joaillier', platzhalter: 'Courriel' },
+          meister_email: { etikett: 'E-mail du maître joaillier', platzhalter: 'E-mail' },
           meister_text: { etikett: 'Texte de la carte', platzhalter: 'Brève description' },
           meister_foto: { etikett: 'Photo', platzhalter: '' }
         }

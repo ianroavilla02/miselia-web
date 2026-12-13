@@ -10,7 +10,7 @@
     lang: 'bcms',
     datumPh: 'DD.MM.GGGG',
     app: {
-      name: 'Miselia Joyas',
+      name: 'Miselia Schmuck',
       bibliothek: 'Dokumenti',
       zurBibliothek: 'Svi dokumenti',
       privat: 'Podaci se čuvaju samo u ovom pregledniku. Napravite sigurnosnu kopiju pomoću „Izvesti“.',
@@ -172,7 +172,7 @@
       blockText: 'Molimo prvo ispravite sljedeće. Inače će u printu nešto nedostajati.',
       loeschen: 'Izbrisati dokument',
       rechnungTitel: 'Račun iz ove ponude',
-      rechnungText: 'Koje plaćanje treba naplatiti računom? Preuzimaju se kupac, komad, serija i stopa poreza.',
+      rechnungText: 'Koje plaćanje treba naplatiti računom? Preuzimaju se kupac, komad nakita, serija i stopa poreza.',
       rechnungAnzahlung: 'Početni iznos',
       rechnungRest: 'Preostali iznos',
       rechnungGesamt: 'Ukupno plaćanje',
@@ -224,12 +224,12 @@
         notizen: { bild: 'Skica, render ili fotografija', annahme: 'Potpis prihvata stavlja se vlastoručno.' },
         schritte: {
           kunde: { titel: 'Kupac', hilfe: 'Za koga je ponuda? Broj i datume postavlja sam obrazac.' },
-          stueck: { titel: 'Komad', hilfe: 'Dovoljni su naziv i opis. Ispod su materijali i mjere, ako ih želite navesti.' },
+          stueck: { titel: 'Komad nakita', hilfe: 'Dovoljni su naziv i opis. Ispod su materijali i mjere, ako ih želite navesti.' },
           preis: { titel: 'Cijena', hilfe: 'Upišite troškove. Ukupan iznos izračunava obrazac.' },
           pruefen: { titel: 'Provjera', hilfe: 'Sve na jednom mjestu. Zatim napravite PDF.' }
         },
         chips: { nr: 'Ponuda br. {v}', ausgestellt: '{v}', gueltig: 'vrijedi do {v}' },
-        summe: { kunde: 'Kupac', beleg: 'Ponuda', stueck: 'Komad', preis: 'Ukupno', zahlung: 'Plaćanje', gemerkt: 'Preuzeto' },
+        summe: { kunde: 'Kupac', beleg: 'Ponuda', stueck: 'Komad nakita', preis: 'Ukupno', zahlung: 'Plaćanje', gemerkt: 'Preuzeto' },
         summeFmt: { total: 'CHF {v}', gueltig: 'vrijedi do {v}', mwst_satz: 'PDV {v}', anzahlung_pct: 'Početni iznos {v}', restbetrag: 'Preostali iznos: {v}' },
         felder: {
           nr: { etikett: 'Ponuda br.', platzhalter: '———' },
@@ -238,9 +238,9 @@
           gueltig: { etikett: 'Vrijedi do', platzhalter: '@datum' },
           kontakt: { etikett: 'Kontakt', platzhalter: 'e-pošta i telefon' },
           bild: { etikett: 'Referentna slika', platzhalter: '' },
-          p01_name: { etikett: 'Naziv komada', platzhalter: 'naziv ili oznaka' },
+          p01_name: { etikett: 'Naziv komada nakita', platzhalter: 'naziv ili oznaka' },
           p02_linie: { etikett: 'Linija', platzhalter: 'kolekcija, po mjeri, prilagodljivo ili unikat' },
-          p03_beschreibung: { etikett: 'Opis', platzhalter: 'kako komad izgleda' },
+          p03_beschreibung: { etikett: 'Opis', platzhalter: 'kako komad nakita izgleda' },
           p04_gold: { etikett: 'Zlato od 18 karata', platzhalter: 'težina ili pojedinosti' },
           p05_silber: { etikett: 'Srebro 925', platzhalter: 'ako je primjenjivo' },
           p06_smaragd: { etikett: 'Drago kamenje', platzhalter: 'karati · brus · certifikat' },
@@ -258,8 +258,8 @@
           b02: { etikett: 'Drago kamenje i ostali materijali', platzhalter: '0,00', dok: '' },
           b03: { etikett: 'Rad majstora zlatara', platzhalter: '0,00', dok: '' },
           b04: { etikett: 'Proizvodnja, izvoz i uvoz', platzhalter: '0,00', dok: '' },
-          b05: { etikett: 'Komercijalizacija', platzhalter: '0,00', dok: '' },
-          b06: { etikett: 'Poslovanje', platzhalter: '0,00', dok: '' },
+          b05: { etikett: 'Troškovi prodaje', platzhalter: '0,00', dok: '' },
+          b06: { etikett: 'Režijski troškovi', platzhalter: '0,00', dok: '' },
           b07: { etikett: 'Marža', platzhalter: '0,00', dok: '' },
           b08: { etikett: 'Doprinos za Miselia Humanitaria', platzhalter: '0,00', dok: '' },
           zwischensumme: { etikett: 'Zbroj stavki', dok: '' },
@@ -288,7 +288,7 @@
         summeFmt: { total: '{w} {v}', faellig: 'dospijeva {v}', frist: 'rok {v}' },
         position: 'Stavka {n}',
         zeileTotal: 'Ukupno',
-        leistungen: ['Ponuda i dizajn komada po mjeri', 'Komad iz kolekcije · ', 'Nakit izrađen po narudžbi · ', 'Predmet koji se može prilagoditi · '],
+        leistungen: ['Ponuda i dizajn komada nakita po mjeri', 'Komad nakita iz kolekcije · ', 'Nakit izrađen po narudžbi · ', 'Predmet koji se može prilagoditi · '],
         felder: {
           nummer: { etikett: 'Broj', platzhalter: 'Redni broj' },
           datum: { etikett: 'Datum izdavanja', platzhalter: '@datum' },
@@ -335,7 +335,7 @@
       },
       vorschlag: {
         wort: 'Poslovna ponuda', titel: 'Poslovna ponuda', docLabel: 'Poslovna ponuda', vorschauLabel: 'Pregled poslovne ponude',
-        docTitel: 'Miselia Joyas, Poslovna ponuda',
+        docTitel: 'Miselia Schmuck, Poslovna ponuda',
         abschnitte: { kontakt: 'Kontakt', meister: 'Stranica 4 · Zlatarski majstor' },
         gruppen: {},
         schritte: {

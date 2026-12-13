@@ -9,7 +9,7 @@
     lang: 'it',
     datumPh: 'GG.MM.AAAA',
     app: {
-      name: 'Miselia Joyas',
+      name: 'Miselia Schmuck',
       bibliothek: 'Documenti',
       zurBibliothek: 'Tutti i documenti',
       privat: 'I dati restano salvati solo in questo browser. Li metta al sicuro con «Esporta».',
@@ -127,7 +127,7 @@
       formate: {
         offerte: { wort: 'Preventivo', beschr: 'Preventivo per un gioiello, 3 pagine' },
         rechnung: { wort: 'Fattura', beschr: 'Fattura, 1 pagina' },
-        vorschlag: { wort: 'Proposta commerciale', beschr: 'Adattare i dati di contatto e il maestro gioielliere, 8 pagine' }
+        vorschlag: { wort: 'Proposta commerciale', beschr: 'Adattare i dati di contatto e il maestro orafo, 8 pagine' }
       },
       ohneTitel: 'senza numero',
       geaendert: 'Modificato il {datum}',
@@ -172,7 +172,7 @@
       loeschen: 'Elimina documento',
       rechnungTitel: 'Fattura da questo preventivo',
       rechnungText: 'Quale pagamento deve fatturare la fattura? Vengono riportati il cliente, il gioiello, il lotto e l’aliquota.',
-      rechnungAnzahlung: 'Acconto',
+      rechnungAnzahlung: 'Importo iniziale',
       rechnungRest: 'Saldo',
       rechnungGesamt: 'Pagamento totale',
       rechnungBruttoHinweis: 'L’importo comprende l’IVA del {satz}\u00A0%.',
@@ -210,15 +210,15 @@
       negativ: '{feld}: l’importo è negativo.',
       zuGross: 'Un importo è troppo grande: la somma non si può calcolare con esattezza.',
       nummerJahr: '{feld}: l’anno del numero non corrisponde alla data di emissione.',
-      zahlungSumme: 'Acconto e saldo non corrispondono al totale.',
-      meisterLeer: 'La scheda «I nostri maestri gioiellieri» (pagina 4) è vuota.'
+      zahlungSumme: 'Importo iniziale e saldo non corrispondono al totale.',
+      meisterLeer: 'La scheda «I nostri maestri orafi» (pagina 4) è vuota.'
     },
     // Name des Feldes in den Hinweisen, wo die Beschriftung des Formulars allein nicht lesbar ist
     warnName: { fuer: 'Cliente' },
     formate: {
       offerte: {
         wort: 'Preventivo', titel: 'Preventivo', docLabel: 'Preventivo', vorschauLabel: 'Anteprima del preventivo',
-        abschnitte: { 1: 'Pagina 1 · Preventivo', 2: 'Pagina 2 · Il gioiello', 3: 'Pagina 3 · Il Suo conto', annahme: 'Pagina 3 · Accettazione' },
+        abschnitte: { 1: 'Pagina 1 · Preventivo', 2: 'Pagina 2 · Il gioiello', 3: 'Pagina 3 · Il Suo rendiconto', annahme: 'Pagina 3 · Accettazione' },
         gruppen: { entwurf: 'Il disegno', zahlung: 'Il pagamento', aussteller: 'Emesso da', annahme: 'Firma di accettazione' },
         notizen: { bild: 'Bozzetto, render o fotografia', annahme: 'La firma di accettazione si appone a mano.' },
         schritte: {
@@ -229,7 +229,7 @@
         },
         chips: { nr: 'Preventivo n. {v}', ausgestellt: '{v}', gueltig: 'valido fino al {v}' },
         summe: { kunde: 'Cliente', beleg: 'Preventivo', stueck: 'Gioiello', preis: 'Totale', zahlung: 'Pagamento', gemerkt: 'Riportato' },
-        summeFmt: { total: 'CHF {v}', gueltig: 'valido fino al {v}', mwst_satz: 'IVA {v}', anzahlung_pct: 'Acconto {v}', restbetrag: 'Saldo: {v}' },
+        summeFmt: { total: 'CHF {v}', gueltig: 'valido fino al {v}', mwst_satz: 'IVA {v}', anzahlung_pct: 'Importo iniziale {v}', restbetrag: 'Saldo: {v}' },
         felder: {
           nr: { etikett: 'Preventivo n.', platzhalter: '———' },
           fuer: { etikett: 'Cliente', platzhalter: 'Nome' },
@@ -248,8 +248,8 @@
           p09_uebergabe: { etikett: 'Consegna', platzhalter: 'Luogo di consegna' },
           entwurf_wert: { etikett: 'Valore del disegno', platzhalter: 'Da 30 a 40 CHF (minimo 30)' },
           entwurf_abzug: { etikett: 'Detratto dal prezzo', platzhalter: '' },
-          anzahlung_pct: { etikett: 'Acconto in\u00A0%', platzhalter: '%' },
-          anzahlung: { etikett: 'Acconto', platzhalter: 'Importo o percentuale' },
+          anzahlung_pct: { etikett: 'Importo iniziale in\u00A0%', platzhalter: '%' },
+          anzahlung: { etikett: 'Importo iniziale', platzhalter: 'Importo o percentuale' },
           restbetrag: { etikett: 'Saldo', platzhalter: 'Importo e data' },
           zahlungsart: { etikett: 'Modalità di pagamento', platzhalter: 'Modalità di pagamento' },
           garantie: { etikett: 'Garanzia', platzhalter: 'Durata, cosa copre e come si presenta un reclamo' },
@@ -257,8 +257,8 @@
           b02: { etikett: 'Pietre preziose e altri materiali', platzhalter: '0.00', dok: '' },
           b03: { etikett: 'Manodopera del maestro orafo', platzhalter: '0.00', dok: '' },
           b04: { etikett: 'Produzione, esportazione e importazione', platzhalter: '0.00', dok: '' },
-          b05: { etikett: 'Commercializzazione', platzhalter: '0.00', dok: '' },
-          b06: { etikett: 'Gestione', platzhalter: '0.00', dok: '' },
+          b05: { etikett: 'Costi di commercializzazione', platzhalter: '0.00', dok: '' },
+          b06: { etikett: 'Spese di gestione', platzhalter: '0.00', dok: '' },
           b07: { etikett: 'Margine', platzhalter: '0.00', dok: '' },
           b08: { etikett: 'Contributo a Miselia Humanitaria', platzhalter: '0.00', dok: '' },
           zwischensumme: { etikett: 'Subtotale', dok: '' },
@@ -287,7 +287,7 @@
         summeFmt: { total: '{w} {v}', faellig: 'scadenza il {v}', frist: 'termine {v}' },
         position: 'Riga {n}',
         zeileTotal: 'Totale',
-        leistungen: ['Preventivo e progettazione di un pezzo su misura', 'Pezzo di collezione · ', 'Gioiello personalizzato · ', 'Articolo personalizzabile · '],
+        leistungen: ['Preventivo e progettazione di un gioiello su misura', 'Gioiello di collezione · ', 'Gioiello personalizzato · ', 'Articolo personalizzabile · '],
         felder: {
           nummer: { etikett: 'Numero', platzhalter: 'N. progressivo' },
           datum: { etikett: 'Data di emissione', platzhalter: '@datum' },
@@ -301,7 +301,7 @@
           kunde_adresse: { etikett: 'Indirizzo', platzhalter: 'Indirizzo' },
           kunde_email: { etikett: 'E-mail', platzhalter: 'E-mail' },
           vertrag: { etikett: 'Contratto di acquisto', platzhalter: 'N. del contratto' },
-          zahlung: { etikett: 'Quale pagamento?', platzhalter: 'Acconto, saldo o pagamento totale' },
+          zahlung: { etikett: 'Quale pagamento?', platzhalter: 'Importo iniziale, saldo o pagamento totale' },
           design_datum: { etikett: 'Design accettato il', platzhalter: '@datum' },
           charge: { etikett: 'Mese di produzione', platzhalter: 'Mese e anno' },
           pos1: { etikett: 'Riga 1' }, pos2: { etikett: 'Riga 2' }, pos3: { etikett: 'Riga 3' },
@@ -334,23 +334,23 @@
       },
       vorschlag: {
         wort: 'Proposta commerciale', titel: 'Proposta commerciale', docLabel: 'Proposta commerciale', vorschauLabel: 'Anteprima della proposta commerciale',
-        docTitel: 'Miselia Joyas, Proposta commerciale',
-        abschnitte: { kontakt: 'Contatto', meister: 'Pagina 4 · Maestro gioielliere' },
+        docTitel: 'Miselia Schmuck, Proposta commerciale',
+        abschnitte: { kontakt: 'Contatto', meister: 'Pagina 4 · Maestro orafo' },
         gruppen: {},
         schritte: {
-          meister: { titel: 'Maestro gioielliere', hilfe: 'Tutto è facoltativo. Il modulo memorizza i dati per i prossimi documenti.' },
+          meister: { titel: 'Maestro orafo', hilfe: 'Tutto è facoltativo. Il modulo memorizza i dati per i prossimi documenti.' },
           pruefen: { titel: 'Verifica', hilfe: 'Verifichi i dati di contatto di Miselia. Poi crei il PDF.' }
         },
-        summe: { meister: 'Maestro gioielliere', kontakt: 'Contatto' },
+        summe: { meister: 'Maestro orafo', kontakt: 'Contatto' },
         summeFmt: {},
-        notizen: { kontakt: 'Questi dati compaiono a pagina 1 e a pagina 8.', meister: 'Scheda «I nostri maestri gioiellieri» a pagina 4. Nome, Instagram ed e-mail vengono inseriti anche come link.' },
+        notizen: { kontakt: 'Questi dati compaiono a pagina 1 e a pagina 8.', meister: 'Scheda «I nostri maestri orafi» a pagina 4. Nome, Instagram ed e-mail vengono inseriti anche come link.' },
         felder: {
           telefon: { etikett: 'Telefono', platzhalter: 'Telefono' },
           email: { etikett: 'E-mail', platzhalter: 'E-mail' },
           web: { etikett: 'Web', platzhalter: 'Web' },
-          meister_name: { etikett: 'Nome del maestro gioielliere', platzhalter: 'Nome' },
+          meister_name: { etikett: 'Nome del maestro orafo', platzhalter: 'Nome' },
           meister_handle: { etikett: 'Instagram', platzhalter: '@nomeutente' },
-          meister_email: { etikett: 'E-mail del maestro gioielliere', platzhalter: 'E-mail' },
+          meister_email: { etikett: 'E-mail del maestro orafo', platzhalter: 'E-mail' },
           meister_text: { etikett: 'Testo della scheda', platzhalter: 'Breve descrizione' },
           meister_foto: { etikett: 'Foto', platzhalter: '' }
         }

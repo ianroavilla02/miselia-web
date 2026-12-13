@@ -147,7 +147,7 @@
   R.sprachen = {
     es: {
       vorlage: null, hell: false,
-      worte: { anzahlung: 'Anticipo', rest: 'Saldo', gesamt: 'Pago total' },
+      worte: { anzahlung: 'Importe inicial', rest: 'Saldo', gesamt: 'Pago total' },
       defaults: {
         aussteller_firma: 'MISELIA GmbH',
         aussteller_steuernr: 'Número de empresa CHE-483.014.160, sociedad de responsabilidad limitada',       // HIPÓTESIS de traducción: espejo del francés; revisar con hablante nativo
@@ -155,7 +155,7 @@
         firma: 'MISELIA GmbH',
         steuer_id: 'CHE-483.014.160'
       },
-      vorschlag: { zahlung: ['Anticipo', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] },
+      vorschlag: { zahlung: ['Importe inicial', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] },
       // M13: quien emite la cuenta de cobro puede declarar que no es responsable de IVA. Entonces «Subtotal» e «Impuestos (si aplica)» salen del formulario, del documento y del PDF, el total es el
       // valor de las posiciones y bajo el total dice «No responsable de IVA.». Es una declaración de quien emite: cada cuenta nueva empieza en «No» y nunca se rellena desde lo recordado.
       // merkenBewahren: si «ohne_iva.co» ya estaba guardado (versión anterior) se conserva tal cual, pero no se lee ni se escribe más. Solo existe en español: los módulos suizos no lo tienen.
