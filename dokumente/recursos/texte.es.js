@@ -215,7 +215,7 @@
     warnName: { fuer: 'El cliente' },
     formate: {
       offerte: {
-        wort: 'Cotización', titel: 'Cotización', docLabel: 'Cotización', vorschauLabel: 'Vista previa de la cotización',
+        wort: 'Cotización', titel: 'Cotización', docTitel: 'Miselia Schmuck · Cotización', docLabel: 'Cotización', vorschauLabel: 'Vista previa de la cotización',
         abschnitte: { 1: 'Página 1 · Cotización', 2: 'Página 2 · La pieza', 3: 'Página 3 · Su cuenta', annahme: 'Página 3 · Aceptación' },
         gruppen: { entwurf: 'El diseño', zahlung: 'El pago', aussteller: 'Emite', annahme: 'Firma de aceptación' },
         notizen: { bild: 'Boceto, render o fotografía', annahme: 'La firma de aceptación se pone a mano.' },
@@ -270,7 +270,7 @@
         }
       },
       rechnung: {
-        wort: 'Factura', titel: 'Factura', docLabel: 'Factura', vorschauLabel: 'Vista previa de la factura',
+        wort: 'Factura', titel: 'Factura', docTitel: 'Miselia Schmuck · Factura', docLabel: 'Factura', vorschauLabel: 'Vista previa de la factura',
         abschnitte: { kopf: 'Factura', aussteller: 'Emisor', kunde: 'Cliente cooperativista', vertrag: 'Contrato de compra', details: 'Detalle', zahlungsart: 'Forma de pago', bedingungen: 'Condiciones de pago', unterschrift: 'Firma' },
         gruppen: {},
         notizen: { details: 'Hasta cuatro líneas corresponden al diseño original. Más líneas alargan la tabla.', total_worten: 'El valor en letras se propone a partir del total. Puede cambiarlo.' },
