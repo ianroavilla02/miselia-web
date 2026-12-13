@@ -261,7 +261,7 @@
           b05: { etikett: 'Troškovi prodaje', platzhalter: '0,00', dok: '' },
           b06: { etikett: 'Režijski troškovi', platzhalter: '0,00', dok: '' },
           b07: { etikett: 'Marža', platzhalter: '0,00', dok: '' },
-          b08: { etikett: 'Doprinos za Miselia Humanitaria', platzhalter: '0,00', dok: '' },
+          b08: { etikett: 'Doprinos za udrugu Miselia Humanitaria', platzhalter: '0,00', dok: '' },
           zwischensumme: { etikett: 'Zbroj stavki', dok: '' },
           mwst_satz: { etikett: 'PDV u %', platzhalter: '%' },
           mwst: { etikett: 'PDV', dok: '' },

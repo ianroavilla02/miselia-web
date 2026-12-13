@@ -229,7 +229,7 @@
         },
         chips: { nr: 'Offerte Nr. {v}', ausgestellt: '{v}', gueltig: 'gültig bis {v}' },
         summe: { kunde: 'Kundin / Kunde', beleg: 'Offerte', stueck: 'Schmuckstück', preis: 'Total', zahlung: 'Zahlung', gemerkt: 'Übernommen' },
-        summeFmt: { total: 'CHF {v}', gueltig: 'gültig bis {v}', mwst_satz: 'MWST {v}', anzahlung_pct: 'Anfangsbetrag {v}', restbetrag: 'Rest: {v}' },
+        summeFmt: { total: 'CHF {v}', gueltig: 'gültig bis {v}', mwst_satz: 'MWST {v}', anzahlung_pct: 'Anfangsbetrag {v}', restbetrag: 'Restbetrag: {v}' },
         felder: {
           nr: { etikett: 'Offerte Nr.', platzhalter: '———' },
           fuer: { etikett: 'Kundin / Kunde', platzhalter: 'Name' },
