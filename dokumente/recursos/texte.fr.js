@@ -12,7 +12,7 @@
     app: {
       name: 'Miselia Schmuck',
       bibliothek: 'Documents',
-      zurBibliothek: 'Tous les documents',
+      zurBibliothek: 'Documents',
       privat: 'Les données restent enregistrées uniquement dans ce navigateur. Sauvegardez-les avec «\u00a0Exporter\u00a0».',
       vorschau: 'Aperçu',
       zurueck: 'Retour au formulaire',

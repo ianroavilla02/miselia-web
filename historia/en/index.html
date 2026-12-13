@@ -286,6 +286,10 @@
   .esl-nav button.sig:hover{background:#2a2418}
   .esl-nav button:disabled{opacity:.3;cursor:default}
   .esl-nav .cont{font:600 var(--t-etiqueta)/1 var(--josefin);letter-spacing:.22em;color:#7A5626;white-space:nowrap}
+  .esl-nav .ant,.esl-nav .sig{white-space:nowrap}
+  @media (max-width:420px){.esl-nav .ant,.esl-nav .sig{letter-spacing:.1em}}
+  @media (max-width:380px){.esl-nav .ant,.esl-nav .sig{letter-spacing:.06em;padding:0 8px}.esl-nav .cont{letter-spacing:.12em}}
+  @media (max-width:340px){.esl-nav .ant,.esl-nav .sig{letter-spacing:0;padding:0 6px}.esl-nav{gap:8px}}
   .esl-x{position:absolute;z-index:2;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(244,239,200,.92);color:#0B0A08;font:300 26px/1 var(--josefin);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
   .esl-modal :focus-visible{outline:2px solid #A77D41;outline-offset:3px}
   html.esl-abierto{overflow:hidden}
