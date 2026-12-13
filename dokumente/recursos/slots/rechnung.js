@@ -131,7 +131,6 @@
       }
       if (Math.abs(summe) > TOPE) out.gross = true;
       if (out.gross || !irgend) { out.zwischensumme = ''; out.steuer = ''; out.total = ''; return out; }
-      if (S.ohne_iva === 'ja') { out.zwischensumme = N.fmt(summe); out.steuer = ''; out.total = N.fmt(summe); return out; }       // M13 (cuenta de cobro en español): quien no es responsable de IVA cobra el total, sin cálculo de impuesto
       var h = N.hundredths(S.steuer_satz), st = (h === null) ? null : N.mulDiv(summe, h, 10000);
       if (st !== null && typeof S.steuer_fix === 'string' && S.steuer_fix) {                               // M10: MWST derivada del monto (ver el slot steuer_fix)
         var fx = /^(\d{1,12})\|(\d{1,5})\|(\d{1,12})$/.exec(S.steuer_fix);
@@ -156,20 +155,9 @@
         steuer_id: 'CHE-483.014.160'
       },
       vorschlag: { zahlung: ['Importe inicial', 'Saldo', 'Pago total'], frist: ['10 días', '20 días', '30 días'] },
-      // M13: quien emite la cuenta de cobro puede declarar que no es responsable de IVA. Entonces «Subtotal» e «Impuestos (si aplica)» salen del formulario, del documento y del PDF, el total es el
-      // valor de las posiciones y bajo el total dice «No responsable de IVA.». Es una declaración de quien emite: cada cuenta nueva empieza en «No» y nunca se rellena desde lo recordado.
-      // merkenBewahren: si «ohne_iva.co» ya estaba guardado (versión anterior) se conserva tal cual, pero no se lee ni se escribe más. Solo existe en español: los módulos suizos no lo tienen.
-      slots: [{ id: 'ohne_iva', abschnitt: 'details', seite: 1, typ: 'r', zweiWege: true, nurSprache: ['es'], default: 'nein', merkenBewahren: true, merkenEmisor: true }],
-      ohneSteuer: { flag: 'ohne_iva', wert: 'ja' },
-      schritte: function (basis) {
-        return basis.map(function (st) {
-          if (st.id !== 'leistung') return st;
-          var c = {}; Object.keys(st).forEach(function (k) { c[k] = st[k]; });
-          c.items = [];
-          st.items.forEach(function (it) { if (it && it.zwei && it.zwei[0] === 'steuer_satz') c.items.push('ohne_iva'); c.items.push(it); });
-          return c;
-        });
-      }
+      // D637 (2026-12-12, «todo a Suiza»): el documento español es una Factura y ya no ofrece «No responsable de IVA» (M13, nota colombiana); el impuesto se calcula como en los otros idiomas.
+      // slotsAlt: la clave `ohne_iva` la escribieron versiones anteriores. Ya no es un campo (ni en el formulario ni en la hoja), pero un documento guardado o importado que la traiga se acepta y se descarta sin error.
+      slotsAlt: [{ id: 'ohne_iva', abschnitt: 'details', seite: 1, typ: 'r', merkenBewahren: true, merkenEmisor: true }]
     },
     fr: {
       vorlage: null, hell: false,

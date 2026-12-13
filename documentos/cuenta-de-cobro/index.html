@@ -8,13 +8,13 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <link rel="canonical" href="https://miseliaschmuck.com/documentos/cuenta-de-cobro/">
-<meta name="description" content="Formulario para llenar la cuenta de cobro de Miselia Joyas y guardarla como PDF.">
-<meta property="og:title" content="Miselia Joyas · Cuenta de cobro">
-<meta property="og:description" content="Formulario para llenar la cuenta de cobro de Miselia Joyas y guardarla como PDF.">
+<meta name="description" content="Formulario para llenar la factura de Miselia Joyas y guardarla como PDF.">
+<meta property="og:title" content="Miselia Joyas · Factura">
+<meta property="og:description" content="Formulario para llenar la factura de Miselia Joyas y guardarla como PDF.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CO">
 <meta property="og:url" content="https://miseliaschmuck.com/documentos/cuenta-de-cobro/">
-<title>Miselia Joyas · Cuenta de cobro</title>
+<title>Miselia Joyas · Factura</title>
 <link rel="stylesheet" href="../../dokumente/recursos/app.css">
 <link rel="stylesheet" href="../../dokumente/recursos/rechnung.css">
 </head>
@@ -32,7 +32,7 @@
 
   <div class="top"><div class="tag">Los campos resaltados se llenan antes de emitir</div></div>
 
-  <h1><span class="plus">+</span>Cuenta de cobro</h1>
+  <h1><span class="plus">+</span>Factura</h1>
   <p class="sub">Miselia Joyas · pro Miselia Humanitaria</p>
 
   <div class="meta">
@@ -96,11 +96,10 @@
       <span class="f w" data-slot="total_worten"></span>
     </div>
     <table>
-      <tr data-ohne-steuer><td>Subtotal</td><td><span class="f su4" data-calc="zwischensumme"></span></td></tr>
-      <tr data-ohne-steuer><td>Impuestos (si aplica) <span class="f inl su5" data-slot="steuer_satz"></span></td><td><span class="f su4" data-calc="steuer"></span></td></tr>
+      <tr><td>Subtotal</td><td><span class="f su4" data-calc="zwischensumme"></span></td></tr>
+      <tr><td>Impuestos (si aplica) <span class="f inl su5" data-slot="steuer_satz"></span></td><td><span class="f su4" data-calc="steuer"></span></td></tr>
       <tr class="t"><td>Total <span class="f inl su5" data-slot="waehrung"></span></td><td><span class="f su4" data-calc="total"></span></td></tr>
     </table>
-    <p class="sin-iva" data-mit-ohne-steuer hidden>No responsable de IVA.</p>
   </div>
 
   <div class="cols">
@@ -119,8 +118,7 @@
       <dl class="d">
         <dt>Plazo de pago</dt><dd><span class="f" data-slot="frist"></span></dd>
       </dl>
-      <p class="nota">Pague por transferencia a la cuenta indicada y cite el número de esta cuenta de cobro como referencia del pago.</p>
-      <p class="nota" id="nota-herramienta">Esta cuenta de cobro es un documento de apoyo para cobrar y no es una factura.</p>
+      <p class="nota">Pague por transferencia a la cuenta indicada y cite el número de esta factura como referencia del pago.</p>
       <p class="nota"><span class="f w" data-slot="hinweis"></span></p>
     </div>
   </div>

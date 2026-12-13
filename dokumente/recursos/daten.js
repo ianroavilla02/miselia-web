@@ -473,7 +473,7 @@
   function slotsMitSprachen(R) {
     var B = R && R.basis ? R.basis : R, out = R.slots.slice();
     if (B && B.sprachen) Object.keys(B.sprachen).forEach(function (l) {
-      (B.sprachen[l].slots || []).forEach(function (s) { if (!out.some(function (x) { return x.id === s.id; })) out.push(s); });
+      (B.sprachen[l].slots || []).concat(B.sprachen[l].slotsAlt || []).forEach(function (s) { if (!out.some(function (x) { return x.id === s.id; })) out.push(s); });
     });
     return out;
   }

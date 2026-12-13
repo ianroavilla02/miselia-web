@@ -68,7 +68,7 @@
       loeschen: 'Eliminar',
       oeffnen: 'Abrir',
       alleExportieren: 'Exportar todo',
-      rechnungAusOfferte: 'Cuenta de cobro desde la cotización',
+      rechnungAusOfferte: 'Factura desde la cotización',
       nrKorrigieren: 'corregir',
       nrKorrigierenFuer: 'Corregir el número',
       standard: 'Volver a lo habitual',
@@ -127,7 +127,7 @@
       pdfLaden: 'Descargar PDF',
       formate: {
         offerte: { wort: 'Cotización', beschr: 'Cotización de una joya, 3 páginas' },
-        rechnung: { wort: 'Cuenta de cobro', beschr: 'Cuenta de cobro, 1 página' },
+        rechnung: { wort: 'Factura', beschr: 'Factura, 1 página' },
         vorschlag: { wort: 'Propuesta comercial', beschr: 'Ajuste los datos de contacto y del maestro joyero, 8 páginas' }
       },
       ohneTitel: 'sin número',
@@ -171,8 +171,8 @@
       blockTitel: 'Así no se puede imprimir',
       blockText: 'Corrija primero lo siguiente. Si no, faltará algo en la impresión.',
       loeschen: 'Eliminar documento',
-      rechnungTitel: 'Cuenta de cobro desde esta cotización',
-      rechnungText: '¿Qué pago debe cobrar la cuenta de cobro? Se toman el cliente, la pieza, el lote y la tasa de impuesto.',
+      rechnungTitel: 'Factura desde esta cotización',
+      rechnungText: '¿Qué pago debe cobrar la factura? Se toman el cliente, la pieza, el lote y la tasa de impuesto.',
       rechnungAnzahlung: 'Importe inicial',
       rechnungRest: 'Saldo',
       rechnungGesamt: 'Pago total',
@@ -194,7 +194,7 @@
       grossMenge: 'La cantidad es demasiado grande (como máximo 6 cifras).',
       mehrdeutig: '¿Cómo debe leerse «{text}»?',
       mehrdeutigWahl: 'Elija una de las dos lecturas.',
-      rechnungNichtMoeglich: 'No se puede crear una cuenta de cobro desde esta cotización.'
+      rechnungNichtMoeglich: 'No se puede crear una factura desde esta cotización.'
     },
     warn: {
       fehlt: 'Falta {feld}.',
@@ -270,18 +270,18 @@
         }
       },
       rechnung: {
-        wort: 'Cuenta de cobro', titel: 'Cuenta de cobro', docLabel: 'Cuenta de cobro', vorschauLabel: 'Vista previa de la cuenta de cobro',
-        abschnitte: { kopf: 'Cuenta de cobro', aussteller: 'Emisor', kunde: 'Cliente cooperativista', vertrag: 'Contrato de compra', details: 'Detalle', zahlungsart: 'Forma de pago', bedingungen: 'Condiciones de pago', unterschrift: 'Firma' },
+        wort: 'Factura', titel: 'Factura', docLabel: 'Factura', vorschauLabel: 'Vista previa de la factura',
+        abschnitte: { kopf: 'Factura', aussteller: 'Emisor', kunde: 'Cliente cooperativista', vertrag: 'Contrato de compra', details: 'Detalle', zahlungsart: 'Forma de pago', bedingungen: 'Condiciones de pago', unterschrift: 'Firma' },
         gruppen: {},
         notizen: { details: 'Hasta cuatro líneas corresponden al diseño original. Más líneas alargan la tabla.', total_worten: 'El valor en letras se propone a partir del total. Puede cambiarlo.' },
         schritte: {
-          kunde: { titel: 'Cliente', hilfe: '¿Quién recibe la cuenta de cobro? El número, la fecha y el vencimiento ya están puestos.' },
-          leistung: { titel: 'Concepto', hilfe: '¿Qué se cobra? En una cuenta de cobro hecha desde una cotización, casi todo ya está escrito.' },
+          kunde: { titel: 'Cliente', hilfe: '¿Quién recibe la factura? El número, la fecha y el vencimiento ya están puestos.' },
+          leistung: { titel: 'Concepto', hilfe: '¿Qué se cobra? En una factura hecha desde una cotización, casi todo ya está escrito.' },
           zahlung: { titel: 'Datos de pago', hilfe: '¿A dónde debe llegar el pago? Estos datos se recuerdan y se usan la próxima vez.' },
           pruefen: { titel: 'Revisar', hilfe: 'Todo de un vistazo. Después cree el PDF.' }
         },
-        chips: { nummer: 'Cuenta de cobro N.º {v}', datum: '{v}', faellig: 'vence el {v}', frist: 'plazo de pago {v}' },
-        summe: { kunde: 'Cliente', beleg: 'Cuenta de cobro', leistung: 'Concepto', preis: 'Total', konto: 'Cuenta' },
+        chips: { nummer: 'Factura N.º {v}', datum: '{v}', faellig: 'vence el {v}', frist: 'plazo de pago {v}' },
+        summe: { kunde: 'Cliente', beleg: 'Factura', leistung: 'Concepto', preis: 'Total', konto: 'Cuenta' },
         summeFmt: { total: '{w} {v}', faellig: 'vence el {v}', frist: 'plazo {v}' },
         position: 'Posición {n}',
         zeileTotal: 'Total',
@@ -308,7 +308,6 @@
           zeile3: { etikett: 'Total de la posición 3', dok: '0,00' }, zeile4: { etikett: 'Total de la posición 4', dok: '0,00' },
           zeile5: { etikett: 'Total de la posición 5', dok: '0,00' }, zeile6: { etikett: 'Total de la posición 6', dok: '0,00' },
           zwischensumme: { etikett: 'Subtotal', dok: '0,00' },
-          ohne_iva: { etikett: 'No responsable de IVA', platzhalter: '' },
           steuer_satz: { etikett: 'Impuestos en %', platzhalter: '%' },
           waehrung: { etikett: 'Moneda', platzhalter: 'CHF' },
           steuer: { etikett: 'Impuestos (si aplica)', dok: '0,00' },
