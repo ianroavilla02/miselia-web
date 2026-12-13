@@ -13,7 +13,7 @@
     app: {
       name: 'Miselia Joyas',
       bibliothek: 'Documentos',
-      zurBibliothek: 'Todos los documentos',
+      zurBibliothek: 'Documentos',
       privat: 'Los datos se guardan solo en este navegador. Respáldelos con «Exportar».',
       vorschau: 'Vista previa',
       zurueck: 'Volver al formulario',
