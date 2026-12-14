@@ -1758,10 +1758,10 @@
   /* ---------- selector de idioma: banderas de país (SVG propio, sin archivos ni emojis; Windows no pinta los emoji de bandera) ---------- */
   var SVGNS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
-  // Todas miden 24×16 (3:2), igual que la de Colombia. es Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · de Alemania: tres franjas horizontales iguales (negro, rojo, oro) ·
+  // Todas miden 24×16 (3:2), igual que la de Colombia. es Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · de Suiza: fondo rojo #DA291C con cruz blanca centrada (brazos de 6/32 de ancho y 20/32 de largo, sobre el alto de la caja: 3 × 10) ·
   // fr Francia: tres franjas verticales iguales (azul, blanco, rojo) · it Italia: tres franjas verticales iguales (verde, blanco, rojo) ·
   // en Reino Unido: Union Jack simplificada (fondo azul, aspa blanca, aspa roja con el cambio de lado de San Patricio solo en medias bandas, cruz blanca con cruz roja encima).
-  // Solo los idiomas de N.BANDERAS llevan bandera; BCMS devuelve null y el selector muestra su sigla (ver sprachSchalter). La cruz suiza de la QR-Rechnung no tiene que ver con esto.
+  // Solo los idiomas de N.BANDERAS llevan bandera; BCMS devuelve null y el selector muestra su sigla (ver sprachSchalter).
   var UNION_JACK = [
     ['rect', { x: '0', y: '0', width: '60', height: '40', fill: '#012169' }],
     ['path', { d: 'M0,0 L60,40 M60,0 L0,40', stroke: '#FFFFFF', 'stroke-width': '6', fill: 'none' }],
@@ -1771,7 +1771,7 @@
   ];
   var FLAGGEN = {
     es: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '24', height: '8', fill: '#FCD116' }], ['rect', { x: '0', y: '8', width: '24', height: '4', fill: '#003893' }], ['rect', { x: '0', y: '12', width: '24', height: '4', fill: '#CE1126' }]] },
-    de: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '24', height: '5.34', fill: '#000000' }], ['rect', { x: '0', y: '5.33', width: '24', height: '5.34', fill: '#DD0000' }], ['rect', { x: '0', y: '10.66', width: '24', height: '5.34', fill: '#FFCE00' }]] },
+    de: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '24', height: '16', fill: '#DA291C' }], ['path', { d: 'M10.5 3h3v3.5H17v3h-3.5V13h-3V9.5H7v-3h3.5z', fill: '#FFFFFF' }]] },
     fr: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '8', height: '16', fill: '#0055A4' }], ['rect', { x: '8', y: '0', width: '8', height: '16', fill: '#FFFFFF' }], ['rect', { x: '16', y: '0', width: '8', height: '16', fill: '#EF4135' }]] },
     it: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '8', height: '16', fill: '#009246' }], ['rect', { x: '8', y: '0', width: '8', height: '16', fill: '#FFFFFF' }], ['rect', { x: '16', y: '0', width: '8', height: '16', fill: '#CE2B37' }]] },
     en: { vb: '0 0 60 40', formen: UNION_JACK }
