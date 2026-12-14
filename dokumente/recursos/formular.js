@@ -1761,7 +1761,29 @@
   // Todas miden 24×16 (3:2), igual que la de Colombia. es Colombia: tres franjas horizontales 2:1:1 (amarillo, azul, rojo) · de Suiza: fondo rojo #DA291C con cruz blanca centrada (brazos de 6/32 de ancho y 20/32 de largo, sobre el alto de la caja: 3 × 10) ·
   // fr Francia: tres franjas verticales iguales (azul, blanco, rojo) · it Italia: tres franjas verticales iguales (verde, blanco, rojo) ·
   // en Reino Unido: Union Jack simplificada (fondo azul, aspa blanca, aspa roja con el cambio de lado de San Patricio solo en medias bandas, cruz blanca con cruz roja encima).
-  // Solo los idiomas de N.BANDERAS llevan bandera; BCMS devuelve null y el selector muestra su sigla (ver sprachSchalter).
+  // bcms: mosaico 2×2 en la misma caja (arriba BA y HR, abajo ME y RS; cada cuadrante de 12×8), con cada bandera simplificada a lo que se reconoce en tamaño chico:
+  // BA azul con triángulo amarillo y estrellas como puntos · HR rojo, blanco y azul con el escudo como damero · ME rojo con borde dorado y el águila como mancha dorada · RS rojo, azul y blanco.
+  // Todos los idiomas de N.BANDERAS llevan bandera (ver sprachSchalter).
+  var MOSAIK = [
+    ['rect', { x: '0', y: '0', width: '12', height: '8', fill: '#002395' }],
+    ['path', { d: 'M3.6 0H8.4V8z', fill: '#FECB00' }],
+    ['circle', { cx: '3.31', cy: '1.26', r: '0.42', fill: '#FFFFFF' }],
+    ['circle', { cx: '4.27', cy: '2.86', r: '0.42', fill: '#FFFFFF' }],
+    ['circle', { cx: '5.23', cy: '4.46', r: '0.42', fill: '#FFFFFF' }],
+    ['circle', { cx: '6.19', cy: '6.06', r: '0.42', fill: '#FFFFFF' }],
+    ['circle', { cx: '7.12', cy: '7.5', r: '0.42', fill: '#FFFFFF' }],
+    ['rect', { x: '12', y: '0', width: '12', height: '2.67', fill: '#FF0000' }],
+    ['rect', { x: '12', y: '2.67', width: '12', height: '2.66', fill: '#FFFFFF' }],
+    ['rect', { x: '12', y: '5.33', width: '12', height: '2.67', fill: '#171796' }],
+    ['rect', { x: '16.6', y: '2.2', width: '2.8', height: '3.6', fill: '#FFFFFF', stroke: '#FF0000', 'stroke-width': '0.4' }],
+    ['path', { d: 'M16.6 2.2H18V4h-1.4zM18 4h1.4v1.8H18z', fill: '#FF0000' }],
+    ['rect', { x: '0', y: '8', width: '12', height: '8', fill: '#D4AF37' }],
+    ['rect', { x: '0.7', y: '8.7', width: '10.6', height: '6.6', fill: '#C40308' }],
+    ['path', { d: 'M6 10.2L7.1 11.2L8.9 10.8L8.1 12.2L7.2 13.8L6 13.4L4.8 13.8L3.9 12.2L3.1 10.8L4.9 11.2z', fill: '#D4AF37' }],
+    ['rect', { x: '12', y: '8', width: '12', height: '2.67', fill: '#C6363C' }],
+    ['rect', { x: '12', y: '10.67', width: '12', height: '2.66', fill: '#0C4076' }],
+    ['rect', { x: '12', y: '13.33', width: '12', height: '2.67', fill: '#FFFFFF' }]
+  ];
   var UNION_JACK = [
     ['rect', { x: '0', y: '0', width: '60', height: '40', fill: '#012169' }],
     ['path', { d: 'M0,0 L60,40 M60,0 L0,40', stroke: '#FFFFFF', 'stroke-width': '6', fill: 'none' }],
@@ -1774,7 +1796,8 @@
     de: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '24', height: '16', fill: '#DA291C' }], ['path', { d: 'M10.5 3h3v3.5H17v3h-3.5V13h-3V9.5H7v-3h3.5z', fill: '#FFFFFF' }]] },
     fr: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '8', height: '16', fill: '#0055A4' }], ['rect', { x: '8', y: '0', width: '8', height: '16', fill: '#FFFFFF' }], ['rect', { x: '16', y: '0', width: '8', height: '16', fill: '#EF4135' }]] },
     it: { vb: '0 0 24 16', formen: [['rect', { x: '0', y: '0', width: '8', height: '16', fill: '#009246' }], ['rect', { x: '8', y: '0', width: '8', height: '16', fill: '#FFFFFF' }], ['rect', { x: '16', y: '0', width: '8', height: '16', fill: '#CE2B37' }]] },
-    en: { vb: '0 0 60 40', formen: UNION_JACK }
+    en: { vb: '0 0 60 40', formen: UNION_JACK },
+    bcms: { vb: '0 0 24 16', formen: MOSAIK }
   };
   function flagge(lang) {
     var f = FLAGGEN[lang], s;
@@ -1783,7 +1806,7 @@
     f.formen.forEach(function (x) { s.appendChild(svgEl(x[0], x[1])); });
     return s;
   }
-  // Selector compacto: un solo botón con el idioma actual (bandera de país; BCMS, su sigla) que despliega la lista de los idiomas publicados (N.PUBLICADOS), cada uno con su nombre.
+  // Selector compacto: un solo botón con el idioma actual (bandera de país; BCMS, el mosaico de BA, HR, ME y RS) que despliega la lista de los idiomas publicados (N.PUBLICADOS), cada uno con su nombre.
   // aktiv = idioma actual; onWahl(lang) se llama solo al elegir otro. Teclado: Enter, espacio o flecha abajo abren; flechas, Inicio y Fin recorren; Esc cierra y devuelve el foco; Tab cierra. También cierra el clic fuera.
   var spUid = 0;
   // Un nombre con «·» (el del BCMS) se parte solo después de un «·», nunca dentro de una palabra: cada tramo va entero en su propia línea.

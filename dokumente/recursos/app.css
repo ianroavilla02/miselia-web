@@ -257,7 +257,7 @@ input[type=date]{color-scheme:var(--a-schema)}
 @media (max-width:760px){.fm-nav .fm-vorschau-btn{display:inline-flex}html{scroll-padding:64px 0 88px}}
 
 /* =====================================================================
-   SELECTOR DE IDIOMA · un botón con el idioma actual (bandera de país; BCMS, su sigla) que despliega la lista de los idiomas publicados.
+   SELECTOR DE IDIOMA · un botón con el idioma actual (bandera de país; BCMS, el mosaico 2×2 de BA, HR, ME y RS) que despliega la lista de los idiomas publicados.
    La bandera es un SVG propio. No sale en la impresión (la barra y la biblioteca no se imprimen).
    ===================================================================== */
 .fm-sprache{position:relative;display:inline-flex;flex:none}

@@ -30,10 +30,10 @@
   // SPRACHEN de arriba sabe presentar los seis; un idioma entra al sitio solo cuando se agrega aquí, en su propio commit.
   var PUBLICADOS = ['es', 'de', 'fr', 'it', 'en', 'bcms'];
   // Nombre visible de cada idioma (en su propio idioma) y etiqueta corta para los botones de la barra. Bandera de país (D504): es Colombia, de Suiza, fr Francia,
-  // it Italia, en Reino Unido. BCMS no tiene una sola bandera: va solo con su sigla.
+  // it Italia, en Reino Unido. BCMS no tiene una sola bandera: lleva un mosaico 2×2 con BA, HR, ME y RS (D698).
   var NOMBRES = { es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', bcms: 'bosanski · crnogorski · hrvatski · srpski' };
   var KURZ = { es: 'ES', de: 'DE', fr: 'FR', it: 'IT', en: 'EN', bcms: 'BCMS' };
-  var BANDERAS = { es: true, de: true, fr: true, it: true, en: true };
+  var BANDERAS = { es: true, de: true, fr: true, it: true, en: true, bcms: true };
   var HTMLLANG = { es: 'es-CO', de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB', bcms: 'sh' };
   var SPRACHE = 'de';
   function setSprache(l) {
